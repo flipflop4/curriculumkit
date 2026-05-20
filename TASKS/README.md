@@ -10,7 +10,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 
 | # | Document | Description | Status |
 |---|----------|-------------|--------|
-| 00 | [00-prerequisites.md](00-prerequisites.md) | Human decisions: repo name, package name, licensor, domain | ⬜ Human |
+| 00 | [00-prerequisites.md](00-prerequisites.md) | Human decisions: repo name, package name, licensor, domain | ✅ complete |
 | 01 | [01-repo-scaffold.md](01-repo-scaffold.md) | Folder structure, LICENSE files, README, CONTRIBUTING, CLA | ✅ complete |
 | 02 | [02-node-schema.md](02-node-schema.md) | JSON Schema for capability nodes + two canonical node specs | ✅ complete |
 | 03 | [03-dataset-adapters.md](03-dataset-adapters.md) | torchvision adapters + unified sample API | ✅ complete |
@@ -22,6 +22,9 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 09 | [09-contributor-sdk.md](09-contributor-sdk.md) | CLI: new-node, validate, check-adapter | ✅ complete |
 | 10 | [10-docs-setup.md](10-docs-setup.md) | MkDocs site, node registry page generation | ✅ complete |
 | 11 | [11-ci-cd.md](11-ci-cd.md) | GitHub Actions: CI, docs deploy, CLA bot | ✅ complete |
+| 12 | [12-cifar10-node.md](12-cifar10-node.md) | CIFAR-10 node via SDK — validates contributor path | ⬜ |
+| 13 | [13-docs-content.md](13-docs-content.md) | Write real content for all stubbed docs pages | ⬜ |
+| 14 | [14-prelaunch-human.md](14-prelaunch-human.md) | Human: licensor, domain, GitHub Pages, branch protection, go public | ⬜ Human |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 
@@ -34,10 +37,11 @@ Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
                               ↑         ↑
                          06 ──┘    07 ──┘
                          
-08 → 09 → 10 → 11
+08 → 09 → 10 → 11 → 12 → 13 → 14 (human: go public)
 ```
 
-Tasks 05, 06, 07 can run in parallel once 04 is complete.
+Tasks 05, 06, 07 can run in parallel once 04 is complete.  
+Tasks 12 and 13 are sequential — docs reference the CIFAR-10 node.
 
 ---
 
