@@ -1,0 +1,45 @@
+# vision.classification.cifar10
+
+**Version:** 1.0.0  
+**Modality:** vision  
+**Task:** classification  
+**Difficulty:** 0.55 / 1.0
+
+## Dataset
+
+| Field | Value |
+|-------|-------|
+| Adapter | `torchvision.cifar10` |
+| License | MIT |
+| Source | [www.cs.toronto.edu/~kriz/cifar.html](https://www.cs.toronto.edu/~kriz/cifar.html) |
+
+## Input Schema
+
+| Property | Value |
+|----------|-------|
+| Shape | `[3, 32, 32]` |
+| Dtype | `float32` |
+| Range | `[0, 1]` |
+
+## Evaluation
+
+| Metric | Threshold |
+|--------|-----------|
+| accuracy | 0.7 |
+
+## Prerequisites
+
+vision.handwriting.fashion
+
+## Competencies
+
+**Requires:** vision.clothing.classification  
+**Grants:** vision.natural.classification
+
+## Usage
+
+```python
+import curriculumkit as curriculum
+
+curriculum.run(["vision.classification.cifar10"], model=my_model, max_epochs=50)
+```

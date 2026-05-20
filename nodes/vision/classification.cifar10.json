@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.cifar10",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.cifar10",
+  "transforms": ["normalize_imagenet", "resize_32x32"],
+  "input_schema": {
+    "shape": [3, 32, 32],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": ["vision.handwriting.fashion"],
+  "difficulty": 0.55,
+  "dataset_license": "MIT",
+  "dataset_source": "https://www.cs.toronto.edu/~kriz/cifar.html",
+  "requires_competencies": ["vision.clothing.classification"],
+  "grants_competencies": ["vision.natural.classification"],
+  "generator": null
+}

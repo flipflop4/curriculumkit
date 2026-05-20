@@ -48,6 +48,7 @@ nav:
     - Versioning: concepts/versioning.md
   - Node Registry:
     - All Nodes: nodes/index.md
+    - vision/classification.cifar10: nodes/vision/classification.cifar10.md
     - vision/handwriting.mnist: nodes/vision/handwriting.mnist.md
     - vision/handwriting.fashion: nodes/vision/handwriting.fashion.md
   - Contributing:
