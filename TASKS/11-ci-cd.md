@@ -182,8 +182,8 @@ Update the template from Task 01 to include the CLA check explicitly now that th
 Add to the top of `README.md`, after the code example:
 
 ```markdown
-[![CI](https://github.com/<username>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<username>/<repo>/actions/workflows/ci.yml)
-[![Docs](https://github.com/<username>/<repo>/actions/workflows/docs.yml/badge.svg)](https://<username>.github.io/<repo>/)
+[![CI](https://github.com/flipflop4/curriculumkit/actions/workflows/ci.yml/badge.svg)](https://github.com/flipflop4/curriculumkit/actions/workflows/ci.yml)
+[![Docs](https://github.com/flipflop4/curriculumkit/actions/workflows/docs.yml/badge.svg)](https://flipflop4.github.io/curriculumkit/)
 ```
 
 Replace `<username>` and `<repo>` with values from Task 00.

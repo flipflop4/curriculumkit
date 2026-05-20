@@ -23,8 +23,8 @@ All decisions below were made on 2026-05-20 and are reflected in Tasks 01–11.
 
 | Decision | Chosen |
 |----------|--------|
-| GitHub username or org | ________ ← still needed before Task 01 runs |
-| Default branch name | `main` (rename `master` → `main` before Task 01) |
+| GitHub username or org | `flipflop4` |
+| Default branch name | `main` ✓ done |
 
 ### Domain
 
@@ -36,7 +36,7 @@ All decisions below were made on 2026-05-20 and are reflected in Tasks 01–11.
 
 | Decision | Chosen |
 |----------|--------|
-| Licensor name | ________ ← still needed before Task 01 runs |
+| Licensor name | Leave as `[LICENSOR NAME]` placeholder in all LICENSE files. Fill in before public launch. |
 | BUSL change date | Leave as `[CHANGE DATE — fill in on first public release]` until launch date is set |
 
 ### Framework scope for v1
@@ -80,7 +80,8 @@ Then update the default branch in GitHub repo settings.
 
 ## Completion Checklist
 
-- [ ] GitHub username/org filled in above
-- [ ] Licensor name filled in above
-- [ ] Branch renamed to `main` (`git branch -m master main`)
-- [ ] Domain registered (`curriculumkit.dev`) — can proceed without, but do it before going public
+- [x] GitHub username/org: `flipflop4`
+- [x] Branch renamed to `main`
+- [x] Remote set: `https://github.com/flipflop4/curriculumkit.git`
+- [ ] Licensor name — fill in before public launch (placeholder used until then)
+- [ ] Domain registered (`curriculumkit.dev`) — fill in before public launch

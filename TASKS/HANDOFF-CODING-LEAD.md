@@ -40,7 +40,7 @@ That call fetches and normalises datasets, trains until threshold or max_epochs,
 ## Where Everything Lives
 
 ```
-/home/stromboli/curriculum/          ← git repo root (branch: master → rename to main)
+/home/stromboli/curriculum/          ← git repo root, branch: main, remote: https://github.com/flipflop4/curriculumkit
   PLANNING/
     ai-curriculum-platform.md        ← vision document — read this first
     ai-curriculum-hosting-licensing.md  ← licensing, repo structure, docs stack
@@ -78,7 +78,7 @@ All architectural decisions are resolved. Do not re-open them. Key ones your age
 | Core license | BUSL-1.1 (core engine), CC-BY-4.0 (nodes), Apache 2.0 (SDK/adapters) |
 | Docs | MkDocs + Material theme, GitHub Pages |
 
-Two items in Task 00 still need the human (owner) to fill in before Task 01 can run: GitHub username/org and licensor name for the LICENSE files.
+Task 00 is effectively complete. GitHub username is `flipflop4`, repo is `https://github.com/flipflop4/curriculumkit`, branch is `main`. The licensor name in LICENSE files uses a `[LICENSOR NAME]` placeholder — leave it as-is, it will be filled before public launch.
 
 ---
 
@@ -93,14 +93,6 @@ All work goes through git. The rules are:
 5. **Do not commit to `main` directly.** All work merges via PR (or, for speed, after you have reviewed the branch diff and confirmed tests pass).
 6. **Tests must pass before any branch merges to `main`.** Run `python -m pytest tests/` on the branch before merging. If a task has no tests yet (Task 01), at minimum `git status` should show no unexpected files and `pyproject.toml` should be valid.
 7. **Start the next task only after the previous task's branch has merged to `main`.** The dependency graph is in `TASKS/README.md`. Tasks 05, 06, and 07 can run in parallel once Task 04 is merged.
-
-**First git action:** rename the current branch.
-
-```bash
-git branch -m master main
-```
-
-Do this before Task 01 starts.
 
 ---
 

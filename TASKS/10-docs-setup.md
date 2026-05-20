@@ -65,8 +65,8 @@ scripts/
 ```yaml
 site_name: curriculumkit
 site_description: Curriculum engine for machine intelligence
-repo_url: https://github.com/<username>/<repo>
-repo_name: <username>/<repo>
+repo_url: https://github.com/flipflop4/curriculumkit
+repo_name: flipflop4/curriculumkit
 
 theme:
   name: material

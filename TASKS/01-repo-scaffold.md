@@ -103,9 +103,9 @@ Nothing else. All detail lives in the docs site.
 ### `LICENSE` (BUSL-1.1)
 
 Use the official BUSL-1.1 text. Fill in:
-- `Licensor:` — from Task 00 decisions
-- `Licensed Work:` — "AI Curriculum Platform Core Engine"  
-- `Change Date:` — 4 years from public release (placeholder if date unknown)
+- `Licensor:` — use the literal placeholder `[LICENSOR NAME]` (to be filled before public launch)
+- `Licensed Work:` — "curriculumkit Core Engine"
+- `Change Date:` — use the literal placeholder `[CHANGE DATE — fill in on first public release]`
 - `Change License:` — Apache License, Version 2.0
 - `Use Limitation:` — "You may not use the Licensed Work for a Commercial Purpose without a separate commercial license from the Licensor."
 
