@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from core.checkpoint import load_checkpoint
 from core.engine import CurriculumEngine
+from core.evaluation import EvaluationResult
 from core.exceptions import CurriculumConfigError, CurriculumStageError
 from core.node_loader import load_node
 
@@ -102,6 +103,7 @@ def test_engine_advances_after_max_epochs_when_threshold_not_met(monkeypatch, tm
 
     assert results[0].epochs_run == 2
     assert results[0].threshold_met is False
+    assert isinstance(results[0].evaluation, EvaluationResult)
 
 
 def test_model_weights_carry_forward_between_stages(monkeypatch, tmp_path) -> None:
@@ -224,7 +226,7 @@ def test_unknown_metric_raises_config_error(monkeypatch, tmp_path) -> None:
 
     def fake_load_node(stage_ref: str) -> dict:
         node = load_node(stage_ref)
-        node["evaluation"]["metric"] = "f1"
+        node["evaluation"]["metric"] = "unknown_metric"
         return node
 
     monkeypatch.setattr("core.engine.load_node", fake_load_node)

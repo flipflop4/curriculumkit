@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from core.checkpoint import save_checkpoint
+from core.evaluation import Evaluator
 from core.exceptions import CurriculumConfigError, CurriculumStageError
 from core.node_loader import load_node, split_version_pin
 from core.scheduler import StageScheduler
@@ -48,37 +49,40 @@ class CurriculumEngine:
                 adapter = self._get_adapter(node, data_root=data_root)
                 train_loader = adapter.get_dataloader("train", batch_size=batch_size, shuffle=True)
                 val_loader = adapter.get_dataloader("val", batch_size=batch_size, shuffle=False)
-                metric_name = node["evaluation"]["metric"]
                 metrics_history: list[dict] = []
                 width = len(str(max_epochs))
+                node_for_eval = dict(node)
+                node_for_eval["evaluation"] = dict(node["evaluation"])
+                node_for_eval["evaluation"]["threshold"] = threshold
+                evaluator = Evaluator(node_for_eval)
 
                 for epoch in range(1, max_epochs + 1):
                     train_loss = float(stage_trainer(model, train_loader, epoch))
-                    val_metric = _evaluate(model, val_loader, metric_name)
-                    threshold_met = val_metric >= threshold
+                    eval_result = evaluator.evaluate(model, val_loader)
                     epoch_metrics = {
                         "epoch": epoch,
                         "train_loss": train_loss,
-                        "val_metric": val_metric,
+                        "val_metric": eval_result.primary_score,
                     }
                     metrics_history.append(epoch_metrics)
 
                     line = (
                         f"  Epoch {epoch:{width}d}/{max_epochs} | "
-                        f"loss: {train_loss:.4f} | val_{metric_name}: {val_metric:.4f}"
+                        f"loss: {train_loss:.4f} | "
+                        f"val_{eval_result.primary_metric}: {eval_result.primary_score:.4f}"
                     )
-                    if threshold_met:
+                    if eval_result.threshold_met:
                         line += f"  ✓ threshold met ({threshold:.2f})"
                     print(line)
 
-                    if threshold_met or epoch == max_epochs or not auto_advance:
+                    if eval_result.threshold_met or epoch == max_epochs or not auto_advance:
                         stage_result = StageResult(
                             node_id=node_id,
                             node_version=node["version"],
                             epochs_run=epoch,
-                            final_metric=val_metric,
-                            threshold_met=threshold_met,
+                            threshold_met=eval_result.threshold_met,
                             metrics_history=metrics_history,
+                            evaluation=eval_result,
                             checkpoint_path=None,
                         )
                         save_checkpoint(model, stage_result, run_id)
@@ -87,9 +91,9 @@ class CurriculumEngine:
 
                 if on_stage_complete is not None and stage_result is not None:
                     callback_metrics = {
-                        "primary_score": stage_result.final_metric,
-                        "threshold": threshold,
-                        "threshold_met": stage_result.threshold_met,
+                        "primary_score": stage_result.evaluation.primary_score,
+                        "threshold": stage_result.evaluation.threshold,
+                        "threshold_met": stage_result.evaluation.threshold_met,
                         "history": stage_result.metrics_history,
                     }
                     callback_result = on_stage_complete(model, node_id, callback_metrics)
@@ -138,22 +142,3 @@ class _DefaultTrainer:
             self.optimizer.step()
             total_loss += loss.item()
         return total_loss / len(dataloader)
-
-
-def _evaluate(model, dataloader, metric: str) -> float:
-    if metric != "accuracy":
-        raise CurriculumConfigError(f"Unknown metric '{metric}'")
-
-    import torch
-
-    model.eval()
-    correct = 0
-    total = 0
-    with torch.no_grad():
-        for batch in dataloader:
-            output = model(batch["observation"])
-            predictions = output.argmax(dim=1)
-            targets = batch["target"]
-            correct += (predictions == targets).sum().item()
-            total += int(targets.numel())
-    return correct / total if total else 0.0

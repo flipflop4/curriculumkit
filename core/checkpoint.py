@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from pathlib import Path
 
+from core.evaluation import EvaluationResult
 from core.stage import StageResult
 
 
@@ -28,4 +29,6 @@ def load_checkpoint(checkpoint_path: str) -> tuple[dict, StageResult]:
     import torch
 
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
-    return checkpoint["state_dict"], StageResult(**checkpoint["stage_result"])
+    stage_result = dict(checkpoint["stage_result"])
+    stage_result["evaluation"] = EvaluationResult(**stage_result["evaluation"])
+    return checkpoint["state_dict"], StageResult(**stage_result)
