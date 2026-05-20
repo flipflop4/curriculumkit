@@ -1,18 +1,28 @@
 # Getting Started
 
-## 1. Install
+This page is a complete first run. It installs curriculumkit, defines a small
+CNN, trains it on MNIST, carries the same weights into Fashion-MNIST, then adds
+an interleaved practice stage.
+
+## Install
 
 ```bash
-pip install curriculumkit
+pip install curriculumkit torch torchvision
 ```
 
-For local development:
+For local development from a checkout:
 
 ```bash
 pip install -e . torch torchvision
 ```
 
-## 2. Define a PyTorch Model
+The examples below download MNIST and Fashion-MNIST through `torchvision` on
+first use.
+
+## Define A Model
+
+Use this model exactly for the MNIST and Fashion-MNIST stages. Both nodes use
+`[1, 28, 28]` greyscale images and 10 target classes.
 
 ```python
 import torch
@@ -39,10 +49,14 @@ class SimpleCNN(nn.Module):
         return self.net(x)
 ```
 
-## 3. Run MNIST then Fashion-MNIST
+## Run Two Stages
+
+Create `run_curriculum.py` with the `SimpleCNN` definition above, then add this
+run block below it:
 
 ```python
 import curriculumkit as curriculum
+
 
 model = SimpleCNN()
 
@@ -52,49 +66,111 @@ results = curriculum.run(
         "vision.handwriting.fashion",
     ],
     model=model,
+    train_ratio=0.8,
+    progression_threshold=None,
     max_epochs=30,
 )
-```
 
-## 4. Inspect Stage Results
-
-```python
+print("\n--- Run complete ---")
 for result in results:
     print(
         result.node_id,
         result.evaluation.primary_metric,
-        result.evaluation.primary_score,
-        result.epochs_run,
+        f"{result.evaluation.primary_score:.4f}",
+        f"epochs={result.epochs_run}",
     )
 ```
 
-## 5. Add a Callback
+Run it:
+
+```bash
+python run_curriculum.py
+```
+
+## Understand The Output
+
+A run prints one block per stage:
+
+```text
+[curriculumkit] Starting run — 2 stage(s)
+
+Stage 1/2 — vision.handwriting.mnist
+  Epoch  1/30 | loss: 0.4127 | val_accuracy: 0.9312  ✓ threshold met (0.92)
+  Completed in 1 epochs.
+
+Stage 2/2 — vision.handwriting.fashion
+  Epoch  1/30 | loss: 0.7038 | val_accuracy: 0.8124
+  Epoch  2/30 | loss: 0.4451 | val_accuracy: 0.8845  ✓ threshold met (0.88)
+  Completed in 2 epochs.
+```
+
+`Starting run` shows how many stages will run. `Stage 1/2` is the current node.
+Each epoch line reports training loss and the node's primary validation metric.
+`threshold met` means the stage reached the node threshold and the engine can
+advance. If a stage never reaches the threshold, it stops at `max_epochs`.
+
+## Add A Callback
+
+Callbacks run after each completed stage. They receive the model, the completed
+stage ID, and a metrics dict. Return the model to continue with the same or
+modified model.
 
 ```python
 def on_stage_complete(model, stage, metrics):
-    print(stage, metrics["primary_score"], metrics["threshold_met"])
+    print(f"\n  >> Stage '{stage}' complete")
+    print(f"     accuracy : {metrics['primary_score']:.4f}")
+    print(f"     threshold: {metrics['threshold']:.4f}  met={metrics['threshold_met']}")
     return model
 
-curriculum.run(
-    ["vision.handwriting.mnist", "vision.handwriting.fashion"],
+
+results = curriculum.run(
+    [
+        "vision.handwriting.mnist",
+        "vision.handwriting.fashion",
+    ],
     model=SimpleCNN(),
+    train_ratio=0.8,
+    progression_threshold=None,
     max_epochs=30,
     on_stage_complete=on_stage_complete,
 )
 ```
 
-Callbacks may return the model directly or a dict containing a `"model"` key.
+Callbacks may also return `{"model": model}`. That form is accepted for forward
+compatibility with richer training state.
 
-## 6. Add Interleaved Practice
+## Add A Mix Stage
+
+`curriculum.mix()` creates a runtime stage that interleaves compatible nodes.
+MNIST and Fashion-MNIST are compatible because they share the same input and
+target schema.
 
 ```python
-curriculum.run(
+results = curriculum.run(
     [
         "vision.handwriting.mnist",
         "vision.handwriting.fashion",
         curriculum.mix("vision.handwriting.mnist", "vision.handwriting.fashion"),
     ],
     model=SimpleCNN(),
+    train_ratio=0.8,
+    progression_threshold=None,
     max_epochs=30,
+    on_stage_complete=on_stage_complete,
 )
 ```
+
+The mixed stage appears as a third stage in the output. Its ID is deterministic
+from the source node IDs, and its threshold is derived from the source nodes.
+
+## Next Steps
+
+Read the core concepts when you need to change how a run behaves. Use the node
+registry to see the shipped nodes. Use the contributing guide when you want to
+publish a new node.
+
+## See also
+
+- [Capability nodes](concepts/nodes.md)
+- [Callbacks](concepts/callback.md)
+- [Node registry](nodes/index.md)

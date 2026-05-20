@@ -43,3 +43,9 @@ import curriculumkit as curriculum
 
 curriculum.run(["vision.handwriting.fashion"], model=my_model, max_epochs=50)
 ```
+
+## See also
+
+- [Node registry](../index.md)
+- [Capability nodes](../../concepts/nodes.md)
+- [Getting started](../../getting-started.md)

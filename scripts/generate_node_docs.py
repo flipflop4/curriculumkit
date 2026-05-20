@@ -41,7 +41,17 @@ def render_index(nodes: list[dict]) -> str:
             f"| {link} | {node['version']} | {node['modality']} | "
             f"{node['task']} | {node['difficulty']} |"
         )
-    lines.append("")
+    lines.extend(
+        [
+            "",
+            "## See also",
+            "",
+            "- [Capability nodes](../concepts/nodes.md)",
+            "- [Getting started](../getting-started.md)",
+            "- [Publishing a node](../contributing/nodes.md)",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
@@ -95,6 +105,12 @@ import curriculumkit as curriculum
 
 curriculum.run(["{node['id']}"], model=my_model, max_epochs=50)
 ```
+
+## See also
+
+- [Node registry](../index.md)
+- [Capability nodes](../../concepts/nodes.md)
+- [Getting started](../../getting-started.md)
 """
 
 
