@@ -1,20 +1,61 @@
-site_name: Curriculumkit
+site_name: curriculumkit
+site_description: Curriculum engine for machine intelligence
+repo_url: https://github.com/flipflop4/curriculumkit
+repo_name: flipflop4/curriculumkit
+docs_dir: .
+site_dir: ../site
+
 theme:
   name: material
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - tables
+
 nav:
   - Home: index.md
   - Getting Started: getting-started.md
   - Core Concepts:
     - Capability Nodes: concepts/nodes.md
     - Curriculum Engine: concepts/engine.md
-    - Progression: concepts/progression.md
+    - Progression & Thresholds: concepts/progression.md
     - The Callback: concepts/callback.md
     - module.mix: concepts/mix.md
     - Versioning: concepts/versioning.md
-  - Node Registry: nodes/index.md
+  - Node Registry:
+    - All Nodes: nodes/index.md
+    - vision/handwriting.mnist: nodes/vision/handwriting.mnist.md
+    - vision/handwriting.fashion: nodes/vision/handwriting.fashion.md
   - Contributing:
     - Publishing a Node: contributing/nodes.md
     - Writing an Adapter: contributing/adapters.md
     - CLA & Licensing: contributing/cla.md
   - Vision: vision.md
   - Changelog: changelog.md
+
+plugins:
+  - search

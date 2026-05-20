@@ -38,6 +38,16 @@ Run the project test suite before submitting a pull request:
 python -m pytest
 ```
 
+## Running the Docs Locally
+
+```bash
+pip install mkdocs-material
+pip install -e ".[dev]"
+python scripts/generate_node_docs.py
+mkdocs build -f docs/mkdocs.yml
+mkdocs serve -f docs/mkdocs.yml
+```
+
 ## Submitting a PR
 
 Use the pull request template, describe the behavioral change, confirm tests pass, confirm node schema validation where relevant, and make sure the CLA check is green.
