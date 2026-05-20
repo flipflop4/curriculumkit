@@ -70,6 +70,7 @@ Tasks 09, 10, 11 are pre-launch hardening — important, but the core platform i
 
 ## What Is Not in This Plan (Post-MVP)
 
+- Mix threshold formalisation: currently `MixNode.to_node_spec()` uses `min` of source thresholds (MNIST 0.92 + Fashion 0.88 → mix uses 0.88). This is reasonable for a generalisation stage but is an implicit policy, not a declared one. When the mix node spec is formalised, the threshold derivation rule should be explicit and configurable (`min`, `max`, `mean`, or user-supplied).
 - DAG-based curriculum traversal (scheduler interface is ready for it)
 - Synthetic generators (`generator` field reserved in schema)
 - Multidimensional competency scores (`competencies` field reserved in EvaluationResult)
