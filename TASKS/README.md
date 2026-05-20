@@ -12,7 +12,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 |---|----------|-------------|--------|
 | 00 | [00-prerequisites.md](00-prerequisites.md) | Human decisions: repo name, package name, licensor, domain | ⬜ Human |
 | 01 | [01-repo-scaffold.md](01-repo-scaffold.md) | Folder structure, LICENSE files, README, CONTRIBUTING, CLA | ✅ complete |
-| 02 | [02-node-schema.md](02-node-schema.md) | JSON Schema for capability nodes + two canonical node specs | ⬜ |
+| 02 | [02-node-schema.md](02-node-schema.md) | JSON Schema for capability nodes + two canonical node specs | ✅ complete |
 | 03 | [03-dataset-adapters.md](03-dataset-adapters.md) | torchvision adapters + unified sample API | ⬜ |
 | 04 | [04-progression-engine.md](04-progression-engine.md) | Stage sequencing, threshold/max_epochs, weight carry-forward | ⬜ |
 | 05 | [05-evaluation-runner.md](05-evaluation-runner.md) | Evaluation runner, metric registry, EvaluationResult | ⬜ |

@@ -1,0 +1,27 @@
+{
+  "id": "vision.handwriting.mnist",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.mnist",
+  "transforms": ["normalize_0_1", "resize_28x28"],
+  "input_schema": {
+    "shape": [1, 28, 28],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.92
+  },
+  "prerequisites": [],
+  "difficulty": 0.15,
+  "dataset_license": "CC-BY-SA-3.0",
+  "dataset_source": "http://yann.lecun.com/exdb/mnist/",
+  "requires_competencies": [],
+  "grants_competencies": ["vision.handwriting.recognition"],
+  "generator": null
+}
