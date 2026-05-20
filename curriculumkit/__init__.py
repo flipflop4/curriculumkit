@@ -1,4 +1,4 @@
-from core import run
+from core import mix, run
 from core.engine import CurriculumEngine
 
-__all__ = ["CurriculumEngine", "run"]
+__all__ = ["CurriculumEngine", "mix", "run"]

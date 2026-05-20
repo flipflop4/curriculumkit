@@ -6,6 +6,7 @@ from core.callback import call_stage_callback, validate_callback
 from core.checkpoint import save_checkpoint
 from core.evaluation import Evaluator
 from core.exceptions import CurriculumConfigError, CurriculumStageError
+from core.mix import MixDataset, MixNode, collate_mixed_samples
 from core.node_loader import load_node, split_version_pin
 from core.scheduler import StageScheduler
 from core.stage import StageResult
@@ -36,9 +37,9 @@ class CurriculumEngine:
         print(f"[curriculumkit] Starting run — {stage_count} stage(s)")
 
         for stage_index, stage_ref in enumerate(scheduler, start=1):
-            node = load_node(stage_ref)
+            node = stage_ref.to_node_spec() if isinstance(stage_ref, MixNode) else load_node(stage_ref)
             node["train_ratio"] = train_ratio
-            node_id, _ = split_version_pin(stage_ref)
+            node_id = stage_ref.mix_id if isinstance(stage_ref, MixNode) else split_version_pin(stage_ref)[0]
             threshold = progression_threshold
             if threshold is None:
                 threshold = float(node["evaluation"]["threshold"])
@@ -48,9 +49,12 @@ class CurriculumEngine:
             stage_trainer = trainer if trainer is not None else _DefaultTrainer(model)
 
             try:
-                adapter = self._get_adapter(node, data_root=data_root)
-                train_loader = adapter.get_dataloader("train", batch_size=batch_size, shuffle=True)
-                val_loader = adapter.get_dataloader("val", batch_size=batch_size, shuffle=False)
+                train_loader, val_loader = self._build_stage_dataloaders(
+                    stage_ref,
+                    node,
+                    batch_size=batch_size,
+                    data_root=data_root,
+                )
                 metrics_history: list[dict] = []
                 width = len(str(max_epochs))
                 node_for_eval = dict(node)
@@ -115,6 +119,40 @@ class CurriculumEngine:
         from adapters.registry import get_adapter
 
         return get_adapter(node_spec, **kwargs)
+
+    def _build_stage_dataloaders(self, stage_ref, node: dict, batch_size: int, data_root: str):
+        if not isinstance(stage_ref, MixNode):
+            adapter = self._get_adapter(node, data_root=data_root)
+            return (
+                adapter.get_dataloader("train", batch_size=batch_size, shuffle=True),
+                adapter.get_dataloader("val", batch_size=batch_size, shuffle=False),
+            )
+
+        from torch.utils.data import DataLoader
+
+        train_datasets = []
+        val_datasets = []
+        for source_spec in stage_ref.source_specs:
+            source_node = dict(source_spec)
+            source_node["train_ratio"] = node["train_ratio"]
+            adapter = self._get_adapter(source_node, data_root=data_root)
+            train_datasets.append(adapter.get_dataset("train"))
+            val_datasets.append(adapter.get_dataset("val"))
+
+        return (
+            DataLoader(
+                MixDataset(train_datasets, stage_ref.sampling_weights),
+                batch_size=batch_size,
+                shuffle=True,
+                collate_fn=collate_mixed_samples,
+            ),
+            DataLoader(
+                MixDataset(val_datasets, stage_ref.sampling_weights),
+                batch_size=batch_size,
+                shuffle=False,
+                collate_fn=collate_mixed_samples,
+            ),
+        )
 
 
 class _DefaultTrainer:
