@@ -169,7 +169,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.backends.legacy:build"
 
 [project]
-name = "<package-name-from-task-00>"
+name = "curriculumkit"
 version = "0.1.0-dev"
 description = "Curriculum engine for machine intelligence — standardized learning interfaces for AI training progressions."
 readme = "README.md"
@@ -178,6 +178,8 @@ requires-python = ">=3.10"
 ```
 
 No dependencies yet. Those are added in Task 03 (adapters) and Task 04 (engine).
+
+The package is `curriculumkit`. Users install it with `pip install curriculumkit` and may alias the import: `import curriculumkit as curriculum`. Examples use the alias throughout.
 
 ---
 

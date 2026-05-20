@@ -35,7 +35,7 @@ curriculum/
   __init__.py            # Top-level package — imports run, mix, CurriculumEngine
 ```
 
-Note: confirm whether the package is named `curriculum` or `curriculumkit` (from Task 00). Use whichever was decided. The internal modules (`core/`, `adapters/`) are always referenced by their actual names. Only the public-facing import changes.
+The package is `curriculumkit`. The top-level import is `import curriculumkit as curriculum` (examples use this alias throughout). Internal modules (`core/`, `adapters/`) are always referenced by their actual names.
 
 ---
 

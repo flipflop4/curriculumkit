@@ -49,16 +49,18 @@ Tasks 09, 10, 11 are pre-launch hardening — important, but the core platform i
 
 ---
 
-## Key Decisions Made in the Plan
+## Key Decisions — All Resolved
 
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
+| Package name | `curriculumkit` | `curriculum` taken on PyPI; reads as infrastructure |
+| Import alias | `import curriculumkit as curriculum` | Clean public API; internal modules use actual names |
 | Core license | BUSL-1.1 → Apache 2.0 in 4 years | Commercial protection with credible open future |
 | Node license | CC-BY-4.0 | Nodes are data/knowledge, not software |
 | SDK license | Apache 2.0 | Fully permissive, includes patent grant |
-| Framework | PyTorch-first in v1, `trainer=` override hook | Honest about v1 scope; extensible |
-| Training protocol | Default loop + user-supplied `trainer=` callable | Engine orchestrates, user controls training |
-| Callback return | Model or `{"model": ...}` dict both accepted | Forward-compat with future state object |
+| Framework | **PyTorch. This is the stated v1 scope, not a limitation.** | Own it; no framework abstraction in v1 |
+| Training protocol | Built-in PyTorch loop + `trainer=` callable override | Engine orchestrates; user controls training strategy |
+| Callback return | Duck-typed: model or `{"model": ...}` dict both accepted | Forward-compat with future full state object |
 | Node registry (v1) | File-based in `/nodes/` | No package server needed for MVP |
 | Mix ID | SHA-256 of sorted source IDs, 8-char prefix | Deterministic, order-independent |
 | Docs | MkDocs + Material, GitHub Pages | Standard in ML ecosystem |

@@ -24,31 +24,33 @@ The engine orchestrates — it does not implement model training. The user provi
 
 ### Framework and training protocol
 
-The engine is PyTorch-first in v1. The default training loop assumes:
-- `model` is a `torch.nn.Module`
-- `model.parameters()` exists
-- Loss and optimizer are either provided or defaulted (CrossEntropyLoss + Adam)
+**curriculumkit v1 is PyTorch. This is not a limitation to work around — it is the declared scope.**
 
-But hardcoding a training loop inside the engine violates the "platform standardizes curriculum interfaces, not model internals" principle. Resolve this with a `trainer` callable:
+The engine assumes:
+- `model` is a `torch.nn.Module`
+- `model.parameters()` is callable
+- The default training loop uses CrossEntropyLoss and Adam
+
+The `trainer=` parameter exists for user customisation (custom optimizers, schedulers, mixed precision, etc.), not for framework abstraction. Do not add JAX or TensorFlow abstractions. Do not hedge the documentation with "in v1" language — just say PyTorch.
 
 ```python
 curriculum.run(
     stages,
     model=my_model,
-    trainer=None,     # if None, use default PyTorch training loop
+    trainer=None,     # if None, use the built-in PyTorch training loop
     ...
 )
 ```
 
-The `trainer` signature:
+The `trainer` callable signature:
 
 ```python
 def trainer(model, dataloader, epoch: int) -> float:
-    """Train for one epoch. Return the training loss."""
+    """Train for one epoch. Return the mean training loss."""
     ...
 ```
 
-The engine calls `trainer(model, train_dataloader, epoch)` once per epoch. If `trainer=None`, use a default loop (CrossEntropyLoss, Adam, lr=1e-3). This makes the engine usable out of the box but overridable for any architecture or strategy.
+The engine calls `trainer(model, train_dataloader, epoch)` once per epoch. If `trainer=None`, the built-in loop runs: CrossEntropyLoss, Adam (lr=1e-3), one full pass over the dataloader.
 
 ### DAG-readiness
 

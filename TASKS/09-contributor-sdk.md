@@ -26,7 +26,7 @@ The SDK lives in `/sdk/`. It is licensed under Apache 2.0 (permissive — see `L
 
 The SDK does not handle publishing to a remote registry (that's post-MVP). In v1, "publishing" means: the node JSON and adapter code are submitted via pull request to the main repository. The SDK just makes authoring and validating locally straightforward.
 
-The CLI entry point is `curriculum-sdk` (or `curriculumkit-sdk` — match the package name from Task 00).
+The CLI entry point is `curriculumkit-sdk`.
 
 ---
 
@@ -54,9 +54,9 @@ tests/
 Use `argparse` (not Click — no extra dependency). Subcommands:
 
 ```
-curriculum-sdk new-node --modality vision --id vision.foo.bar --out nodes/vision/foo.bar.json
-curriculum-sdk validate nodes/vision/foo.bar.json
-curriculum-sdk check-adapter nodes/vision/foo.bar.json --samples 10
+curriculumkit-sdk new-node --modality vision --id vision.foo.bar --out nodes/vision/foo.bar.json
+curriculumkit-sdk validate nodes/vision/foo.bar.json
+curriculumkit-sdk check-adapter nodes/vision/foo.bar.json --samples 10
 ```
 
 ### `sdk/new_node.py`
@@ -115,21 +115,19 @@ Checking adapter for vision.handwriting.mnist...
 
 ```toml
 [project.scripts]
-curriculum-sdk = "sdk.cli:main"
+curriculumkit-sdk = "sdk.cli:main"
 ```
-
-(Or `curriculumkit-sdk` — match the package name from Task 00.)
 
 ---
 
 ## `CONTRIBUTING.md` additions
 
 Add a "Publishing a Node" section that walks through:
-1. `curriculum-sdk new-node --modality vision --id vision.your.node --out nodes/vision/your.node.json`
+1. `curriculumkit-sdk new-node --modality vision --id vision.your.node --out nodes/vision/your.node.json`
 2. Edit the generated file
-3. `curriculum-sdk validate nodes/vision/your.node.json`
+3. `curriculumkit-sdk validate nodes/vision/your.node.json`
 4. Write an adapter in `adapters/` (point to adapter writing guide)
-5. `curriculum-sdk check-adapter nodes/vision/your.node.json`
+5. `curriculumkit-sdk check-adapter nodes/vision/your.node.json`
 6. `python -m pytest tests/` to confirm nothing is broken
 7. Open a PR
 
@@ -141,8 +139,8 @@ Tests must cover:
 1. `curriculum-sdk new-node --modality vision --id vision.test.node --out /tmp/test_node.json` creates a valid file
 2. The generated file passes schema validation immediately
 3. The generated file contains no `__note` keys
-4. `curriculum-sdk validate nodes/vision/handwriting.mnist.json` exits with code 0
-5. `curriculum-sdk validate` on a malformed JSON file exits with code 1 and prints the failing field
+4. `curriculumkit-sdk validate nodes/vision/handwriting.mnist.json` exits with code 0
+5. `curriculumkit-sdk validate` on a malformed JSON file exits with code 1 and prints the failing field
 6. `validate_node` with an unregistered adapter string prints a warning (not a failure)
 7. `check_adapter` with a mock adapter returns correct output
 8. `check_adapter` with wrong shape raises and prints a clear error message
@@ -153,8 +151,8 @@ Tests must cover:
 
 - `python -m pytest tests/test_sdk.py` passes (8/8 tests)
 - `curriculum-sdk new-node --modality vision --id vision.test.node --out /tmp/test.json` works after `pip install -e .`
-- `curriculum-sdk validate nodes/vision/handwriting.mnist.json` exits 0
-- `curriculum-sdk validate nodes/vision/handwriting.fashion.json` exits 0
+- `curriculumkit-sdk validate nodes/vision/handwriting.mnist.json` exits 0
+- `curriculumkit-sdk validate nodes/vision/handwriting.fashion.json` exits 0
 
 ---
 

@@ -5,45 +5,57 @@
 
 ---
 
-## Decisions Required
+## Decisions — RESOLVED
 
-These must be resolved before Task 01 can run. Record the decisions here once made.
+All decisions below were made on 2026-05-20 and are reflected in Tasks 01–11.
 
 ---
 
 ### Repository & Package Name
 
-| Decision | Options (in order of preference) | Chosen |
-|----------|----------------------------------|--------|
-| GitHub repo name | `curriculumkit`, `ai-curriculum`, `curriculum-engine`, `capgraph` | ________ |
-| Python package name (PyPI) | Match repo name; `curriculum` is taken | ________ |
-| Import name | e.g. `import curriculumkit as curriculum` | ________ |
+| Decision | Chosen |
+|----------|--------|
+| GitHub repo name | `curriculumkit` |
+| Python package name (PyPI) | `curriculumkit` |
+| Import name | `import curriculumkit` (aliased to `curriculum` in examples: `import curriculumkit as curriculum`) |
 
 ### GitHub
 
-| Decision | Notes | Chosen |
-|----------|-------|--------|
-| GitHub username or org | Under personal account or new org? | ________ |
-| Default branch name | Rename `master` → `main` before going public | `main` |
+| Decision | Chosen |
+|----------|--------|
+| GitHub username or org | ________ ← still needed before Task 01 runs |
+| Default branch name | `main` (rename `master` → `main` before Task 01) |
 
 ### Domain
 
-| Decision | Options | Chosen |
-|----------|---------|--------|
-| Custom domain | `curriculumkit.dev`, `aicurriculum.dev`, `capgraph.io` | ________ |
+| Decision | Chosen |
+|----------|--------|
+| Custom domain | `curriculumkit.dev` ← register before going public |
 
 ### Licensing
 
-| Decision | Notes | Chosen |
-|----------|-------|--------|
-| Licensor name | Individual name or entity (company/org) for LICENSE files | ________ |
-| BUSL change date | 4 years from public release date. Leave blank until launch date is known, then fill in. | ________ |
+| Decision | Chosen |
+|----------|--------|
+| Licensor name | ________ ← still needed before Task 01 runs |
+| BUSL change date | Leave as `[CHANGE DATE — fill in on first public release]` until launch date is set |
 
 ### Framework scope for v1
 
-| Decision | Options | Chosen |
-|----------|---------|--------|
-| Default training backend | PyTorch-first with `trainer=` override hook (recommended), or framework-agnostic from day one | ________ |
+| Decision | Chosen |
+|----------|--------|
+| Default training backend | **PyTorch. This is not a concession — it is the stated v1 scope.** The `trainer=` override hook exists for user customisation, not for framework abstraction. Document it as PyTorch-first everywhere. |
+
+### Callback return type
+
+| Decision | Chosen |
+|----------|--------|
+| Callback return | Duck-typed: accepts `return model` or `return {"model": ..., ...}`. Both are first-class. The engine checks type and unpacks accordingly. |
+
+### Node versioning (v1)
+
+| Decision | Chosen |
+|----------|--------|
+| Registry mechanism | File-based. Nodes live in `/nodes/**/*.json`. Version pinning resolves to local files. No package server in MVP. |
 
 ---
 
@@ -68,6 +80,7 @@ Then update the default branch in GitHub repo settings.
 
 ## Completion Checklist
 
-- [ ] All decisions above filled in
-- [ ] Branch renamed to `main`
-- [ ] Domain registered (can proceed without, but do it before going public)
+- [ ] GitHub username/org filled in above
+- [ ] Licensor name filled in above
+- [ ] Branch renamed to `main` (`git branch -m master main`)
+- [ ] Domain registered (`curriculumkit.dev`) — can proceed without, but do it before going public

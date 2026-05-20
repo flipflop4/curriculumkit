@@ -63,7 +63,7 @@ scripts/
 ### `docs/mkdocs.yml`
 
 ```yaml
-site_name: curriculumkit  # or whatever the package name is from Task 00
+site_name: curriculumkit
 site_description: Curriculum engine for machine intelligence
 repo_url: https://github.com/<username>/<repo>
 repo_name: <username>/<repo>
@@ -213,6 +213,7 @@ Add a `hooks:` section or document how to run `python scripts/generate_node_docs
 
 ```bash
 pip install mkdocs-material
+pip install -e ".[dev]"
 python scripts/generate_node_docs.py
 mkdocs serve
 ```
