@@ -9,6 +9,11 @@ description = "Curriculum engine for machine intelligence — standardized learn
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+    "torchvision>=0.15",
+    "jsonschema>=4.0",
+]
 
 [tool.setuptools]
-packages = []
+packages = ["adapters", "sdk"]

@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch.utils.data._utils.collate import default_collate
+from torch.utils.data import DataLoader, Dataset, random_split
+from torchvision import datasets
+
+from adapters.base import BaseAdapter, Sample
+from adapters.transforms import resolve_transforms
+
+
+DATASET_REGISTRY = {
+    "torchvision.mnist": datasets.MNIST,
+    "torchvision.fashionmnist": datasets.FashionMNIST,
+    "torchvision.cifar10": datasets.CIFAR10,
+}
+
+
+class _SampleDataset(Dataset):
+    def __init__(self, adapter: "TorchvisionAdapter", split: str):
+        self.adapter = adapter
+        self.split = split
+        self.dataset = adapter._get_wrapped_dataset(split)
+
+    def __len__(self) -> int:
+        return len(self.dataset)
+
+    def __getitem__(self, index: int) -> dict:
+        return self.adapter._make_sample(self.dataset[index], self.split, index).as_dict()
+
+
+class TorchvisionAdapter(BaseAdapter):
+    def __init__(self, node_spec: dict, data_root: str = "~/.curriculum/data"):
+        super().__init__(node_spec, data_root)
+        self._transform = resolve_transforms(node_spec.get("transforms", []))
+        self._split_cache: dict[str, Dataset] = {}
+
+    def get_dataset(self, split: str) -> Dataset:
+        self._validate_split(split)
+        return _SampleDataset(self, split)
+
+    def get_dataloader(
+        self, split: str, batch_size: int = 32, shuffle: bool = True
+    ) -> DataLoader:
+        if split != "train":
+            shuffle = False
+        return DataLoader(
+            self.get_dataset(split),
+            batch_size=batch_size,
+            shuffle=shuffle,
+            collate_fn=_collate_samples,
+        )
+
+    def get_sample(self, split: str, index: int) -> Sample:
+        self._validate_split(split)
+        dataset = self._get_wrapped_dataset(split)
+        return self._make_sample(dataset[index], split, index)
+
+    def _get_wrapped_dataset(self, split: str) -> Dataset:
+        if split in self._split_cache:
+            return self._split_cache[split]
+
+        if split in {"train", "val"}:
+            source = self._build_source_dataset(train=True)
+            train_ratio = float(self.node_spec.get("train_ratio", 0.8))
+            if not 0 < train_ratio < 1:
+                raise ValueError("train_ratio must be between 0 and 1")
+            train_size = int(len(source) * train_ratio)
+            val_size = len(source) - train_size
+            generator = torch.Generator().manual_seed(42)
+            train_dataset, val_dataset = random_split(
+                source, [train_size, val_size], generator=generator
+            )
+            self._split_cache["train"] = train_dataset
+            self._split_cache["val"] = val_dataset
+        elif split == "test":
+            self._split_cache["test"] = self._build_source_dataset(train=False)
+        else:
+            self._validate_split(split)
+
+        return self._split_cache[split]
+
+    def _build_source_dataset(self, train: bool) -> Dataset:
+        key = self.node_spec["dataset_adapter"]
+        dataset_cls = DATASET_REGISTRY.get(key)
+        if dataset_cls is None:
+            raise ValueError(f"No torchvision dataset registered for '{key}'")
+        return dataset_cls(
+            root=str(Path(self.data_root).expanduser()),
+            train=train,
+            download=True,
+            transform=self._transform,
+        )
+
+    def _make_sample(self, raw_sample: Any, split: str, index: int) -> Sample:
+        observation, target = raw_sample
+        observation = self._coerce_observation(observation)
+        target = self._coerce_target(target)
+        return Sample(
+            observation=observation,
+            target=target,
+            metadata={
+                "node_id": self.node_spec["id"],
+                "node_version": self.node_spec["version"],
+                "split": split,
+                "index": index,
+            },
+        )
+
+    def _coerce_observation(self, observation: Any) -> torch.Tensor:
+        if not isinstance(observation, torch.Tensor):
+            observation = self._transform(observation)
+        if observation.dtype != torch.float32:
+            observation = observation.to(torch.float32)
+        expected_shape = tuple(self.node_spec["input_schema"]["shape"])
+        if tuple(observation.shape) != expected_shape:
+            raise ValueError(
+                f"Observation shape {tuple(observation.shape)} does not match {expected_shape}"
+            )
+        return observation
+
+    def _coerce_target(self, target: Any) -> int | torch.Tensor:
+        if isinstance(target, torch.Tensor):
+            if target.ndim == 0:
+                return int(target.item())
+            return target
+        return int(target)
+
+    @staticmethod
+    def _validate_split(split: str) -> None:
+        if split not in {"train", "val", "test"}:
+            raise ValueError("split must be 'train', 'val', or 'test'")
+
+
+def _collate_samples(batch: list[dict]) -> dict:
+    collated = {
+        key: default_collate([sample[key] for sample in batch])
+        for key in ["observation", "target", "metadata", "reward", "done"]
+    }
+    next_observations = [sample["next_observation"] for sample in batch]
+    collated["next_observation"] = (
+        None
+        if all(value is None for value in next_observations)
+        else default_collate(next_observations)
+    )
+    return collated
