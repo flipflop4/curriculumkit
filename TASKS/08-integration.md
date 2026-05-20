@@ -146,16 +146,18 @@ Ensure all of these are importable from the top-level package. Update `curriculu
 
 ---
 
-## `examples/mnist_to_fashion.py` Review
+## `examples/mnist_to_fashion.py` — real run verification
 
-This file was created in Task 01. Review it against the actual API now that the API is real. Update it to use the correct import names and function signatures. It is a documentation artifact — it should be readable and correct, but it is not expected to run in CI (it requires torchvision download and a real model).
+This file was fully specified in Task 01. By Task 08 the library is complete — verify it actually runs:
 
-Add a comment at the top:
-
-```python
-# Full working example — requires: pip install curriculumkit torch torchvision
-# Real dataset download will occur on first run (~50MB).
+```bash
+pip install -e .
+python examples/mnist_to_fashion.py
 ```
+
+Expected: training output appears for each stage, datasets download automatically, the run completes and prints the summary table. If it does not run, fix it before marking Task 08 complete. This is not optional.
+
+The script uses real datasets (MNIST + Fashion-MNIST via torchvision, ~80MB on first run). This is intentional. The mock tests verify correctness; this script verifies the real experience.
 
 ---
 
@@ -163,15 +165,16 @@ Add a comment at the top:
 
 - `python -m pytest tests/test_integration.py` passes (10/10 scenarios)
 - `python -m pytest` (all tests) passes without any failures
-- `import curriculum; curriculum.run; curriculum.mix` works in a Python REPL
-- `examples/mnist_to_fashion.py` is syntactically correct and matches the real API
+- `python examples/mnist_to_fashion.py` runs to completion, prints per-epoch training output, and prints the summary table — **this is a required acceptance criterion, not optional**
+- `import curriculumkit as curriculum; curriculum.run; curriculum.mix` works in a Python REPL
 - No circular imports across the package
 
 ---
 
 ## Do Not
 
-- Make `tests/test_integration.py` download real datasets
+- Mark this task complete if `examples/mnist_to_fashion.py` does not run end-to-end
+- Make `tests/test_integration.py` download real datasets (CI must stay offline)
 - Implement any new features — this task is integration only
 - Add any new public API surface not already implemented in Tasks 02–07
 - Add CIFAR-10 to the integration test (it's in the examples, but not the MVP test gate)

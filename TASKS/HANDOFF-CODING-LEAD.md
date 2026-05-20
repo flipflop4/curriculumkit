@@ -133,24 +133,26 @@ Do not escalate for implementation details, test failures, or package version ch
 
 ## What "Done" Looks Like for the MVP
 
-```
-git log --oneline main
-```
+All three of the following must be true:
 
-Shows commits from Tasks 01–08, all merged. Then:
-
+**1. Tests pass:**
 ```bash
 python -m pytest tests/ -v
 ```
 
-All tests pass including `tests/test_integration.py`. Then:
+**2. The real example runs:**
+```bash
+python examples/mnist_to_fashion.py
+```
+This downloads MNIST and Fashion-MNIST (~80MB on first run), trains a CNN through three stages, and prints a summary table. If this does not run and produce visible training output, the MVP is not done — regardless of test results. Mock tests passing is a necessary condition, not a sufficient one.
 
+**3. Clean import:**
 ```python
 import curriculumkit as curriculum
-curriculum.run  # exists and is callable
-curriculum.mix  # exists and is callable
+curriculum.run(...)
+curriculum.mix(...)
 ```
 
-Works in a Python REPL with `pip install -e .` applied.
+Works in a Python REPL after `pip install -e .`.
 
-That is the MVP. Everything after Task 08 is pre-launch work.
+Everything after Task 08 is pre-launch hardening.

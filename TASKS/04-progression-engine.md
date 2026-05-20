@@ -163,25 +163,54 @@ Use `torch.save` / `torch.load`. The checkpoint file contains: `{"state_dict": .
 
 ### Default training loop (inside `engine.py`)
 
+The default trainer is a stateful callable class — the optimizer is created once per stage (not per epoch) so Adam's momentum and adaptive rates accumulate correctly across epochs. Without this, the model will not converge.
+
 ```python
-def _default_trainer(model, dataloader, epoch: int) -> float:
-    """One epoch of training with CrossEntropyLoss and Adam."""
-    model.train()
-    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
-    criterion = torch.nn.CrossEntropyLoss()
-    total_loss = 0.0
-    for batch in dataloader:
-        obs, targets = batch["observation"], batch["target"]
-        optimizer.zero_grad()
-        output = model(obs)
-        loss = criterion(output, targets)
-        loss.backward()
-        optimizer.step()
-        total_loss += loss.item()
-    return total_loss / len(dataloader)
+class _DefaultTrainer:
+    """Built-in PyTorch trainer. One instance per stage — optimizer persists across epochs."""
+
+    def __init__(self, model):
+        self.optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+        self.criterion = torch.nn.CrossEntropyLoss()
+
+    def __call__(self, model, dataloader, epoch: int) -> float:
+        model.train()
+        total_loss = 0.0
+        for batch in dataloader:
+            obs = batch["observation"]
+            targets = batch["target"]
+            self.optimizer.zero_grad()
+            output = model(obs)
+            loss = self.criterion(output, targets)
+            loss.backward()
+            self.optimizer.step()
+            total_loss += loss.item()
+        return total_loss / len(dataloader)
 ```
 
-Note: recreating the optimizer each epoch is inefficient. This is acceptable for the default loop. Users who care will supply their own `trainer`. Do not optimize the default loop — keep it simple and correct.
+A new `_DefaultTrainer` is created at the start of each stage. Model weights carry forward between stages; optimizer state does not. This is intentional: each stage is a new optimisation problem from a warm-weight starting point.
+
+If `trainer=` is provided by the user, it is used as-is and `_DefaultTrainer` is never instantiated. The user-supplied trainer is called with `(model, dataloader, epoch)` each epoch and must return a loss float.
+
+### Progress output (inside `engine.py`)
+
+The engine must print a training log to stdout. Silent training is not acceptable — the user needs to see that the system is working. Format:
+
+```
+[curriculumkit] Starting run — 2 stage(s)
+
+Stage 1/2 — vision.handwriting.mnist
+  Epoch  1/50 | loss: 0.8231 | val_accuracy: 0.7814
+  Epoch  2/50 | loss: 0.4102 | val_accuracy: 0.8891
+  Epoch  3/50 | loss: 0.2876 | val_accuracy: 0.9247  ✓ threshold met (0.92)
+  Completed in 3 epochs.
+
+Stage 2/2 — vision.handwriting.fashion
+  Epoch  1/50 | loss: 0.9341 | val_accuracy: 0.6823
+  ...
+```
+
+Use `print()` — no logging framework. The format should be human-readable at a glance. Epoch numbers are right-aligned to the width of `max_epochs` (e.g. `%3d` for max_epochs ≤ 999). The threshold-met line appends `✓ threshold met (X.XX)` on the same line as the epoch that crossed it.
 
 ### Evaluation (inside `engine.py`)
 
