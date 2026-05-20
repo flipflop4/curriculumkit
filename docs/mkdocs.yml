@@ -1,0 +1,20 @@
+site_name: Curriculumkit
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Core Concepts:
+    - Capability Nodes: concepts/nodes.md
+    - Curriculum Engine: concepts/engine.md
+    - Progression: concepts/progression.md
+    - The Callback: concepts/callback.md
+    - module.mix: concepts/mix.md
+    - Versioning: concepts/versioning.md
+  - Node Registry: nodes/index.md
+  - Contributing:
+    - Publishing a Node: contributing/nodes.md
+    - Writing an Adapter: contributing/adapters.md
+    - CLA & Licensing: contributing/cla.md
+  - Vision: vision.md
+  - Changelog: changelog.md
