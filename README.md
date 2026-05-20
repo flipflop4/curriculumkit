@@ -23,6 +23,9 @@ curriculum.run(
 )
 ```
 
+[![CI](https://github.com/flipflop4/curriculumkit/actions/workflows/ci.yml/badge.svg)](https://github.com/flipflop4/curriculumkit/actions/workflows/ci.yml)
+[![Docs](https://github.com/flipflop4/curriculumkit/actions/workflows/docs.yml/badge.svg)](https://flipflop4.github.io/curriculumkit/)
+
 Curriculumkit is a curriculum layer for AI training: it defines standardized learning interfaces and progression across capability nodes, not a framework, dataset repository, or benchmark suite.
 
 - [Getting Started](docs/getting-started.md)

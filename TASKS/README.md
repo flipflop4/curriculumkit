@@ -21,7 +21,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 08 | [08-integration.md](08-integration.md) | End-to-end integration test — MVP acceptance gate | ✅ complete |
 | 09 | [09-contributor-sdk.md](09-contributor-sdk.md) | CLI: new-node, validate, check-adapter | ✅ complete |
 | 10 | [10-docs-setup.md](10-docs-setup.md) | MkDocs site, node registry page generation | ✅ complete |
-| 11 | [11-ci-cd.md](11-ci-cd.md) | GitHub Actions: CI, docs deploy, CLA bot | ⬜ |
+| 11 | [11-ci-cd.md](11-ci-cd.md) | GitHub Actions: CI, docs deploy, CLA bot | ✅ complete |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 

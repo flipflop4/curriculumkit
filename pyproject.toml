@@ -25,4 +25,5 @@ curriculumkit-sdk = "sdk.cli:main"
 dev = [
     "mkdocs-material>=9.0",
     "pytest>=8.0",
+    "ruff>=0.4",
 ]

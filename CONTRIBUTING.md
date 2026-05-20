@@ -10,6 +10,8 @@ Curriculumkit welcomes focused contributions to capability nodes, adapters, docu
 
 Please read and sign the [CLA](CLA.md) before opening a pull request. The CLA is a licence grant, not a copyright transfer.
 
+When you open your first PR, a bot will ask you to sign the CLA. Click the link in the bot comment and sign via GitHub OAuth.
+
 ## How to Publish a Node
 
 1. Run `curriculumkit-sdk new-node --modality vision --id vision.your.node --out nodes/vision/your.node.json`.

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 import torch
 
 from adapters.base import Sample
