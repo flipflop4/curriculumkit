@@ -1,0 +1,80 @@
+# Implementation Task Log
+
+Ordered prompt documents for building the AI Curriculum Platform (MVP).
+
+Each document is self-contained: an agent reading it cold should have enough context to act on it without reading the planning docs. Prerequisites are listed explicitly in each document.
+
+---
+
+## Task Sequence
+
+| # | Document | Description | Status |
+|---|----------|-------------|--------|
+| 00 | [00-prerequisites.md](00-prerequisites.md) | Human decisions: repo name, package name, licensor, domain | ⬜ Human |
+| 01 | [01-repo-scaffold.md](01-repo-scaffold.md) | Folder structure, LICENSE files, README, CONTRIBUTING, CLA | ⬜ |
+| 02 | [02-node-schema.md](02-node-schema.md) | JSON Schema for capability nodes + two canonical node specs | ⬜ |
+| 03 | [03-dataset-adapters.md](03-dataset-adapters.md) | torchvision adapters + unified sample API | ⬜ |
+| 04 | [04-progression-engine.md](04-progression-engine.md) | Stage sequencing, threshold/max_epochs, weight carry-forward | ⬜ |
+| 05 | [05-evaluation-runner.md](05-evaluation-runner.md) | Evaluation runner, metric registry, EvaluationResult | ⬜ |
+| 06 | [06-callback-interface.md](06-callback-interface.md) | on_stage_complete callback, forward-compat state dict return | ⬜ |
+| 07 | [07-module-mix.md](07-module-mix.md) | curriculum.mix() primitive and MixDataset | ⬜ |
+| 08 | [08-integration.md](08-integration.md) | End-to-end integration test — MVP acceptance gate | ⬜ |
+| 09 | [09-contributor-sdk.md](09-contributor-sdk.md) | CLI: new-node, validate, check-adapter | ⬜ |
+| 10 | [10-docs-setup.md](10-docs-setup.md) | MkDocs site, node registry page generation | ⬜ |
+| 11 | [11-ci-cd.md](11-ci-cd.md) | GitHub Actions: CI, docs deploy, CLA bot | ⬜ |
+
+Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
+
+---
+
+## Dependency Graph
+
+```
+00 (human) → 01 → 02 → 03 → 04 → 05 → 08 (MVP gate)
+                              ↑         ↑
+                         06 ──┘    07 ──┘
+                         
+08 → 09 → 10 → 11
+```
+
+Tasks 05, 06, 07 can run in parallel once 04 is complete.
+
+---
+
+## MVP Gate
+
+**Task 08 is the MVP acceptance test.** When `python -m pytest tests/test_integration.py` passes, the MVP is done.
+
+Tasks 09, 10, 11 are pre-launch hardening — important, but the core platform is proven at Task 08.
+
+---
+
+## Key Decisions Made in the Plan
+
+| Decision | Choice | Rationale |
+|----------|--------|-----------|
+| Core license | BUSL-1.1 → Apache 2.0 in 4 years | Commercial protection with credible open future |
+| Node license | CC-BY-4.0 | Nodes are data/knowledge, not software |
+| SDK license | Apache 2.0 | Fully permissive, includes patent grant |
+| Framework | PyTorch-first in v1, `trainer=` override hook | Honest about v1 scope; extensible |
+| Training protocol | Default loop + user-supplied `trainer=` callable | Engine orchestrates, user controls training |
+| Callback return | Model or `{"model": ...}` dict both accepted | Forward-compat with future state object |
+| Node registry (v1) | File-based in `/nodes/` | No package server needed for MVP |
+| Mix ID | SHA-256 of sorted source IDs, 8-char prefix | Deterministic, order-independent |
+| Docs | MkDocs + Material, GitHub Pages | Standard in ML ecosystem |
+| CLA | Licence-grant (not copyright transfer), CLA Assistant | Contributor-friendly, legally sufficient |
+
+---
+
+## What Is Not in This Plan (Post-MVP)
+
+- DAG-based curriculum traversal (scheduler interface is ready for it)
+- Synthetic generators (`generator` field reserved in schema)
+- Multidimensional competency scores (`competencies` field reserved in EvaluationResult)
+- Formal training state object (callback design accommodates it)
+- Remote node registry / package server
+- PyPI publish workflow
+- Non-PyTorch adapters (JAX, TensorFlow)
+- `curriculum.lock.yaml` serialisable run configs
+- Curriculum trace logging
+- `curriculum.run_env()` for persistent environment tasks
