@@ -14,7 +14,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 01 | [01-repo-scaffold.md](01-repo-scaffold.md) | Folder structure, LICENSE files, README, CONTRIBUTING, CLA | ✅ complete |
 | 02 | [02-node-schema.md](02-node-schema.md) | JSON Schema for capability nodes + two canonical node specs | ✅ complete |
 | 03 | [03-dataset-adapters.md](03-dataset-adapters.md) | torchvision adapters + unified sample API | ✅ complete |
-| 04 | [04-progression-engine.md](04-progression-engine.md) | Stage sequencing, threshold/max_epochs, weight carry-forward | ⬜ |
+| 04 | [04-progression-engine.md](04-progression-engine.md) | Stage sequencing, threshold/max_epochs, weight carry-forward | ✅ complete |
 | 05 | [05-evaluation-runner.md](05-evaluation-runner.md) | Evaluation runner, metric registry, EvaluationResult | ⬜ |
 | 06 | [06-callback-interface.md](06-callback-interface.md) | on_stage_complete callback, forward-compat state dict return | ⬜ |
 | 07 | [07-module-mix.md](07-module-mix.md) | curriculum.mix() primitive and MixDataset | ⬜ |

@@ -16,4 +16,4 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["adapters", "sdk"]
+packages = ["adapters", "core", "curriculumkit", "sdk"]
