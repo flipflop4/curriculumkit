@@ -79,11 +79,21 @@ class MixDataset:
 
 
 def collate_mixed_samples(batch: list[dict]) -> dict:
-    collated = {}
-    for key in batch[0]:
-        values = [sample[key] for sample in batch]
-        collated[key] = None if all(value is None for value in values) else default_collate(values)
-    return collated
+    return {
+        key: _collate_values([sample[key] for sample in batch])
+        for key in batch[0]
+    }
+
+
+def _collate_values(values: list):
+    if all(value is None for value in values):
+        return None
+    if isinstance(values[0], dict):
+        return {
+            key: _collate_values([value[key] for value in values])
+            for key in values[0]
+        }
+    return default_collate(values)
 
 
 def mix(*stage_ids: str) -> MixNode:

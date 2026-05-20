@@ -1,4 +1,19 @@
-from core import mix, run
-from core.engine import CurriculumEngine
+from core import (
+    CallbackError,
+    CurriculumConfigError,
+    CurriculumEngine,
+    CurriculumStageError,
+    mix,
+    register_metric,
+    run,
+)
 
-__all__ = ["CurriculumEngine", "mix", "run"]
+__all__ = [
+    "CallbackError",
+    "CurriculumConfigError",
+    "CurriculumEngine",
+    "CurriculumStageError",
+    "mix",
+    "register_metric",
+    "run",
+]
