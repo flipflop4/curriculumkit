@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
+from core.callback import call_stage_callback, validate_callback
 from core.checkpoint import save_checkpoint
 from core.evaluation import Evaluator
 from core.exceptions import CurriculumConfigError, CurriculumStageError
@@ -26,6 +27,7 @@ class CurriculumEngine:
     ) -> list[StageResult]:
         if max_epochs < 1:
             raise CurriculumConfigError("max_epochs must be at least 1")
+        validate_callback(on_stage_complete)
 
         run_id = str(uuid4())
         results: list[StageResult] = []
@@ -90,17 +92,12 @@ class CurriculumEngine:
                         break
 
                 if on_stage_complete is not None and stage_result is not None:
-                    callback_metrics = {
-                        "primary_score": stage_result.evaluation.primary_score,
-                        "threshold": stage_result.evaluation.threshold,
-                        "threshold_met": stage_result.evaluation.threshold_met,
-                        "history": stage_result.metrics_history,
-                    }
-                    callback_result = on_stage_complete(model, node_id, callback_metrics)
-                    if isinstance(callback_result, dict):
-                        model = callback_result["model"]
-                    elif callback_result is not None:
-                        model = callback_result
+                    model = call_stage_callback(
+                        on_stage_complete,
+                        model,
+                        node_id,
+                        stage_result.evaluation,
+                    )
 
                 if stage_result is not None:
                     results.append(stage_result)

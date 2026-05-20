@@ -16,7 +16,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 03 | [03-dataset-adapters.md](03-dataset-adapters.md) | torchvision adapters + unified sample API | ✅ complete |
 | 04 | [04-progression-engine.md](04-progression-engine.md) | Stage sequencing, threshold/max_epochs, weight carry-forward | ✅ complete |
 | 05 | [05-evaluation-runner.md](05-evaluation-runner.md) | Evaluation runner, metric registry, EvaluationResult | ✅ complete |
-| 06 | [06-callback-interface.md](06-callback-interface.md) | on_stage_complete callback, forward-compat state dict return | ⬜ |
+| 06 | [06-callback-interface.md](06-callback-interface.md) | on_stage_complete callback, forward-compat state dict return | ✅ complete |
 | 07 | [07-module-mix.md](07-module-mix.md) | curriculum.mix() primitive and MixDataset | ⬜ |
 | 08 | [08-integration.md](08-integration.md) | End-to-end integration test — MVP acceptance gate | ⬜ |
 | 09 | [09-contributor-sdk.md](09-contributor-sdk.md) | CLI: new-node, validate, check-adapter | ⬜ |

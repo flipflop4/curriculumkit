@@ -22,6 +22,8 @@ Adapters should stay thin. They acquire source data, normalize it into the node 
 
 Keep changes small, explicit, and aligned with the existing project structure. Use clear names and avoid framework-specific assumptions outside adapter boundaries.
 
+Callbacks passed as `on_stage_complete` must accept `(model, stage, metrics)` and return either the model to carry forward or a dict containing a `"model"` key. The metrics dict includes `primary_metric`, `primary_score`, `threshold`, `threshold_met`, `competencies`, `num_samples`, and `evaluation_seconds`.
+
 ## Running Tests
 
 Run the project test suite before submitting a pull request:
