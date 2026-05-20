@@ -12,7 +12,13 @@ Please read and sign the [CLA](CLA.md) before opening a pull request. The CLA is
 
 ## How to Publish a Node
 
-Add node metadata under `nodes/` and validate it against `nodes/schema.json`. Node content should describe capability, inputs, targets, evaluation, prerequisites, and versioning.
+1. Run `curriculumkit-sdk new-node --modality vision --id vision.your.node --out nodes/vision/your.node.json`.
+2. Edit the generated file so it describes the capability, inputs, targets, evaluation, prerequisites, dataset source, and version.
+3. Run `curriculumkit-sdk validate nodes/vision/your.node.json`.
+4. Write an adapter in `adapters/` when the node needs a new data source.
+5. Run `curriculumkit-sdk check-adapter nodes/vision/your.node.json`.
+6. Run `python -m pytest tests/`.
+7. Open a pull request.
 
 ## How to Write an Adapter
 

@@ -19,7 +19,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 06 | [06-callback-interface.md](06-callback-interface.md) | on_stage_complete callback, forward-compat state dict return | ✅ complete |
 | 07 | [07-module-mix.md](07-module-mix.md) | curriculum.mix() primitive and MixDataset | ✅ complete |
 | 08 | [08-integration.md](08-integration.md) | End-to-end integration test — MVP acceptance gate | ✅ complete |
-| 09 | [09-contributor-sdk.md](09-contributor-sdk.md) | CLI: new-node, validate, check-adapter | ⬜ |
+| 09 | [09-contributor-sdk.md](09-contributor-sdk.md) | CLI: new-node, validate, check-adapter | ✅ complete |
 | 10 | [10-docs-setup.md](10-docs-setup.md) | MkDocs site, node registry page generation | ⬜ |
 | 11 | [11-ci-cd.md](11-ci-cd.md) | GitHub Actions: CI, docs deploy, CLA bot | ⬜ |
 

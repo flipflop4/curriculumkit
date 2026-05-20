@@ -1,0 +1,37 @@
+{
+  "__note": "Template for a curriculumkit capability node. __note keys are stripped when generating a node.",
+  "id": "vision.example.node",
+  "id__note": "Dot-separated node ID: <modality>.<domain>.<task>.",
+  "version": "1.0.0",
+  "version__note": "Semantic version for reproducibility.",
+  "modality": "vision",
+  "modality__note": "One of: vision, text, audio, agent.",
+  "dataset_adapter": "torchvision.mnist",
+  "dataset_adapter__note": "Registered adapter reference.",
+  "transforms": ["normalize_0_1", "resize_28x28"],
+  "transforms__note": "Named transforms resolved by the adapter.",
+  "input_schema": {
+    "shape": [1, 28, 28],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "input_schema__note": "Observation contract exposed to models.",
+  "target_schema": {
+    "classes": 10
+  },
+  "target_schema__note": "Classification target contract.",
+  "task": "classification",
+  "task__note": "Task type, e.g. classification.",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.9
+  },
+  "evaluation__note": "Primary metric and advancement threshold.",
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Unknown",
+  "dataset_source": "https://example.com/dataset",
+  "requires_competencies": [],
+  "grants_competencies": [],
+  "generator": null
+}
