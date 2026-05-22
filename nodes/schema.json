@@ -37,7 +37,18 @@
     },
     "transforms": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" }
+            }
+          }
+        ]
+      }
     },
     "input_schema": {
       "type": "object",

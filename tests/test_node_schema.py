@@ -92,3 +92,23 @@ def test_evaluation_competencies_object_passes(schema: dict, valid_node: dict) -
     node["evaluation"]["competencies"] = {"vision.handwriting.recognition": 0.92}
 
     validate(schema, node)
+
+
+def test_object_form_transforms_pass(schema: dict, valid_node: dict) -> None:
+    node = copy.deepcopy(valid_node)
+    node["transforms"] = [
+        "random_horizontal_flip",
+        {"name": "normalize_mean_std", "mean": [0.5], "std": [0.5]},
+    ]
+
+    validate(schema, node)
+
+
+def test_object_form_transforms_missing_name_fails(
+    schema: dict, valid_node: dict
+) -> None:
+    node = copy.deepcopy(valid_node)
+    node["transforms"] = [{"mean": [0.5], "std": [0.5]}]
+
+    with pytest.raises(ValidationError):
+        validate(schema, node)

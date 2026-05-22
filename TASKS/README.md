@@ -26,7 +26,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 13 | [13-docs-content.md](13-docs-content.md) | Write real content for all stubbed docs pages | ✅ complete |
 | 14 | [14-prelaunch-human.md](14-prelaunch-human.md) | Human: licensor, domain, GitHub Pages, branch protection, go public | ⬜ Human |
 | 15 | [15-foundation-correctness.md](15-foundation-correctness.md) | Scheduler dead branch, normalize_imagenet fix, MixDataset offsets, auto_advance fix | ✅ complete |
-| 16 | [16-transforms-registry.md](16-transforms-registry.md) | Transforms registry expansion + parameterised form | ⬜ pending |
+| 16 | [16-transforms-registry.md](16-transforms-registry.md) | Transforms registry expansion + parameterised form | ✅ complete |
 | 17 | [17-metrics-registry.md](17-metrics-registry.md) | Metrics registry expansion + metric_kwargs + regression path | ⬜ pending |
 | 18 | [18-node-expansion.md](18-node-expansion.md) | 10 torchvision-backed nodes + adapter dispatch | ⬜ pending |
 | 19 | [19-engine-memory-cleanup.md](19-engine-memory-cleanup.md) | save_checkpoints, cleanup_datasets, cache_data_root, on_epoch_end, on_run_complete | ⬜ pending |

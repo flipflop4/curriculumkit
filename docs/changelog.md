@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Expanded the transforms registry with augmentations
+  (`random_horizontal_flip`, `random_crop_padded_4`, `random_rotation_15`,
+  `color_jitter_mild`, `to_grayscale_1ch`, `to_grayscale_3ch`), additional
+  resize and center-crop keys (`resize_64x64`, `resize_96x96`,
+  `resize_224x224`, `center_crop_28x28`, `center_crop_32x32`), and
+  normalization keys (`normalize_cifar10`, `normalize_cifar100`,
+  `normalize_mean_std`).
+- `transforms` entries in node JSON may now be objects of the form
+  `{"name": ..., ...kwargs}` as well as bare strings. String entries continue
+  to validate and resolve identically.
+- New documentation page: `concepts/transforms.md` listing every registered
+  transform key and its parameters.
 - Removed the broken `auto_advance` parameter from `curriculum.run`. Stage
   progression is now controlled solely by `progression_threshold` and
   `max_epochs`.

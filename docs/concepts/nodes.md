@@ -49,6 +49,22 @@ MNIST and Fashion-MNIST both use `[1, 28, 28]` inputs and 10 classes. CIFAR-10
 uses `[3, 32, 32]`, so it is a separate stage that needs a model adapted for RGB
 input.
 
+## Parameterised transforms
+
+The `transforms` array accepts either bare strings or objects with a `name`
+key. Object entries forward their remaining keys to the transform factory:
+
+```json
+"transforms": [
+  "random_horizontal_flip",
+  "random_crop_padded_4",
+  {"name": "normalize_mean_std", "mean": [0.5, 0.5, 0.5], "std": [0.2, 0.2, 0.2]}
+]
+```
+
+See [Transforms reference](transforms.md) for the registered keys and their
+parameters.
+
 ## See also
 
 - [Curriculum engine](engine.md)

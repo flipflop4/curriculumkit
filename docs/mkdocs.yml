@@ -45,6 +45,7 @@ nav:
     - Progression & Thresholds: concepts/progression.md
     - The Callback: concepts/callback.md
     - module.mix: concepts/mix.md
+    - Transforms: concepts/transforms.md
     - Versioning: concepts/versioning.md
   - Node Registry:
     - All Nodes: nodes/index.md

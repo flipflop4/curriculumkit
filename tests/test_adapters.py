@@ -70,6 +70,94 @@ def test_resolve_transforms_unknown_raises_value_error() -> None:
         resolve_transforms(["unknown_transform"])
 
 
+def test_resolve_transforms_accepts_mixed_string_and_dict() -> None:
+    resolved = resolve_transforms(
+        [
+            "random_horizontal_flip",
+            {"name": "normalize_mean_std", "mean": [0.5], "std": [0.5]},
+        ]
+    )
+
+    assert isinstance(resolved, transforms.Compose)
+    assert len(resolved.transforms) == 2
+
+
+def test_resolve_transforms_object_form_applies_kwargs() -> None:
+    pipeline = resolve_transforms(
+        [{"name": "normalize_mean_std", "mean": [0.5, 0.5, 0.5], "std": [0.2, 0.2, 0.2]}]
+    )
+
+    rgb_input = torch.full((3, 4, 4), 0.6, dtype=torch.float32)
+    normalized = pipeline(rgb_input)
+
+    expected = (torch.full((3, 4, 4), 0.6) - 0.5) / 0.2
+    assert torch.allclose(normalized, expected, atol=1e-6)
+
+
+def test_resolve_transforms_object_form_missing_kwargs_raises() -> None:
+    with pytest.raises(ValueError, match="normalize_mean_std"):
+        resolve_transforms([{"name": "normalize_mean_std"}])
+
+
+def test_resolve_transforms_object_form_unknown_name_raises() -> None:
+    with pytest.raises(ValueError, match="unknown"):
+        resolve_transforms([{"name": "unknown"}])
+
+
+def test_resolve_transforms_object_form_unknown_kwarg_raises() -> None:
+    with pytest.raises(ValueError, match="Unknown kwargs"):
+        resolve_transforms(
+            [{"name": "random_horizontal_flip", "probability": 0.25}]
+        )
+
+
+def test_resolve_transforms_object_form_missing_name_raises() -> None:
+    with pytest.raises(ValueError, match="name"):
+        resolve_transforms([{"mean": [0.5], "std": [0.5]}])
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "normalize_0_1",
+        "normalize_imagenet",
+        "normalize_cifar10",
+        "normalize_cifar100",
+        "resize_28x28",
+        "resize_32x32",
+        "resize_64x64",
+        "resize_96x96",
+        "resize_224x224",
+        "center_crop_28x28",
+        "center_crop_32x32",
+        "random_horizontal_flip",
+        "random_crop_padded_4",
+        "random_rotation_15",
+        "color_jitter_mild",
+        "to_grayscale_1ch",
+        "to_grayscale_3ch",
+    ],
+)
+def test_each_registered_transform_resolves(name: str) -> None:
+    resolved = resolve_transforms([name])
+
+    assert isinstance(resolved, transforms.Compose)
+    assert len(resolved.transforms) == 1
+
+
+def test_shipped_nodes_resolve_to_non_empty_compose() -> None:
+    nodes_dir = ROOT / "nodes" / "vision"
+    node_files = sorted(nodes_dir.glob("*.json"))
+    assert node_files, "expected at least one shipped node JSON"
+
+    for path in node_files:
+        with path.open("r", encoding="utf-8") as handle:
+            spec = json.load(handle)
+        resolved = resolve_transforms(spec.get("transforms", []))
+        assert isinstance(resolved, transforms.Compose)
+        assert len(resolved.transforms) > 0, f"empty Compose for {path.name}"
+
+
 def test_normalize_imagenet_applies_imagenet_mean_std() -> None:
     pipeline = resolve_transforms(["normalize_imagenet"])
     baseline = resolve_transforms(["normalize_0_1"])
