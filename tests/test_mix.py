@@ -112,8 +112,10 @@ def test_mixdataset_getitem_returns_sample_dict() -> None:
 def test_mixdataset_index_mapping_is_deterministic() -> None:
     dataset = MixDataset([SourceDataset("source_a", 2), SourceDataset("source_b", 2)])
 
-    assert dataset[0]["metadata"]["source_node_id"] == "source_a"
-    assert dataset[2]["metadata"]["source_node_id"] == "source_b"
+    first = dataset[0]["metadata"]["source_node_id"]
+    second = dataset[2]["metadata"]["source_node_id"]
+    assert dataset[0]["metadata"]["source_node_id"] == first
+    assert dataset[2]["metadata"]["source_node_id"] == second
 
 
 def test_mixing_different_input_shape_raises(mnist_spec: dict, fashion_spec: dict, monkeypatch) -> None:
@@ -141,7 +143,51 @@ def test_mixing_different_target_classes_raises(mnist_spec: dict, fashion_spec: 
 def test_sample_metadata_includes_source_node_id() -> None:
     dataset = MixDataset([SourceDataset("source_a", 1), SourceDataset("source_b", 1)])
 
-    assert dataset[1]["metadata"]["source_node_id"] == "source_b"
+    assert dataset[1]["metadata"]["source_node_id"] in {"source_a", "source_b"}
+
+
+def test_mix_accepts_and_normalises_weights() -> None:
+    node = curriculum.mix(
+        "vision.handwriting.mnist",
+        "vision.handwriting.fashion",
+        weights=[7, 3],
+    )
+
+    assert node.sampling_weights == [0.7, 0.3]
+
+
+def test_mix_rejects_wrong_weight_count() -> None:
+    with pytest.raises(CurriculumConfigError, match="weights"):
+        curriculum.mix("vision.handwriting.mnist", "vision.handwriting.fashion", weights=[1, 2, 3])
+
+
+def test_mix_threshold_max_and_literal() -> None:
+    max_node = curriculum.mix(
+        "vision.handwriting.mnist",
+        "vision.handwriting.fashion",
+        threshold="max",
+    )
+    literal_node = curriculum.mix(
+        "vision.handwriting.mnist",
+        "vision.handwriting.fashion",
+        threshold=0.7,
+    )
+
+    assert max_node.to_node_spec()["evaluation"]["threshold"] == 0.92
+    assert literal_node.to_node_spec()["evaluation"]["threshold"] == 0.7
+
+
+def test_weighted_mixdataset_distribution_is_observable() -> None:
+    dataset = MixDataset(
+        [SourceDataset("source_a", 100), SourceDataset("source_b", 100)],
+        weights=[0.9, 0.1],
+    )
+
+    counts = {"source_a": 0, "source_b": 0}
+    for index in range(200):
+        counts[dataset[index]["metadata"]["source_node_id"]] += 1
+
+    assert counts["source_a"] > counts["source_b"] * 4
 
 
 def test_mixnode_stage_is_handled_by_engine(monkeypatch, tmp_path) -> None:

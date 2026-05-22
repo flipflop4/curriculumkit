@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import torch
+import pytest
 
 from adapters.base import Sample
 from sdk.check_adapter import check_adapter
@@ -111,3 +112,66 @@ def test_check_adapter_wrong_shape_prints_clear_error() -> None:
 
     assert code == 1
     assert any("Sample shape" in line for line in lines)
+
+
+def test_list_nodes_lists_canonical_node(capsys) -> None:
+    code = cli_main(["list-nodes", "--modality", "vision", "--task", "classification"])
+
+    assert code == 0
+    assert "vision.handwriting.mnist" in capsys.readouterr().out
+
+
+def test_doctor_exits_zero(monkeypatch, tmp_path, capsys) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    code = cli_main(["doctor"])
+
+    assert code == 0
+    assert "Python" in capsys.readouterr().out
+
+
+def test_new_node_honours_task_difficulty_and_param_transforms(tmp_path) -> None:
+    out = tmp_path / "test_node.json"
+
+    code = cli_main([
+        "new-node",
+        "--modality",
+        "vision",
+        "--id",
+        "vision.test.node",
+        "--out",
+        str(out),
+        "--task",
+        "regression",
+        "--difficulty",
+        "0.4",
+        "--param-transforms",
+    ])
+
+    assert code == 0
+    node = json.loads(out.read_text(encoding="utf-8"))
+    assert node["task"] == "regression"
+    assert node["difficulty"] == 0.4
+    assert isinstance(node["transforms"][0], dict)
+
+
+def test_new_node_refuses_overwrite_without_force(tmp_path) -> None:
+    out = tmp_path / "test_node.json"
+    create_node("vision", "vision.test.node", out)
+
+    with pytest.raises(FileExistsError):
+        create_node("vision", "vision.test.node", out)
+
+
+def test_config_set_and_show(monkeypatch, tmp_path, capsys) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    code = cli_main(["config", "set", "data_root", "/mnt/e/datasets"])
+
+    assert code == 0
+    assert "/mnt/e/datasets" in capsys.readouterr().out
+
+    code = cli_main(["config", "show"])
+
+    assert code == 0
+    assert "data_root: /mnt/e/datasets" in capsys.readouterr().out

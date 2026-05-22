@@ -33,9 +33,13 @@ class FakeAdapter:
     def __init__(self, node_spec: dict, target: int = 0):
         self.node_spec = node_spec
         self.target = target
+        self.cleaned = False
 
     def get_dataloader(self, split: str, batch_size: int = 32, shuffle: bool = True):
         return DataLoader(FixedDataset(target=self.target), batch_size=batch_size)
+
+    def cleanup(self) -> None:
+        self.cleaned = True
 
 
 class SimpleModel(torch.nn.Module):
@@ -218,6 +222,164 @@ def test_load_checkpoint_restores_weights(monkeypatch, tmp_path) -> None:
     state_dict, stage_result = load_checkpoint(result.checkpoint_path)
     assert torch.equal(state_dict["linear.bias"], model.state_dict()["linear.bias"])
     assert stage_result.node_id == "vision.handwriting.mnist"
+
+
+def test_save_checkpoints_false_skips_files(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    engine = engine_with_adapter(monkeypatch)
+
+    result = engine.run(
+        ["vision.handwriting.mnist"],
+        model=SimpleModel(),
+        max_epochs=1,
+        trainer=trainer_with_loss(),
+        save_checkpoints=False,
+        trace_dir=False,
+    )[0]
+
+    assert result.checkpoint_path is None
+    assert not (tmp_path / ".curriculum" / "checkpoints").exists()
+
+
+def test_save_checkpoints_last_keeps_only_final_stage(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    engine = engine_with_adapter(monkeypatch)
+
+    results = engine.run(
+        ["vision.handwriting.mnist", "vision.handwriting.fashion"],
+        model=SimpleModel(),
+        progression_threshold=0.9,
+        max_epochs=1,
+        trainer=trainer_with_loss(),
+        save_checkpoints="last",
+    )
+
+    assert not Path(results[0].checkpoint_path).exists()
+    assert Path(results[1].checkpoint_path).exists()
+
+
+def test_checkpoint_dir_override(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    engine = engine_with_adapter(monkeypatch)
+    checkpoint_dir = tmp_path / "ckpts"
+
+    result = engine.run(
+        ["vision.handwriting.mnist"],
+        model=SimpleModel(),
+        max_epochs=1,
+        trainer=trainer_with_loss(),
+        checkpoint_dir=checkpoint_dir,
+    )[0]
+
+    assert Path(result.checkpoint_path).is_relative_to(checkpoint_dir)
+
+
+def test_on_epoch_end_and_run_complete_callbacks(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    engine = engine_with_adapter(monkeypatch, target=1)
+    epochs = []
+    completed = []
+
+    def on_epoch(model, stage_id, epoch, metrics):
+        epochs.append((stage_id, epoch, metrics["train_loss"]))
+        return model
+
+    def on_complete(results, context):
+        completed.append((len(results), context["error"], context["run_id"]))
+
+    engine.run(
+        ["vision.handwriting.mnist"],
+        model=SimpleModel(),
+        progression_threshold=1.1,
+        max_epochs=2,
+        trainer=trainer_with_loss(),
+        on_epoch_end=on_epoch,
+        on_run_complete=on_complete,
+    )
+
+    assert epochs == [
+        ("vision.handwriting.mnist", 1, 0.1),
+        ("vision.handwriting.mnist", 2, 0.1),
+    ]
+    assert completed[0][0] == 1
+    assert completed[0][1] is None
+    assert completed[0][2] == engine.last_run_id
+
+
+def test_cleanup_after_stage_calls_adapter_cleanup(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    adapters = []
+    engine = CurriculumEngine()
+
+    def build_adapter(node_spec, **kwargs):
+        adapter = FakeAdapter(node_spec)
+        adapters.append(adapter)
+        return adapter
+
+    monkeypatch.setattr(engine, "_get_adapter", build_adapter)
+    engine.run(
+        ["vision.handwriting.mnist"],
+        model=SimpleModel(),
+        max_epochs=1,
+        trainer=trainer_with_loss(),
+        cleanup_datasets="after_stage",
+    )
+
+    assert adapters[0].cleaned is True
+
+
+def test_trace_and_list_runs(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    engine = engine_with_adapter(monkeypatch)
+
+    engine.run(
+        ["vision.handwriting.mnist"],
+        model=SimpleModel(),
+        max_epochs=1,
+        trainer=trainer_with_loss(),
+    )
+
+    trace = tmp_path / ".curriculum" / "checkpoints" / "runs" / engine.last_run_id / "trace.jsonl"
+    assert trace.exists()
+    assert any('"event": "epoch"' in line for line in trace.read_text().splitlines())
+    assert engine.last_run_id in {row["run_id"] for row in __import__("curriculumkit").list_runs()}
+
+
+def test_progression_threshold_list_length_validation(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    engine = engine_with_adapter(monkeypatch)
+
+    with pytest.raises(CurriculumConfigError, match="list length"):
+        engine.run(
+            ["vision.handwriting.mnist"],
+            model=SimpleModel(),
+            max_epochs=1,
+            progression_threshold=[0.5, 0.5],
+        )
+
+
+def test_engine_uses_configured_data_root(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    configured = tmp_path / "datasets"
+    cli_config = __import__("sdk.config", fromlist=["set_config_value"])
+    cli_config.set_config_value("data_root", str(configured))
+    seen_kwargs = []
+    engine = CurriculumEngine()
+
+    def build_adapter(node_spec, **kwargs):
+        seen_kwargs.append(kwargs)
+        return FakeAdapter(node_spec)
+
+    monkeypatch.setattr(engine, "_get_adapter", build_adapter)
+    engine.run(
+        ["vision.handwriting.mnist"],
+        model=SimpleModel(),
+        max_epochs=1,
+        trainer=trainer_with_loss(),
+        trace_dir=False,
+    )
+
+    assert seen_kwargs[0]["data_root"] == str(configured)
 
 
 def test_unknown_metric_raises_config_error(monkeypatch, tmp_path) -> None:

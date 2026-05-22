@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import shutil
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +31,27 @@ DATASET_REGISTRY = {
 }
 
 
+# Subdirectory each torchvision dataset writes under its ``root``. Used by
+# ``TorchvisionAdapter.cleanup`` to delete only the dataset this adapter
+# manages rather than the entire data root. ``None`` means files land
+# directly under ``root`` (so cleanup is conservative and skipped).
+DATASET_SUBDIR = {
+    "torchvision.mnist": "MNIST",
+    "torchvision.fashionmnist": "FashionMNIST",
+    "torchvision.cifar10": "cifar-10-batches-py",
+    "torchvision.kmnist": "KMNIST",
+    "torchvision.qmnist": "QMNIST",
+    "torchvision.usps": "USPS",
+    "torchvision.emnist_letters": "EMNIST",
+    "torchvision.semeion": "SEMEION",
+    "torchvision.svhn": "SVHN",
+    "torchvision.cifar100": "cifar-100-python",
+    "torchvision.stl10": "stl10_binary",
+    "torchvision.omniglot": "omniglot-py",
+    "torchvision.gtsrb": "gtsrb",
+}
+
+
 class _SampleDataset(Dataset):
     def __init__(self, adapter: "TorchvisionAdapter", split: str):
         self.adapter = adapter
@@ -43,10 +66,28 @@ class _SampleDataset(Dataset):
 
 
 class TorchvisionAdapter(BaseAdapter):
-    def __init__(self, node_spec: dict, data_root: str = "~/.curriculum/data"):
-        super().__init__(node_spec, data_root)
+    def __init__(
+        self,
+        node_spec: dict,
+        data_root: str = "~/.curriculum/data",
+        cache_data_root: str | None = None,
+        seed: int | None = None,
+        num_workers: int = 0,
+        pin_memory: bool = False,
+        persistent_workers: bool = False,
+        prefetch_factor: int | None = None,
+    ):
+        super().__init__(node_spec, data_root, cache_data_root=cache_data_root)
         self._transform = resolve_transforms(node_spec.get("transforms", []))
         self._split_cache: dict[str, Dataset] = {}
+        self.seed = 42 if seed is None else seed
+        self._dataloader_kwargs = {
+            "num_workers": num_workers,
+            "pin_memory": pin_memory,
+            "persistent_workers": persistent_workers if num_workers > 0 else False,
+        }
+        if prefetch_factor is not None and num_workers > 0:
+            self._dataloader_kwargs["prefetch_factor"] = prefetch_factor
 
     def get_dataset(self, split: str) -> Dataset:
         self._validate_split(split)
@@ -62,6 +103,7 @@ class TorchvisionAdapter(BaseAdapter):
             batch_size=batch_size,
             shuffle=shuffle,
             collate_fn=_collate_samples,
+            **self._dataloader_kwargs,
         )
 
     def get_sample(self, split: str, index: int) -> Sample:
@@ -80,7 +122,7 @@ class TorchvisionAdapter(BaseAdapter):
                 raise ValueError("train_ratio must be between 0 and 1")
             train_size = int(len(source) * train_ratio)
             val_size = len(source) - train_size
-            generator = torch.Generator().manual_seed(42)
+            generator = torch.Generator().manual_seed(self.seed)
             train_dataset, val_dataset = random_split(
                 source, [train_size, val_size], generator=generator
             )
@@ -112,7 +154,7 @@ class TorchvisionAdapter(BaseAdapter):
         dataset_cls = DATASET_REGISTRY.get(key)
         if dataset_cls is None:
             raise ValueError(f"No torchvision dataset registered for '{key}'")
-        root = str(Path(self.data_root).expanduser())
+        root = str(Path(self._effective_root).expanduser())
         common = {"root": root, "download": True, "transform": self._transform}
 
         if key == "torchvision.svhn":
@@ -167,6 +209,40 @@ class TorchvisionAdapter(BaseAdapter):
     def _validate_split(split: str) -> None:
         if split not in {"train", "val", "test"}:
             raise ValueError("split must be 'train', 'val', or 'test'")
+
+    def cleanup(self) -> None:
+        """Delete this dataset's files from ``data_root``.
+
+        Each torchvision dataset stores files under a stable subdirectory
+        of its constructor ``root``. Rather than enumerate every filename
+        (which changes across torchvision versions), this removes the
+        entire subdirectory with ``shutil.rmtree(ignore_errors=True)``.
+
+        Files under ``cache_data_root`` are never touched: cleanup only
+        operates on ``data_root``. When ``cache_data_root`` is set, the
+        adapter never wrote into ``data_root`` in the first place, so
+        this method is effectively a no-op in that mode.
+        """
+        if self.cache_data_root:
+            # Downloads went to the cache; data_root has nothing to clean.
+            return
+        key = self.node_spec.get("dataset_adapter")
+        subdir = DATASET_SUBDIR.get(key)
+        if subdir is None:
+            return
+        target = Path(self.data_root).expanduser() / subdir
+        if not target.exists():
+            return
+        try:
+            shutil.rmtree(target)
+        except Exception as exc:  # pragma: no cover - defensive guardrail
+            warnings.warn(
+                f"Failed to clean up dataset directory {target}: {exc}",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+        # Clear the cached datasets so subsequent calls would re-download.
+        self._split_cache.clear()
 
 
 def _collate_samples(batch: list[dict]) -> dict:

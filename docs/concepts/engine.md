@@ -23,9 +23,24 @@ For each stage, the engine loads the node spec, builds train and validation
 dataloaders through the adapter registry, trains the supplied PyTorch model,
 evaluates it, saves a checkpoint, and then advances if the stopping rule is met.
 
-The built-in trainer uses Adam and `CrossEntropyLoss`. Pass `trainer=` when you
-need a different optimizer, loss, device policy, logging setup, or training
-step.
+The built-in trainer uses Adam and `CrossEntropyLoss`. It accepts common knobs
+directly:
+
+```python
+curriculum.run(
+    ["vision.handwriting.mnist"],
+    model=model,
+    device="cpu",
+    seed=7,
+    lr=3e-4,
+    batch_size=64,
+    num_workers=2,
+)
+```
+
+Pass `trainer=` when you need a fully custom training step. If you pass a custom
+trainer, trainer-specific knobs such as `lr`, `loss_fn`, and
+`optimizer_factory` are not applied.
 
 ```python
 class Trainer:
@@ -57,8 +72,19 @@ curriculum.run(
 The engine owns orchestration. Your model and optional trainer own model
 architecture, device placement, optimizer choice, and training details.
 
+The engine prints and stores `engine.last_run_id` for the most recent run.
+Checkpoints, traces, and resume state are grouped by that run ID.
+
+Use `save_checkpoints`, `checkpoint_dir`, `cleanup_datasets`, and
+`cache_data_root` to control disk use. See [Memory and cleanup](memory-and-cleanup.md).
+
+Runs write a structured JSONL trace by default and can be resumed with
+`resume_from=`. See [Trace logging](trace-logging.md).
+
 ## See also
 
 - [Progression and thresholds](progression.md)
 - [Callbacks](callback.md)
+- [Memory and cleanup](memory-and-cleanup.md)
+- [Trace logging](trace-logging.md)
 - [Mix stages](mix.md)

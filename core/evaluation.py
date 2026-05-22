@@ -341,7 +341,14 @@ class Evaluator:
 
         with torch.no_grad():
             for batch in dataloader:
-                output = model(batch["observation"])
+                try:
+                    model_device = next(model.parameters()).device
+                except StopIteration:
+                    model_device = None
+                observation = batch["observation"]
+                if model_device is not None:
+                    observation = observation.to(model_device)
+                output = model(observation)
                 if is_regression:
                     batch_predictions = output
                 elif hasattr(output, "ndim") and output.ndim > 1:

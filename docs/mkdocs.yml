@@ -44,6 +44,8 @@ nav:
     - Curriculum Engine: concepts/engine.md
     - Progression & Thresholds: concepts/progression.md
     - The Callback: concepts/callback.md
+    - Memory and Cleanup: concepts/memory-and-cleanup.md
+    - Trace Logging: concepts/trace-logging.md
     - module.mix: concepts/mix.md
     - Transforms: concepts/transforms.md
     - Metrics: concepts/metrics.md
@@ -55,6 +57,8 @@ nav:
     - vision/handwriting.fashion: nodes/vision/handwriting.fashion.md
   - Contributing:
     - Publishing a Node: contributing/nodes.md
+    - SDK CLI: contributing/sdk-cli.md
+    - Dataset-Backed Runbook: contributing/dataset-runbook.md
     - Writing an Adapter: contributing/adapters.md
     - CLA & Licensing: contributing/cla.md
   - Vision: vision.md

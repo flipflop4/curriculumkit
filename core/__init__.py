@@ -1,4 +1,4 @@
-from core.engine import CurriculumEngine
+from core.engine import CurriculumEngine, list_runs
 from core.evaluation import register_metric
 from core.exceptions import CallbackError, CurriculumConfigError, CurriculumStageError
 from core.mix import mix
@@ -17,6 +17,7 @@ __all__ = [
     "CurriculumEngine",
     "CurriculumStageError",
     "StageResult",
+    "list_runs",
     "mix",
     "register_metric",
     "run",

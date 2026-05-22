@@ -14,6 +14,9 @@ curriculumkit-sdk new-node \
 
 The generated file is a valid starting point. Edit these fields:
 
+Useful creation flags include `--task`, `--difficulty`, `--param-transforms`,
+and `--force`. See [SDK CLI](sdk-cli.md) for the full command reference.
+
 ```json
 {
   "id": "vision.your.node",

@@ -29,11 +29,11 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 16 | [16-transforms-registry.md](16-transforms-registry.md) | Transforms registry expansion + parameterised form | ✅ complete |
 | 17 | [17-metrics-registry.md](17-metrics-registry.md) | Metrics registry expansion + metric_kwargs + regression path | ✅ complete |
 | 18 | [18-node-expansion.md](18-node-expansion.md) | 10 torchvision-backed nodes + adapter dispatch | ✅ complete |
-| 19 | [19-engine-memory-cleanup.md](19-engine-memory-cleanup.md) | save_checkpoints, cleanup_datasets, cache_data_root, on_epoch_end, on_run_complete | ⬜ pending |
-| 20 | [20-engine-ergonomics.md](20-engine-ergonomics.md) | device, seed, dataloader knobs, lr/loss/optimizer hooks, early stopping, per-stage thresholds | ⬜ pending |
-| 21 | [21-trace-and-resume.md](21-trace-and-resume.md) | Structured JSONL trace + resume_from | ⬜ pending |
-| 22 | [22-mix-and-prerequisites.md](22-mix-and-prerequisites.md) | Mix weights/threshold API + prerequisite warnings | ⬜ pending |
-| 23 | [23-sdk-improvements.md](23-sdk-improvements.md) | sdk list-nodes, doctor, run, list-runs; new-node flags | ⬜ pending |
+| 19 | [19-engine-memory-cleanup.md](19-engine-memory-cleanup.md) | save_checkpoints, cleanup_datasets, cache_data_root, on_epoch_end, on_run_complete | ✅ complete |
+| 20 | [20-engine-ergonomics.md](20-engine-ergonomics.md) | device, seed, dataloader knobs, lr/loss/optimizer hooks, early stopping, per-stage thresholds | ✅ complete |
+| 21 | [21-trace-and-resume.md](21-trace-and-resume.md) | Structured JSONL trace + resume_from | ✅ complete |
+| 22 | [22-mix-and-prerequisites.md](22-mix-and-prerequisites.md) | Mix weights/threshold API + prerequisite warnings | ✅ complete |
+| 23 | [23-sdk-improvements.md](23-sdk-improvements.md) | sdk list-nodes, doctor, run, list-runs; new-node flags | ✅ complete |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 

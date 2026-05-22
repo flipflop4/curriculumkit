@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Added engine lifecycle controls for `save_checkpoints`, `checkpoint_dir`,
+  `cleanup_datasets`, `cache_data_root`, `on_epoch_end`, and
+  `on_run_complete`.
+- Added engine ergonomics for `device`, `seed`, dataloader worker knobs,
+  configurable default optimizer/loss/scheduler, early stopping, per-stage
+  progression thresholds, and `last_run_id`.
+- Added structured JSONL run traces, `resume_from`, `curriculum.list_runs()`,
+  and `curriculumkit-sdk list-runs`.
+- Added weighted `curriculum.mix(..., weights=...)`, configurable mixed
+  thresholds, and prerequisite warnings with `strict_prerequisites=True`.
+- Expanded `curriculumkit-sdk` with `list-nodes`, `doctor`, `run`, and
+  additional `new-node` flags.
+- Added `curriculumkit-sdk config` plus `--data-root` and `--cache-data-root`
+  support for SDK runs.
 - Added 10 torchvision-backed vision nodes: KMNIST, QMNIST, USPS,
   EMNIST-letters, SEMEION (MNIST-shape siblings); SVHN (natural digits);
   CIFAR-100, STL10, GTSRB (harder natural image classification); and

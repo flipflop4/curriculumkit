@@ -44,6 +44,11 @@ in the adapter registry. `input_schema` and `target_schema` define compatibility
 with models and mix stages. `evaluation.threshold` controls when the engine can
 advance.
 
+When a stage declares `prerequisites`, the engine checks whether those node IDs
+appear earlier in the requested run. Missing prerequisites emit a warning by
+default. Pass `strict_prerequisites=True` to make that warning a
+`CurriculumConfigError`.
+
 Two nodes can be mixed only when their input and target schemas are compatible.
 MNIST and Fashion-MNIST both use `[1, 28, 28]` inputs and 10 classes. CIFAR-10
 uses `[3, 32, 32]`, so it is a separate stage that needs a model adapted for RGB

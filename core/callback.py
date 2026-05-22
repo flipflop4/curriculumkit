@@ -69,3 +69,54 @@ def validate_callback(callback) -> None:
             "on_stage_complete must accept 3 arguments: "
             f"(model, stage, metrics). Got: {params}"
         )
+
+
+def validate_epoch_callback(callback) -> None:
+    """Inspect the on_epoch_end callback signature."""
+    import inspect
+
+    if callback is None:
+        return
+    sig = inspect.signature(callback)
+    params = list(sig.parameters.keys())
+    if len(params) < 4:
+        raise CallbackError(
+            "on_epoch_end must accept 4 arguments: "
+            f"(model, stage_id, epoch, metrics). Got: {params}"
+        )
+
+
+def validate_run_complete_callback(callback) -> None:
+    """Inspect the on_run_complete callback signature."""
+    import inspect
+
+    if callback is None:
+        return
+    sig = inspect.signature(callback)
+    params = list(sig.parameters.keys())
+    if len(params) < 2:
+        raise CallbackError(
+            "on_run_complete must accept 2 arguments: "
+            f"(results, run_context). Got: {params}"
+        )
+
+
+def call_epoch_callback(
+    callback,
+    model,
+    stage_id: str,
+    epoch: int,
+    epoch_metrics: dict,
+):
+    """Invoke the on_epoch_end callback. Same return contract as on_stage_complete."""
+    if callback is None:
+        return model
+    result = callback(model, stage_id, epoch, epoch_metrics)
+    return _extract_model(result, model)
+
+
+def call_run_complete_callback(callback, results, run_context: dict) -> None:
+    """Invoke the on_run_complete callback. Return value is ignored."""
+    if callback is None:
+        return
+    callback(results, run_context)

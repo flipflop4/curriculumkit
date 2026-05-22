@@ -9,7 +9,7 @@
   "dataset_adapter": "torchvision.mnist",
   "dataset_adapter__note": "Registered adapter reference.",
   "transforms": ["normalize_0_1", "resize_28x28"],
-  "transforms__note": "Named transforms resolved by the adapter.",
+  "transforms__note": "Named transforms resolved by the adapter. Use --param-transforms to emit object-form transforms.",
   "input_schema": {
     "shape": [1, 28, 28],
     "dtype": "float32",
@@ -24,9 +24,10 @@
   "task__note": "Task type, e.g. classification.",
   "evaluation": {
     "metric": "accuracy",
+    "metric_kwargs": {},
     "threshold": 0.9
   },
-  "evaluation__note": "Primary metric and advancement threshold.",
+  "evaluation__note": "Primary metric, optional metric parameters, and advancement threshold.",
   "prerequisites": [],
   "difficulty": 0.5,
   "dataset_license": "Unknown",

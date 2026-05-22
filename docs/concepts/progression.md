@@ -24,6 +24,21 @@ curriculum.run(
 )
 ```
 
+Pass a list to set thresholds per stage. `None` entries still use the node's
+declared threshold:
+
+```python
+curriculum.run(
+    ["vision.handwriting.mnist", "vision.handwriting.fashion"],
+    model=model,
+    progression_threshold=[None, 0.85],
+)
+```
+
+Use `early_stopping_patience=` to stop a stage when validation no longer
+improves. `early_stopping_delta=` controls the minimum improvement counted as
+progress.
+
 Weights carry forward because the same model object is passed from stage to
 stage. The engine does not reinitialize the model between nodes.
 

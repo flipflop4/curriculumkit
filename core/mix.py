@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import bisect
 import hashlib
 import json
+import random
 from dataclasses import dataclass
-from itertools import accumulate
 
 from torch.utils.data._utils.collate import default_collate
 
@@ -22,9 +21,10 @@ class MixNode:
     input_schema: dict
     target_schema: dict
     sampling_weights: list[float]
+    threshold: str | float = "min"
 
     def to_node_spec(self) -> dict:
-        threshold = min(float(spec["evaluation"]["threshold"]) for spec in self.source_specs)
+        threshold = _resolve_threshold(self.source_specs, self.threshold)
         return {
             "id": self.mix_id,
             "version": "1.0.0",
@@ -53,11 +53,8 @@ class MixDataset:
         if len(datasets) < 2:
             raise CurriculumConfigError("MixDataset requires at least two datasets.")
         self.datasets = datasets
-        self.weights = weights or [1 / len(datasets)] * len(datasets)
-        if len(self.weights) != len(self.datasets):
-            raise CurriculumConfigError("weights must match the number of datasets.")
-        self._offsets = list(accumulate(len(dataset) for dataset in self.datasets))
-        self._length = self._offsets[-1] if self._offsets else 0
+        self.weights = _normalise_weights(weights, len(datasets))
+        self._length = sum(len(dataset) for dataset in self.datasets)
 
     def __len__(self) -> int:
         return self._length
@@ -66,8 +63,12 @@ class MixDataset:
         if index < 0 or index >= self._length:
             raise IndexError(index)
 
-        source_index = bisect.bisect_right(self._offsets, index)
-        local_index = index - (self._offsets[source_index - 1] if source_index > 0 else 0)
+        source_index = random.Random(index).choices(
+            range(len(self.datasets)),
+            weights=self.weights,
+            k=1,
+        )[0]
+        local_index = index % len(self.datasets[source_index])
         sample = self.datasets[source_index][local_index]
         if hasattr(sample, "as_dict"):
             sample = sample.as_dict()
@@ -97,12 +98,17 @@ def _collate_values(values: list):
     return default_collate(values)
 
 
-def mix(*stage_ids: str) -> MixNode:
+def mix(
+    *stage_ids: str,
+    weights: list[float] | None = None,
+    threshold: str | float = "min",
+) -> MixNode:
     """
     Create a mix stage from two or more capability node IDs.
 
     Usage:
         curriculum.mix("vision.handwriting.mnist", "vision.handwriting.fashion")
+        curriculum.mix("a", "b", weights=[0.7, 0.3], threshold="mean")
 
     Raises:
         CurriculumConfigError: if fewer than 2 stages are provided, node specs
@@ -114,14 +120,46 @@ def mix(*stage_ids: str) -> MixNode:
     source_specs = [load_node(stage_id) for stage_id in stage_ids]
     _validate_compatible(source_specs)
     source_ids = [split_version_pin(stage_id)[0] for stage_id in stage_ids]
+    sampling_weights = _normalise_weights(weights, len(source_specs))
+    _resolve_threshold(source_specs, threshold)
     return MixNode(
         source_ids=source_ids,
         source_specs=source_specs,
         mix_id=_make_mix_id(source_ids),
         input_schema=source_specs[0]["input_schema"],
         target_schema=source_specs[0]["target_schema"],
-        sampling_weights=[1 / len(source_specs)] * len(source_specs),
+        sampling_weights=sampling_weights,
+        threshold=threshold,
     )
+
+
+def _normalise_weights(weights: list[float] | None, source_count: int) -> list[float]:
+    if weights is None:
+        return [1 / source_count] * source_count
+    if len(weights) != source_count:
+        raise CurriculumConfigError("weights must match the number of source nodes.")
+    if any(weight < 0 for weight in weights):
+        raise CurriculumConfigError("weights must be non-negative.")
+    total = sum(weights)
+    if total <= 0:
+        raise CurriculumConfigError("weights must sum to a positive value.")
+    return [float(weight) / total for weight in weights]
+
+
+def _resolve_threshold(specs: list[dict], threshold: str | float) -> float:
+    values = [float(spec["evaluation"]["threshold"]) for spec in specs]
+    if isinstance(threshold, (int, float)):
+        value = float(threshold)
+        if not 0 < value <= 1:
+            raise CurriculumConfigError("threshold must be in (0, 1].")
+        return value
+    if threshold == "min":
+        return min(values)
+    if threshold == "max":
+        return max(values)
+    if threshold == "mean":
+        return sum(values) / len(values)
+    raise CurriculumConfigError("threshold must be 'min', 'max', 'mean', or a float.")
 
 
 def _make_mix_id(source_ids: list[str]) -> str:

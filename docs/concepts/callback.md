@@ -23,6 +23,29 @@ for forward compatibility with richer state objects.
 The metrics dict includes the primary metric name, primary score, threshold,
 whether the threshold was met, the split, and evaluation timing.
 
+## Epoch and Run Callbacks
+
+`on_epoch_end` runs after each validation pass:
+
+```python
+def on_epoch_end(model, stage_id, epoch, metrics):
+    print(stage_id, epoch, metrics["val_metric"])
+    return model
+```
+
+It has the same return contract as `on_stage_complete`: return the model or a
+dict containing `"model"`.
+
+`on_run_complete` runs on both success and failure:
+
+```python
+def on_run_complete(results, context):
+    print(context["run_id"], context["error"])
+```
+
+The context dict includes `run_id`, `data_root`, `cache_data_root`,
+`checkpoint_dir`, `trace_path`, and `error`.
+
 ## Chaining Stages With Different Input Schemas
 
 MNIST and Fashion-MNIST use `[1, 28, 28]` greyscale inputs. CIFAR-10 uses
