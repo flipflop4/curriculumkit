@@ -25,6 +25,15 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 12 | [12-cifar10-node.md](12-cifar10-node.md) | CIFAR-10 node via SDK — validates contributor path | ✅ complete |
 | 13 | [13-docs-content.md](13-docs-content.md) | Write real content for all stubbed docs pages | ✅ complete |
 | 14 | [14-prelaunch-human.md](14-prelaunch-human.md) | Human: licensor, domain, GitHub Pages, branch protection, go public | ⬜ Human |
+| 15 | [15-foundation-correctness.md](15-foundation-correctness.md) | Scheduler dead branch, normalize_imagenet fix, MixDataset offsets, auto_advance fix | ⬜ pending |
+| 16 | [16-transforms-registry.md](16-transforms-registry.md) | Transforms registry expansion + parameterised form | ⬜ pending |
+| 17 | [17-metrics-registry.md](17-metrics-registry.md) | Metrics registry expansion + metric_kwargs + regression path | ⬜ pending |
+| 18 | [18-node-expansion.md](18-node-expansion.md) | 10 torchvision-backed nodes + adapter dispatch | ⬜ pending |
+| 19 | [19-engine-memory-cleanup.md](19-engine-memory-cleanup.md) | save_checkpoints, cleanup_datasets, cache_data_root, on_epoch_end, on_run_complete | ⬜ pending |
+| 20 | [20-engine-ergonomics.md](20-engine-ergonomics.md) | device, seed, dataloader knobs, lr/loss/optimizer hooks, early stopping, per-stage thresholds | ⬜ pending |
+| 21 | [21-trace-and-resume.md](21-trace-and-resume.md) | Structured JSONL trace + resume_from | ⬜ pending |
+| 22 | [22-mix-and-prerequisites.md](22-mix-and-prerequisites.md) | Mix weights/threshold API + prerequisite warnings | ⬜ pending |
+| 23 | [23-sdk-improvements.md](23-sdk-improvements.md) | sdk list-nodes, doctor, run, list-runs; new-node flags | ⬜ pending |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 
@@ -38,10 +47,16 @@ Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
                          06 ──┘    07 ──┘
                          
 08 → 09 → 10 → 11 → 12 → 13 → 14 (human: go public)
+
+Phase 2 (enhancements):
+
+15 (correctness) → 16, 17, 18 (parallel registries+nodes) → 19 → 20 → 21 (sequential engine waves) → 22 → 23
 ```
 
 Tasks 05, 06, 07 can run in parallel once 04 is complete.  
 Tasks 12 and 13 are sequential — docs reference the CIFAR-10 node.
+Tasks 16, 17, 18 can run in parallel after Task 15 lands. Tasks 19,
+20, 21 must run sequentially — they all touch `core/engine.py`.
 
 ---
 
@@ -72,10 +87,18 @@ Tasks 09, 10, 11 are pre-launch hardening — important, but the core platform i
 
 ---
 
-## What Is Not in This Plan (Post-MVP)
+## What Is Not in This Plan (Post-Phase-2)
 
-- Default trainer device handling: `_DefaultTrainer` does not move tensors to the model's device. GPU users must supply a custom `trainer=` callable (see `examples/cifar10_standalone.py` for the pattern). The default trainer should eventually detect the model's device and move batches accordingly.
-- Mix threshold formalisation: currently `MixNode.to_node_spec()` uses `min` of source thresholds (MNIST 0.92 + Fashion 0.88 → mix uses 0.88). This is reasonable for a generalisation stage but is an implicit policy, not a declared one. When the mix node spec is formalised, the threshold derivation rule should be explicit and configurable (`min`, `max`, `mean`, or user-supplied).
+Items pulled forward into Phase 2 (Tasks 15–23):
+
+- Default trainer device handling → Task 20
+- Mix threshold formalisation → Task 22
+- Curriculum trace logging → Task 21
+- Resume-from-checkpoint → Task 21
+- Memory/cleanup hooks for constrained machines → Task 19
+
+Still post-Phase-2:
+
 - DAG-based curriculum traversal (scheduler interface is ready for it)
 - Synthetic generators (`generator` field reserved in schema)
 - Multidimensional competency scores (`competencies` field reserved in EvaluationResult)
@@ -84,5 +107,4 @@ Tasks 09, 10, 11 are pre-launch hardening — important, but the core platform i
 - PyPI publish workflow
 - Non-PyTorch adapters (JAX, TensorFlow)
 - `curriculum.lock.yaml` serialisable run configs
-- Curriculum trace logging
 - `curriculum.run_env()` for persistent environment tasks
