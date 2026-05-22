@@ -30,3 +30,4 @@ Curriculumkit is a curriculum layer for AI training: it defines standardized lea
 - [Getting Started](docs/getting-started.md)
 - [Node Registry](docs/nodes/index.md)
 - [Contributing](CONTRIBUTING.md)
+- [Agent Orientation](AGENTS.md)

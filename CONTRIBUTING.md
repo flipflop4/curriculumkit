@@ -6,6 +6,9 @@ All contributions require the [Contributor License Agreement](CLA.md). The CLA b
 
 Curriculumkit welcomes focused contributions to capability nodes, adapters, documentation, and tests.
 
+AI agents or other cold-start collaborators should read [AGENTS.md](AGENTS.md)
+before editing or running dataset-backed commands.
+
 ## CLA
 
 Please read and sign the [CLA](CLA.md) before opening a pull request. The CLA is a licence grant, not a copyright transfer.
