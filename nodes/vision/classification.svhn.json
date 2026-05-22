@@ -23,5 +23,7 @@
   "dataset_source": "http://ufldl.stanford.edu/housenumbers/",
   "requires_competencies": ["vision.handwriting.recognition"],
   "grants_competencies": ["vision.natural.digit.recognition"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

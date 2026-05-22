@@ -15,6 +15,12 @@ Options:
 - `--difficulty`: float from `0` to `1`, defaults to `0.5`.
 - `--param-transforms`: writes object-form transform entries.
 - `--force`: overwrite an existing output file.
+- `--category`: optional taxonomy category. One of `perceptual`, `motor`,
+  `cognitive`, `structural`, `social`, `self_modification`.
+- `--phase`: optional integer in `[1, 6]` placing the node in a developmental
+  phase. See [Capability nodes](../concepts/nodes.md#taxonomy).
+- `--pressure`: optional free-form pressure label such as `interference` or
+  `compression`. Repeat the flag to add multiple labels.
 
 ## validate
 

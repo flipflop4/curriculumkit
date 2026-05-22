@@ -190,6 +190,77 @@ def test_weighted_mixdataset_distribution_is_observable() -> None:
     assert counts["source_a"] > counts["source_b"] * 4
 
 
+def test_mixnode_propagates_shared_category_and_phase() -> None:
+    node = curriculum.mix("vision.handwriting.mnist", "vision.handwriting.fashion")
+    spec = node.to_node_spec()
+
+    assert spec["category"] == "perceptual"
+    assert spec["phase"] == 1
+
+
+def test_mixnode_omits_category_when_sources_disagree(
+    mnist_spec: dict, fashion_spec: dict, monkeypatch
+) -> None:
+    diverged = copy.deepcopy(fashion_spec)
+    diverged["category"] = "cognitive"
+    mix_module = importlib.import_module("core.mix")
+
+    monkeypatch.setattr(
+        mix_module,
+        "load_node",
+        lambda stage_id: mnist_spec if stage_id == "a" else diverged,
+    )
+
+    node = mix("a", "b")
+    spec = node.to_node_spec()
+
+    assert "category" not in spec
+    # phase still matches since both share it
+    assert spec["phase"] == 1
+
+
+def test_mixnode_omits_taxonomy_when_one_source_lacks_it(
+    mnist_spec: dict, fashion_spec: dict, monkeypatch
+) -> None:
+    missing = copy.deepcopy(fashion_spec)
+    missing.pop("category", None)
+    missing.pop("phase", None)
+    mix_module = importlib.import_module("core.mix")
+
+    monkeypatch.setattr(
+        mix_module,
+        "load_node",
+        lambda stage_id: mnist_spec if stage_id == "a" else missing,
+    )
+
+    node = mix("a", "b")
+    spec = node.to_node_spec()
+
+    assert "category" not in spec
+    assert "phase" not in spec
+
+
+def test_mixnode_propagates_shared_pressures(
+    mnist_spec: dict, fashion_spec: dict, monkeypatch
+) -> None:
+    a = copy.deepcopy(mnist_spec)
+    b = copy.deepcopy(fashion_spec)
+    a["pressures"] = ["interference", "compression"]
+    b["pressures"] = ["compression", "interference"]
+    mix_module = importlib.import_module("core.mix")
+
+    monkeypatch.setattr(
+        mix_module,
+        "load_node",
+        lambda stage_id: a if stage_id == "a" else b,
+    )
+
+    node = mix("a", "b")
+    spec = node.to_node_spec()
+
+    assert sorted(spec["pressures"]) == ["compression", "interference"]
+
+
 def test_mixnode_stage_is_handled_by_engine(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
     node = curriculum.mix("vision.handwriting.mnist", "vision.handwriting.fashion")

@@ -1,0 +1,38 @@
+{
+  "id": "meta.fewshot.omniglot.v1",
+  "version": "1.0.0",
+  "modality": "meta",
+  "dataset_adapter": "synthetic.fewshot_omniglot",
+  "transforms": [],
+  "input_schema": {
+    "shape": [4704],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 5
+  },
+  "task": "few_shot",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.65,
+  "dataset_license": "MIT",
+  "dataset_source": "https://github.com/brendenlake/omniglot",
+  "requires_competencies": [],
+  "grants_competencies": ["meta.fewshot.episodic"],
+  "generator": {
+    "inner_adapter": "torchvision.omniglot",
+    "n_way": 5,
+    "k_shot": 1,
+    "q_query": 1,
+    "train_size": 256,
+    "val_size": 64,
+    "test_size": 64
+  },
+  "category": "cognitive",
+  "phase": 6,
+  "pressures": ["interference"]
+}

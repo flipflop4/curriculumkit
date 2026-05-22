@@ -23,5 +23,7 @@
   "dataset_source": "https://github.com/fastai/imagenette",
   "requires_competencies": ["vision.natural.classification.96px"],
   "grants_competencies": ["vision.imagenet.subset.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

@@ -23,5 +23,7 @@
   "dataset_source": "https://huggingface.co/datasets/ag_news",
   "requires_competencies": [],
   "grants_competencies": ["text.news.classification"],
-  "generator": null
+  "generator": null,
+  "category": "cognitive",
+  "phase": 4
 }

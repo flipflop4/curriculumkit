@@ -23,5 +23,7 @@
   "dataset_source": "https://www.robots.ox.ac.uk/~vgg/data/pets/",
   "requires_competencies": ["vision.imagenet.subset.classification"],
   "grants_competencies": ["vision.finegrained.pet.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

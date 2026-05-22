@@ -23,5 +23,7 @@
   "dataset_source": "http://yann.lecun.com/exdb/mnist/",
   "requires_competencies": [],
   "grants_competencies": ["vision.handwriting.recognition"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

@@ -25,7 +25,7 @@ class MixNode:
 
     def to_node_spec(self) -> dict:
         threshold = _resolve_threshold(self.source_specs, self.threshold)
-        return {
+        spec = {
             "id": self.mix_id,
             "version": "1.0.0",
             "modality": self.source_specs[0]["modality"],
@@ -39,13 +39,23 @@ class MixNode:
                 "threshold": threshold,
             },
             "prerequisites": self.source_ids,
-            "difficulty": max(float(spec["difficulty"]) for spec in self.source_specs),
+            "difficulty": max(float(s["difficulty"]) for s in self.source_specs),
             "dataset_license": "Mixed source licenses",
             "dataset_source": "runtime mix",
             "requires_competencies": [],
             "grants_competencies": [],
             "generator": None,
         }
+        shared_category = _shared_value(self.source_specs, "category")
+        if shared_category is not None:
+            spec["category"] = shared_category
+        shared_phase = _shared_value(self.source_specs, "phase")
+        if shared_phase is not None:
+            spec["phase"] = shared_phase
+        shared_pressures = _shared_pressures(self.source_specs)
+        if shared_pressures is not None:
+            spec["pressures"] = shared_pressures
+        return spec
 
 
 class MixDataset:
@@ -166,6 +176,30 @@ def _make_mix_id(source_ids: list[str]) -> str:
     sorted_ids = sorted(source_ids)
     digest = hashlib.sha256(json.dumps(sorted_ids).encode()).hexdigest()[:8]
     return f"mix.{digest}"
+
+
+def _shared_value(specs: list[dict], key: str):
+    """Return the common value of `key` across all specs, or None if any spec is missing
+    the key or specs disagree."""
+    if not all(key in spec for spec in specs):
+        return None
+    first = specs[0][key]
+    for spec in specs[1:]:
+        if spec[key] != first:
+            return None
+    return first
+
+
+def _shared_pressures(specs: list[dict]) -> list[str] | None:
+    """Return the shared pressures list if every spec declares it and they all agree
+    (compared as sorted sets), else None."""
+    if not all("pressures" in spec for spec in specs):
+        return None
+    first = sorted(specs[0]["pressures"])
+    for spec in specs[1:]:
+        if sorted(spec["pressures"]) != first:
+            return None
+    return list(first)
 
 
 def _validate_compatible(specs: list[dict]) -> None:

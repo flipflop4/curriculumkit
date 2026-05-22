@@ -1,0 +1,37 @@
+{
+  "id": "memory.delayed_recall.v1",
+  "version": "1.0.0",
+  "modality": "memory",
+  "dataset_adapter": "synthetic.delayed_recall",
+  "transforms": [],
+  "input_schema": {
+    "shape": [5, 16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 8
+  },
+  "task": "sequence_recall",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "CC0-1.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "requires_competencies": [],
+  "grants_competencies": ["memory.delayed.recall"],
+  "generator": {
+    "cue_vocab": 8,
+    "distractor_vocab": 8,
+    "delay": 4,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5,
+  "pressures": ["compression"]
+}

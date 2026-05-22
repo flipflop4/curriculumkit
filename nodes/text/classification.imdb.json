@@ -23,5 +23,7 @@
   "dataset_source": "https://huggingface.co/datasets/imdb",
   "requires_competencies": ["text.news.classification"],
   "grants_competencies": ["text.sentiment.classification"],
-  "generator": null
+  "generator": null,
+  "category": "cognitive",
+  "phase": 4
 }

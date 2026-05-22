@@ -23,5 +23,7 @@
   "dataset_source": "https://github.com/brendenlake/omniglot",
   "requires_competencies": [],
   "grants_competencies": ["vision.character.fewshot"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

@@ -23,5 +23,7 @@
   "dataset_source": "https://www.cs.toronto.edu/~kriz/cifar.html",
   "requires_competencies": ["vision.natural.classification"],
   "grants_competencies": ["vision.natural.finegrained.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

@@ -23,5 +23,7 @@
   "dataset_source": "https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/",
   "requires_competencies": ["vision.imagenet.subset.classification"],
   "grants_competencies": ["vision.food.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

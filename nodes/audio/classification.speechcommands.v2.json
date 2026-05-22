@@ -23,5 +23,7 @@
   "dataset_source": "https://www.tensorflow.org/datasets/catalog/speech_commands",
   "requires_competencies": [],
   "grants_competencies": ["audio.keyword.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

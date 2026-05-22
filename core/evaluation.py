@@ -245,6 +245,57 @@ def _compute_auroc(predictions, targets) -> float:
     return _binary_auroc([float(p) for p in predictions], [int(t) for t in targets])
 
 
+def _compute_caption_token_overlap(predictions, targets) -> float:
+    """Length-normalised greedy unigram overlap between token id sequences.
+
+    ``predictions`` and ``targets`` are sequences of token-id sequences
+    (lists of ints, or 1-D tensors that ``_to_list`` has already
+    flattened to lists). For each prediction/target pair the metric:
+
+    1. Strips zero-valued padding from both sides.
+    2. Counts how many target tokens are matched by a predicted token,
+       consuming each predicted token at most once (greedy left-to-right).
+    3. Divides by the target length.
+
+    The corpus-level score is the mean of per-pair scores. Empty
+    target sequences contribute ``1.0`` if the prediction is also empty
+    and ``0.0`` otherwise. This is a deliberately simple stand-in for
+    BLEU: it captures word-overlap intent without the brevity penalty
+    and n-gram bookkeeping.
+    """
+    if len(targets) == 0:
+        return 0.0
+    scores: list[float] = []
+    for pred_seq, target_seq in zip(predictions, targets):
+        pred_tokens = _strip_padding(pred_seq)
+        target_tokens = _strip_padding(target_seq)
+        if not target_tokens:
+            scores.append(1.0 if not pred_tokens else 0.0)
+            continue
+        available = list(pred_tokens)
+        matched = 0
+        for token in target_tokens:
+            if token in available:
+                available.remove(token)
+                matched += 1
+        scores.append(matched / len(target_tokens))
+    return sum(scores) / len(scores)
+
+
+def _strip_padding(seq) -> list[int]:
+    """Coerce ``seq`` to a flat list of ints and drop trailing zeros."""
+    if hasattr(seq, "tolist"):
+        seq = seq.tolist()
+    if isinstance(seq, (int, float)):
+        seq = [seq]
+    if not isinstance(seq, (list, tuple)):
+        return []
+    tokens = [int(value) for value in seq if value is not None]
+    while tokens and tokens[-1] == 0:
+        tokens.pop()
+    return tokens
+
+
 def _compute_iou(predictions, targets) -> float:
     """Binary intersection-over-union.
 
@@ -273,6 +324,51 @@ def _compute_iou(predictions, targets) -> float:
     return intersection / union
 
 
+def _compute_tool_use_reward(predictions, targets) -> float:
+    """Mean per-sample reward for tool-use nodes.
+
+    Tool-use adapters score predictions by *executing* them against a
+    live tool (sandboxed shell, loopback HTTP fixture, etc.) and
+    returning a numeric reward in ``[0, 1]``. Predictions that arrive
+    here are either:
+
+      * already-scored floats / tensors of rewards, or
+      * action indices alongside ground-truth targets — in which case
+        the reward is ``1.0`` on exact match and ``0.0`` otherwise.
+
+    The metric falls back to the index-match form when predictions look
+    like discrete actions so the engine can score classification-framed
+    tool-use stages without a custom evaluator. Adapters that perform
+    live execution should pre-score their predictions and pass the
+    rewards as ``predictions``; the metric will average them.
+    """
+    if len(predictions) == 0:
+        return 0.0
+
+    rewards: list[float] = []
+    for pred, target in zip(predictions, targets):
+        if isinstance(pred, bool):
+            rewards.append(1.0 if pred else 0.0)
+            continue
+        if isinstance(pred, (int,)):
+            rewards.append(1.0 if int(pred) == int(target) else 0.0)
+            continue
+        if isinstance(pred, float):
+            rewards.append(float(pred))
+            continue
+        # Tensors and other numeric containers: best-effort coerce.
+        try:
+            value = float(pred)
+        except (TypeError, ValueError):
+            rewards.append(0.0)
+            continue
+        if value == 0.0 or value == 1.0:
+            rewards.append(value)
+        else:
+            rewards.append(value)
+    return sum(rewards) / len(rewards)
+
+
 METRIC_REGISTRY: dict[str, Callable] = {
     "accuracy": _compute_accuracy,
     "top_k_accuracy": _compute_top_k_accuracy,
@@ -284,6 +380,8 @@ METRIC_REGISTRY: dict[str, Callable] = {
     "mae": _compute_mae,
     "auroc": _compute_auroc,
     "iou": _compute_iou,
+    "caption_token_overlap": _compute_caption_token_overlap,
+    "tool_use_reward": _compute_tool_use_reward,
 }
 
 

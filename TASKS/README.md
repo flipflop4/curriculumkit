@@ -35,6 +35,13 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 22 | [22-mix-and-prerequisites.md](22-mix-and-prerequisites.md) | Mix weights/threshold API + prerequisite warnings | ✅ complete |
 | 23 | [23-sdk-improvements.md](23-sdk-improvements.md) | sdk list-nodes, doctor, run, list-runs; new-node flags | ✅ complete |
 | 24 | [24-requirements-gap-sweep.md](24-requirements-gap-sweep.md) | Additional vision nodes + optional text/audio/agent starter adapters | ✅ complete |
+| 25 | [25-taxonomy-expansion.md](25-taxonomy-expansion.md) | Broaden schema: new modalities, category/phase/pressures fields (additive) | ✅ complete |
+| 26 | [26-cognitive-nodes.md](26-cognitive-nodes.md) | Synthetic cognitive nodes: arithmetic, logic, N-back, delayed recall, few-shot | ✅ complete |
+| 27 | [27-structural-stress.md](27-structural-stress.md) | Interleave / spiral schedulers + novelty (OOD) holdouts | ✅ complete |
+| 28 | [28-consolidation-callbacks.md](28-consolidation-callbacks.md) | Real consolidation callbacks: replay_memory, sleep_phase, freeze_module, prune_unused, evaluate_routing_entropy | ✅ complete |
+| 29 | [29-multimodal-perception.md](29-multimodal-perception.md) | Multimodal nodes: image-caption (Flickr30k), audio-video sync (UCF101) | ✅ complete |
+| 30 | [30-tool-use-nodes.md](30-tool-use-nodes.md) | Tool-use nodes: calculator, sandboxed shell, HTTP API | ✅ complete |
+| 31 | [31-docs-and-runbook.md](31-docs-and-runbook.md) | Update AGENTS.md, docs, regenerated node docs, runbook | ✅ complete |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 
@@ -52,6 +59,10 @@ Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 Phase 2 (enhancements):
 
 15 (correctness) → 16, 17, 18 (parallel registries+nodes) → 19 → 20 → 21 (sequential engine waves) → 22 → 23
+
+Phase 3 (developmental substrate):
+
+25 (taxonomy) → 26, 27, 28, 29, 30 (parallel waves) → 31 (docs)
 ```
 
 Tasks 05, 06, 07 can run in parallel once 04 is complete.  

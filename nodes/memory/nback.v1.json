@@ -1,0 +1,38 @@
+{
+  "id": "memory.nback.v1",
+  "version": "1.0.0",
+  "modality": "memory",
+  "dataset_adapter": "synthetic.nback",
+  "transforms": [],
+  "input_schema": {
+    "shape": [6, 8],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "sequence_recall",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": [],
+  "difficulty": 0.35,
+  "dataset_license": "CC0-1.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "requires_competencies": [],
+  "grants_competencies": ["memory.working.nback"],
+  "generator": {
+    "n": 2,
+    "sequence_length": 6,
+    "vocab_size": 8,
+    "positive_rate": 0.5,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5,
+  "pressures": ["compression"]
+}

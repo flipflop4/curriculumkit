@@ -36,3 +36,9 @@ audio = [
 agent = [
     "gymnasium>=0.29",
 ]
+multimodal = [
+    "datasets>=2.0",
+    "transformers>=4.40",
+    "pillow>=10.0",
+    "av>=12.0",
+]

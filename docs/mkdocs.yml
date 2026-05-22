@@ -43,7 +43,9 @@ nav:
     - Capability Nodes: concepts/nodes.md
     - Curriculum Engine: concepts/engine.md
     - Progression & Thresholds: concepts/progression.md
+    - Curriculum Phases: concepts/curriculum-phases.md
     - The Callback: concepts/callback.md
+    - Consolidation Callbacks: concepts/consolidation.md
     - Memory and Cleanup: concepts/memory-and-cleanup.md
     - Trace Logging: concepts/trace-logging.md
     - module.mix: concepts/mix.md

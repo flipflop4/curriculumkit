@@ -23,5 +23,7 @@
   "dataset_source": "https://archive.ics.uci.edu/ml/datasets/Semeion+Handwritten+Digit",
   "requires_competencies": ["vision.handwriting.recognition"],
   "grants_competencies": ["vision.handwriting.recognition"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

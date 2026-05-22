@@ -70,8 +70,120 @@ key. Object entries forward their remaining keys to the transform factory:
 See [Transforms reference](transforms.md) for the registered keys and their
 parameters.
 
+## Taxonomy
+
+Capability nodes can carry three optional taxonomy fields. They are advisory
+metadata for grouping and for future scheduling features; the engine treats
+them as a no-op today, and validation succeeds when they are absent.
+
+### Categories
+
+- `perceptual`: builds low-level world representations (vision, audio).
+- `motor`: embodied prediction, control, tool use (agent/RL).
+- `cognitive`: symbolic abstraction, language, memory, meta-learning.
+- `structural`: pressures that shape architecture behaviour (interference,
+  compression, novelty, sparse-compute).
+- `social`: multi-agent, theory-of-mind, negotiation.
+- `self_modification`: architecture search, routing optimisation, memory
+  reorganisation.
+
+### Phases
+
+A coarse developmental order from the planning doc. Use the integer 1-6:
+
+1. Perceptual foundations - simple vision, simple audio, temporal prediction.
+2. Cross-modal alignment - image-text, audio-text, video-audio.
+3. Action and agency - RL, navigation, tool use, procedural execution.
+4. Symbolic abstraction - logic, arithmetic, language, compositional reasoning.
+5. Memory and persistence - delayed recall, episodic tasks, continual learning.
+6. Adaptive expansion - novelty injection, expert spawning, consolidation.
+
+### Pressures
+
+For structural-stress nodes, `pressures` is an open list of labels such as
+`"interference"`, `"compression"`, `"novelty"`, `"sparse_compute"`. The enum
+is intentionally unconstrained so new pressures can be introduced without
+schema churn.
+
+The full proposal lives in `PLANNING/curriculum_kit_enhancements.md`.
+
+## Novelty / OOD
+
+A node can declare `holdout_classes` to mark certain class labels as
+out-of-distribution. When the adapter builds the dataset, the listed
+labels are filtered out of the **train** split while the **val** split is
+left untouched. The configured evaluation metric then measures how the
+model generalises to classes it never saw during training.
+
+```json
+{
+  "id": "structural.novelty.cifar10_holdout.v1",
+  "modality": "structural",
+  "category": "structural",
+  "phase": 6,
+  "pressures": ["novelty"],
+  "dataset_adapter": "torchvision.cifar10",
+  "holdout_classes": [8, 9],
+  "evaluation": { "metric": "accuracy", "threshold": 0.5 }
+}
+```
+
+`holdout_classes` is optional and defaults to no filtering. It is wired
+into the torchvision adapter today; other adapters can opt in by calling
+`adapters.base.apply_holdout_filter(dataset, node_spec, split)` on their
+train source dataset before returning it.
+
+## Cognitive nodes
+
+The `symbolic`, `memory`, and `meta` modalities are served by procedural
+adapters in `adapters/synthetic_adapter.py`. They generate data from a
+deterministic PRNG so they never need to download anything:
+
+- `cognitive.arithmetic.basic` — small integer `a op b` problems
+  (28-class classification because the post-shift target space is
+  `[0, 3 * max_value]`).
+- `cognitive.logic.boolean` — short boolean formulae over three
+  variables; binary classification.
+- `memory.nback.v1` — N-back working-memory test with a configurable
+  positive-rate prior.
+- `memory.delayed_recall.v1` — cue + distractors → recall the cue.
+- `meta.fewshot.omniglot.v1` — N-way k-shot episodes built on top of the
+  existing Omniglot adapter (downloads only when actually run).
+
+Each accepts a `generator` block on the node JSON for its hyperparameters
+(`max_value`, `sequence_length`, `n_way`, etc.).
+
+## Multimodal
+
+`multimodal.caption.flickr30k.v1` and `multimodal.av_sync.ucf101.v1`
+demonstrate the multimodal modality. Both ship with full adapters but
+need their datasets downloaded — see
+[the dataset runbook](../contributing/dataset-runbook.md). The caption
+adapter accepts a tokenizer string or instance via
+`generator.tokenizer`; the AV-sync adapter emits a `dict` observation
+(`{"video": Tensor, "audio": Tensor}`) and therefore requires a
+user-supplied `trainer=` callable.
+
+## Tool-use
+
+`tooluse.calculator.v1`, `tooluse.shell.v1`, and `tooluse.http.v1` frame
+tool interactions as discrete-action classification:
+
+- Calculator — observation is a tokenised prompt (e.g. `"23 + 4 ="`); target
+  is the integer answer (0..99).
+- Shell — observation is a tokenised goal; target is one of 20 canned
+  shell-command templates. The `tool_use_reward` metric *executes* the
+  predicted command in a sandboxed temp dir (`env={"PATH": ""}`,
+  allowlisted binaries resolved at import via `shutil.which`,
+  `timeout=2`).
+- HTTP — observation is a tokenised endpoint request; target is one of 9
+  endpoint × parameter templates. A loopback `http.server` is booted on
+  an ephemeral port at adapter construction and torn down by
+  `cleanup()`.
+
 ## See also
 
 - [Curriculum engine](engine.md)
 - [Versioning](versioning.md)
 - [Publishing a node](../contributing/nodes.md)
+- [Consolidation callbacks](consolidation.md)

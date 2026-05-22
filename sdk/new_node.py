@@ -15,9 +15,14 @@ def create_node(
     difficulty: float = 0.5,
     param_transforms: bool = False,
     force: bool = False,
+    category: str | None = None,
+    phase: int | None = None,
+    pressures: list[str] | None = None,
 ) -> Path:
     if not 0 <= difficulty <= 1:
         raise ValueError("difficulty must be in [0, 1]")
+    if phase is not None and not 1 <= phase <= 6:
+        raise ValueError("phase must be an integer in [1, 6]")
     with TEMPLATE_PATH.open("r", encoding="utf-8") as handle:
         template = json.load(handle)
 
@@ -28,6 +33,12 @@ def create_node(
     node["difficulty"] = difficulty
     if param_transforms:
         node["transforms"] = [{"name": item} for item in node.get("transforms", [])]
+    if category is not None:
+        node["category"] = category
+    if phase is not None:
+        node["phase"] = phase
+    if pressures:
+        node["pressures"] = list(pressures)
 
     out_path = Path(out)
     if out_path.exists() and not force:

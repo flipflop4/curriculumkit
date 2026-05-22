@@ -1,0 +1,2489 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Curriculum engine for machine intelligence">
+      
+      
+      
+      
+        <link rel="prev" href="../contributing/cla/">
+      
+      
+        <link rel="next" href="../changelog/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Vision - curriculumkit</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ai-curriculum-platform-foundation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="curriculumkit" class="md-header__button md-logo" aria-label="curriculumkit" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            curriculumkit
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Vision
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/flipflop4/curriculumkit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    flipflop4/curriculumkit
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../concepts/nodes/" class="md-tabs__link">
+          
+  
+  
+  Core Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../nodes/" class="md-tabs__link">
+          
+  
+  
+  Node Registry
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../contributing/nodes/" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Vision
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="curriculumkit" class="md-nav__button md-logo" aria-label="curriculumkit" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    curriculumkit
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/flipflop4/curriculumkit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    flipflop4/curriculumkit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Core Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability Nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curriculum Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/progression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progression & Thresholds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/curriculum-phases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curriculum Phases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/callback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Callback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/consolidation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consolidation Callbacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/memory-and-cleanup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory and Cleanup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/trace-logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/mix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    module.mix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/transforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Node Registry
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All Nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/vision/classification.cifar10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vision/classification.cifar10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/vision/handwriting.mnist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vision/handwriting.mnist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/vision/handwriting.fashion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vision/handwriting.fashion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing a Node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/sdk-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SDK CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/dataset-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset-Backed Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing an Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/cla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLA & Licensing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start-with-the-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start With the Experience
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-thesis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Thesis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design Principles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-abstraction-the-capability-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Abstraction — The Capability Node
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core Abstraction — The Capability Node">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#node-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Node Versioning
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#curriculum-structure-the-dag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum Structure — The DAG
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Curriculum Structure — The DAG">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modulemix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module.mix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progression-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progression Engine
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Progression Engine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#threshold-and-escape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threshold and Escape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#weight-carry-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weight Carry-Forward
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#training-state-and-the-callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training State and the Callback
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-platform-owns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the Platform Owns
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What the Platform Owns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-schema-layer-stable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Schema Layer (stable)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-capability-graph-evolving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Capability Graph (evolving)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curriculum-metadata-small-critical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum Metadata (small, critical)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#synthetic-generators-strategically-important" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synthetic Generators (strategically important)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tiny-canonical-datasets-cheap-valuable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tiny Canonical Datasets (cheap, valuable)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#runtime-adapters-thin-wrappers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime Adapters (thin wrappers)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-platform-does-not-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the Platform Does Not Own
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#initial-modalities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initial Modalities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capability-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capability Contracts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluation Philosophy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minimum-viable-product" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Minimum Viable Product
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#post-mvp-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-MVP Roadmap
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Post-MVP Roadmap">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#formal-training-state-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Formal Training State Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#node-vs-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Node vs. Environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curriculum-trace-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum Trace Logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#competency-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Competency Profiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curriculum-as-a-publishable-artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum as a Publishable Artifact
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start-with-the-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start With the Experience
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-thesis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Thesis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design Principles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-abstraction-the-capability-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Abstraction — The Capability Node
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core Abstraction — The Capability Node">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#node-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Node Versioning
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#curriculum-structure-the-dag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum Structure — The DAG
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Curriculum Structure — The DAG">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modulemix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module.mix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progression-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progression Engine
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Progression Engine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#threshold-and-escape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threshold and Escape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#weight-carry-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weight Carry-Forward
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#training-state-and-the-callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training State and the Callback
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-platform-owns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the Platform Owns
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What the Platform Owns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-schema-layer-stable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Schema Layer (stable)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-capability-graph-evolving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Capability Graph (evolving)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curriculum-metadata-small-critical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum Metadata (small, critical)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#synthetic-generators-strategically-important" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synthetic Generators (strategically important)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tiny-canonical-datasets-cheap-valuable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tiny Canonical Datasets (cheap, valuable)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#runtime-adapters-thin-wrappers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime Adapters (thin wrappers)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-platform-does-not-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the Platform Does Not Own
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#initial-modalities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initial Modalities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capability-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capability Contracts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluation Philosophy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minimum-viable-product" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Minimum Viable Product
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#post-mvp-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-MVP Roadmap
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Post-MVP Roadmap">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#formal-training-state-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Formal Training State Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#node-vs-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Node vs. Environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curriculum-trace-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum Trace Logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#competency-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Competency Profiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curriculum-as-a-publishable-artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Curriculum as a Publishable Artifact
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ai-curriculum-platform-foundation-plan">AI Curriculum Platform — Foundation Plan</h1>
+<hr />
+<h2 id="start-with-the-experience">Start With the Experience</h2>
+<p>Before architecture, before schemas, before infrastructure — this is what the platform exists to enable:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">curriculum</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_callback</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">stage</span><span class="p">,</span> <span class="n">metrics</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">if</span> <span class="n">stage</span> <span class="o">==</span> <span class="s2">&quot;vision.handwriting.fashion&quot;</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="n">model</span><span class="o">.</span><span class="n">add_expert_head</span><span class="p">()</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n">model</span><span class="o">.</span><span class="n">prune</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">return</span> <span class="n">model</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">curriculum</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="p">[</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="s2">&quot;vision.handwriting.mnist&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="s2">&quot;vision.handwriting.fashion&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="s2">&quot;vision.classification.cifar10&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="n">curriculum</span><span class="o">.</span><span class="n">mix</span><span class="p">(</span><span class="s2">&quot;vision.handwriting.mnist&quot;</span><span class="p">,</span> <span class="s2">&quot;vision.handwriting.fashion&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="p">],</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">model</span><span class="o">=</span><span class="n">my_model</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">train_ratio</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">progression_threshold</span><span class="o">=</span><span class="mf">0.92</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">max_epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">on_stage_complete</span><span class="o">=</span><span class="n">my_callback</span>   <span class="c1"># optional</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span>
+</code></pre></div>
+<p>That single call:</p>
+<ul>
+<li>Fetches and normalizes each dataset automatically</li>
+<li>Trains until threshold is met, or max_epochs is reached</li>
+<li>Evaluates on the holdout split</li>
+<li>Advances to the next stage without manual intervention</li>
+<li>Carries weights forward between stages by default</li>
+<li>Hands control back to the user at each stage boundary via callback</li>
+<li>Finishes with a mixed interleaving stage across two prior modules</li>
+</ul>
+<p>This is what the platform is. Everything else is infrastructure that makes it possible.</p>
+<hr />
+<h2 id="core-thesis">Core Thesis</h2>
+<p>Modern AI education infrastructure is fragmented:</p>
+<ul>
+<li>datasets live in one place</li>
+<li>model architectures in another</li>
+<li>benchmark suites somewhere else</li>
+<li>training scripts scattered across repositories</li>
+<li>framework-specific examples that don't transfer</li>
+</ul>
+<p>What is missing is a <strong>curriculum layer</strong> — a standard way to define, compose, and traverse learning progressions that is independent of any specific model, framework, or hardware.</p>
+<p>The platform should not dictate:</p>
+<ul>
+<li>model architecture</li>
+<li>training strategy</li>
+<li>framework</li>
+<li>hardware</li>
+<li>optimizer</li>
+<li>inference runtime</li>
+</ul>
+<p>It should define:</p>
+<ul>
+<li>learning units</li>
+<li>competency graphs</li>
+<li>modality schemas</li>
+<li>task interfaces</li>
+<li>evaluation contracts</li>
+<li>curriculum progression</li>
+</ul>
+<p>The system is a <strong>curriculum engine with standardized learning interfaces</strong> — not a training framework.</p>
+<p>This separation is the foundation. Getting it right means the ecosystem can evolve independently of model trends.</p>
+<hr />
+<h2 id="design-principles">Design Principles</h2>
+<p><strong>Lead with the contributor experience.</strong>
+The platform succeeds if contributors can publish a module in under an hour and users can install it in one line.</p>
+<p><strong>Own the manifest, not the data.</strong>
+The platform does not need to host terabytes of raw datasets. It needs to know how to obtain, normalize, and expose them. This is the difference between npm and a file server.</p>
+<p><strong>Curriculum is not a playlist.</strong>
+A linear sequence of modules is a beginner-friendly UI. The underlying structure is a DAG — skills branch, merge, and transfer. The engine should support both.</p>
+<p><strong>Synthetic generation is first-class.</strong>
+Static datasets are finite and memorizable. A node that can generate infinite curriculum samples at configurable difficulty is more valuable than one tied to a fixed corpus.</p>
+<p><strong>Evaluation should measure transfer, not just accuracy.</strong>
+Leaderboard-centric design distorts incentives. The platform should track how well competencies generalize, how efficiently a model traverses a curriculum, and how robustly skills are retained — not just whether a threshold was hit.</p>
+<p><strong>The platform standardizes curriculum interfaces, not model internals.</strong>
+People will inevitably ask for optimizer standards, checkpoint formats, activation APIs, pruning APIs, memory APIs, and distributed training APIs. The answer is always the same: that is not this platform's boundary. Holding this line early prevents scope creep that would collapse the project into another framework.</p>
+<p><strong>Curricula must fail deterministically and resumably.</strong>
+When a node cannot converge, a transform fails, a dataset disappears, a callback corrupts the model, or a metric oscillates indefinitely — the platform must fail with a clear error and leave enough state that the run can be resumed from the last successful stage. Silent failure or unrecoverable corruption is unacceptable.</p>
+<p><strong>Do not attempt AGI ontology design.</strong>
+The first objective is to make curricula composable. Overdesign at the schema layer would kill the project before it begins.</p>
+<hr />
+<h2 id="core-abstraction-the-capability-node">Core Abstraction — The Capability Node</h2>
+<p>Everything in the platform is a Capability Node.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;vision.handwriting.mnist&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.0.0&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">&quot;modality&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;vision&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">&quot;dataset_adapter&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;torchvision.mnist&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">&quot;transforms&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="s2">&quot;normalize_0_1&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="s2">&quot;resize_28x28&quot;</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">&quot;input_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">&quot;shape&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">28</span><span class="p">,</span><span class="w"> </span><span class="mi">28</span><span class="p">],</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nt">&quot;dtype&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;float32&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">&quot;range&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="nt">&quot;target_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="nt">&quot;classes&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="nt">&quot;task&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;classification&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="nt">&quot;evaluation&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">    </span><span class="nt">&quot;metric&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;accuracy&quot;</span><span class="p">,</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="nt">&quot;threshold&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.92</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span><span class="nt">&quot;prerequisites&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span><span class="nt">&quot;difficulty&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.15</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="p">}</span>
+</code></pre></div>
+<p>Notice: no raw image blobs, no hosted data, no storage burden. The adapter layer handles acquisition. The node defines everything else.</p>
+<h3 id="node-versioning">Node Versioning</h3>
+<p>Nodes must be versioned from day one. Without it, evaluations become non-reproducible, transforms drift silently, and community benchmarks change under active experiments.</p>
+<p>Curriculum runs should pin node versions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">curriculum</span><span class="o">.</span><span class="n">run</span><span class="p">([</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s2">&quot;vision.handwriting.mnist==1.0.0&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="s2">&quot;vision.handwriting.fashion==1.2.1&quot;</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">],</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<p>This is analogous to <code>package-lock.json</code>, Docker image digests, or dataset fingerprints. It is not optional infrastructure — it is what makes the platform trustworthy as a research tool. Ship it in v1.</p>
+<p>A node exposes a unified sample interface:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;observation&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;target&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">&quot;metadata&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>And optionally, for reinforcement and sequential settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">&quot;reward&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">&quot;done&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">&quot;next_observation&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>This single interface supports supervised learning, self-supervised learning, reinforcement learning, imitation learning, and curriculum scheduling — all under one abstraction.</p>
+<hr />
+<h2 id="curriculum-structure-the-dag">Curriculum Structure — The DAG</h2>
+<p>The curriculum is a directed acyclic graph, not a linear course.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vision.handwriting.mnist
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    ├─ vision.handwriting.fashion
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    │   ├─ vision.classification.cifar10
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    │   └─ vision.segmentation.basic
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    └─ vision.texture.analysis
+</code></pre></div>
+<p>Skills branch and merge. Transfer pathways exist. Different architectures may traverse the graph differently. The engine supports:</p>
+<ul>
+<li>multiple valid paths through the graph</li>
+<li>adaptive progression based on competency signals</li>
+<li>skipping stages where mastery is already demonstrated</li>
+<li>architecture-specific specialization at the node level</li>
+</ul>
+<h3 id="modulemix">module.mix</h3>
+<p>A first-class primitive for interleaving stages:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">curriculum</span><span class="o">.</span><span class="n">mix</span><span class="p">(</span><span class="s2">&quot;vision.handwriting.mnist&quot;</span><span class="p">,</span> <span class="s2">&quot;vision.handwriting.fashion&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p>This creates a synthetic node that samples from multiple sources simultaneously. Interleaved practice improves retention and generalization. It is a legitimate curriculum technique — not a workaround.</p>
+<hr />
+<h2 id="progression-engine">Progression Engine</h2>
+<h3 id="threshold-and-escape">Threshold and Escape</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">progression_threshold</span><span class="o">=</span><span class="mf">0.92</span><span class="p">,</span>  <span class="c1"># advance when holdout score reaches this</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">max_epochs</span><span class="o">=</span><span class="mi">50</span>                 <span class="c1"># advance regardless after this many epochs</span>
+</code></pre></div>
+<p>If a model plateaus and never reaches threshold, <code>max_epochs</code> prevents indefinite stalling. Both parameters are required. There is no magic progression logic.</p>
+<h3 id="weight-carry-forward">Weight Carry-Forward</h3>
+<p>By default, weights carry forward between stages. This is curriculum learning in the classical sense — earlier stages scaffold later ones.</p>
+<h3 id="training-state-and-the-callback">Training State and the Callback</h3>
+<p>By default, the platform carries model weights forward between stages. In v1, that is all it carries.</p>
+<p>But the callback signature is designed to accommodate more:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_callback</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">stage</span><span class="p">,</span> <span class="n">metrics</span><span class="p">):</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="c1"># Do anything here:</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="c1"># - Add an expert head</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="c1"># - Prune dead weights</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="c1"># - Run a replay buffer</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="c1"># - Freeze layers</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="c1"># - Log to your own system</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="k">return</span> <span class="n">model</span>  <span class="c1"># return the (optionally modified) model</span>
+</code></pre></div>
+<p>The callback receives:</p>
+<ul>
+<li>the model at the end of the completed stage</li>
+<li>the stage identifier</li>
+<li>the full metrics dict from evaluation</li>
+</ul>
+<p>It returns the model — optionally modified — which the engine carries into the next stage.</p>
+<p>The platform does not care what happens inside the callback. This is intentional. It keeps the engine honest about what it owns and what it doesn't.</p>
+<p><strong>Note on future state:</strong> Curricula beyond supervised vision tasks will eventually need to carry more than weights — optimizers, replay buffers, memory systems, retrieval caches. The platform acknowledges this. The callback boundary is where that additional state lives for now, managed by the user. A formal training state object is post-MVP scope.</p>
+<hr />
+<h2 id="what-the-platform-owns">What the Platform Owns</h2>
+<h3 id="the-schema-layer-stable">The Schema Layer (stable)</h3>
+<p>Defines modalities, tensor formats, metadata contracts, and task contracts. This layer must remain stable. Breaking changes here break every node in the ecosystem.</p>
+<h3 id="the-capability-graph-evolving">The Capability Graph (evolving)</h3>
+<p>Defines prerequisite structure, competency relationships, and transfer pathways. This evolves continuously as contributors add nodes.</p>
+<h3 id="curriculum-metadata-small-critical">Curriculum Metadata (small, critical)</h3>
+<ul>
+<li>dependency graphs</li>
+<li>competency scores</li>
+<li>schemas and transforms</li>
+<li>task specs</li>
+<li>evaluation contracts</li>
+</ul>
+<p>This is the real intellectual core. It is also cheap to host.</p>
+<h3 id="synthetic-generators-strategically-important">Synthetic Generators (strategically important)</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">generator</span><span class="p">(</span><span class="n">task_difficulty</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sample</span>
+</code></pre></div>
+<p>Every node should optionally support a generator. Synthetic curricula scale infinitely. Adaptive difficulty becomes possible. Benchmarking becomes reproducible. Models cannot memorize finite corpora.</p>
+<h3 id="tiny-canonical-datasets-cheap-valuable">Tiny Canonical Datasets (cheap, valuable)</h3>
+<p>Small datasets for core lessons: edge detection, XOR, toy language parsing, symbolic reasoning, simple RL environments. These are owned and hosted directly by the platform.</p>
+<h3 id="runtime-adapters-thin-wrappers">Runtime Adapters (thin wrappers)</h3>
+<p>Adapters for PyTorch, TensorFlow, JAX, RLlib, and custom runtimes. These should be as thin as possible.</p>
+<hr />
+<h2 id="what-the-platform-does-not-own">What the Platform Does Not Own</h2>
+<p>Raw dataset files for large open datasets. The platform provides adapters that fetch, normalize, and expose them — but does not mirror them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">&quot;dataset_adapter&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;torchvision.mnist&quot;</span><span class="p">,</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="nt">&quot;transforms&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;normalize_0_1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;resize_28x28&quot;</span><span class="p">]</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>The user installs the curriculum node. The adapter pulls the dataset from its canonical source. The platform standardizes shape, targets, and interfaces. Curriculum begins.</p>
+<p>This avoids copyright issues, redistribution restrictions, storage costs, and bandwidth bills. The platform's role is <strong>curriculum orchestrator</strong>, not dataset warehouse.</p>
+<hr />
+<h2 id="initial-modalities">Initial Modalities</h2>
+<p>Version 1 supports a minimal set. Resist the urge to expand prematurely.</p>
+<p><strong>Vision</strong> — images, segmentation masks, bounding boxes. Core primitives: edges, shapes, textures, classification, localization.</p>
+<p><strong>Text</strong> — token streams, structured text, sequence pairs. Core primitives: tokenization, syntax, embeddings, semantic similarity, retrieval, reasoning.</p>
+<p><strong>Audio</strong> — waveforms, spectrograms, event streams. Core primitives: phonemes, speaker separation, transcription, semantic parsing.</p>
+<p><strong>Agent / Tool Use</strong> — JSON state, tool definitions, environment observations. Core primitives: planning, action selection, memory, reflection, tool routing.</p>
+<p>Agent / Tool Use is the hardest modality to standardize and the most strategically important. JSON state and tool definitions are far less uniform than image tensors. This deserves dedicated design attention, not a footnote.</p>
+<hr />
+<h2 id="capability-contracts">Capability Contracts</h2>
+<p>Schemas are structural. Capability contracts are semantic.</p>
+<p>A node should eventually declare not just what data it expects, but what competencies it requires and what it grants:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">&quot;requires_competencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;vision.edges.basic&quot;</span><span class="p">],</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nt">&quot;grants_competencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;vision.handwriting.recognition&quot;</span><span class="p">]</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>This is what eventually enables automated curriculum construction, transfer analysis, adaptive traversal, and architecture-aware routing. Without it, the capability graph remains mostly manual — contributors have to wire prerequisites by hand and there is no way to reason about what a model can do after a given stage.</p>
+<p>In v1, this can be as simple as a free-text <code>provides</code> and <code>requires</code> field on each node. The semantics don't need to be machine-readable on day one. The habit of declaring them does.</p>
+<hr />
+<p>Contributors should be able to publish:</p>
+<ul>
+<li>datasets and dataset adapters</li>
+<li>synthetic generators</li>
+<li>evaluation protocols</li>
+<li>curriculum nodes</li>
+<li>prerequisite graphs</li>
+<li>environment definitions</li>
+</ul>
+<p>Installation should feel like a package manager:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ai-curriculum<span class="w"> </span>install<span class="w"> </span>vision.basic_edges
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ai-curriculum<span class="w"> </span>install<span class="w"> </span>language.semantic_similarity
+</code></pre></div>
+<p>The barrier to contribution must be extremely low. Wikipedia succeeded before completeness. PyPI succeeded before package quality. The goal is a minimum viable educational substrate, not a curated museum.</p>
+<hr />
+<h2 id="evaluation-philosophy">Evaluation Philosophy</h2>
+<p>The platform <strong>records</strong> transfer characteristics rather than scoring them. Transfer is not a single number — it can be positive or negative, it may depend on architecture, and it may only emerge after subsequent stages. The platform's job is to model transfer, not grade it.</p>
+<p>What the platform records:</p>
+<ul>
+<li>transfer characteristics across domains (direction, magnitude, latency)</li>
+<li>generalization beyond training distribution</li>
+<li>robustness to distribution shift</li>
+<li>sample efficiency — how much data was needed to reach competency</li>
+<li>curriculum traversal efficiency — did earlier stages scaffold later ones</li>
+<li>retention — does performance on stage N degrade after training on stage N+1</li>
+</ul>
+<p>Not just benchmark accuracy.</p>
+<p>Competency graphs risk a different failure than leaderboards: so much structure that nobody knows what to optimize for. The platform needs enough convergence points that contributors can tell whether a module is good. This remains an open design problem for v1.</p>
+<hr />
+<h2 id="minimum-viable-product">Minimum Viable Product</h2>
+<p>The MVP is deliberately small. The goal is one end-to-end working experience, not a complete platform.</p>
+<p><strong>Target:</strong> A user trains a model through a two-stage progressive curriculum — MNIST then Fashion-MNIST — with automatic threshold-based advancement and optional callback, without writing any dataset loading or eval loop code.</p>
+<p><strong>MVP components:</strong></p>
+<ol>
+<li><strong>Capability node spec</strong> — simple JSON schema for vision.handwriting.mnist and vision.handwriting.fashion</li>
+<li><strong>Dataset adapters</strong> — torchvision wrappers for MNIST, Fashion-MNIST, CIFAR-10</li>
+<li><strong>Unified sample API</strong> — single observation/target format across all adapters</li>
+<li><strong>Progression engine</strong> — threshold check, max_epochs escape, weight carry-forward</li>
+<li><strong>Callback interface</strong> — on_stage_complete hook with model, stage, metrics</li>
+<li><strong>Evaluation runner</strong> — architecture-agnostic accuracy scoring on holdout split</li>
+<li><strong>module.mix primitive</strong> — basic interleaving of two nodes</li>
+<li><strong>Contributor SDK</strong> — enough to publish a new node and adapter</li>
+</ol>
+<p>Everything else — the full DAG engine, adaptive scheduling, synthetic generators, the community ecosystem — comes after the MVP works end to end.</p>
+<hr />
+<hr />
+<h2 id="post-mvp-roadmap">Post-MVP Roadmap</h2>
+<p>These are not MVP scope. They are documented here so architectural decisions made in v1 do not accidentally foreclose them.</p>
+<hr />
+<h3 id="formal-training-state-object">Formal Training State Object</h3>
+<p>The callback currently lets users manage optimizer state, replay buffers, and memory systems themselves. Once agent and RL modalities mature, the platform will need a first-class state object:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">state</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    <span class="s2">&quot;optimizer&quot;</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="s2">&quot;memory&quot;</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="s2">&quot;replay_buffer&quot;</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="o">...</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>The callback signature should eventually accept and return this full state rather than just the model. Design the callback boundary now with this in mind — do not make model the only passable object.</p>
+<hr />
+<h3 id="node-vs-environment">Node vs. Environment</h3>
+<p>Static tasks (MNIST classification) and persistent environments (web navigation, robotics, tool use, multi-agent planning) are genuinely different abstractions. The current node spec works for sampled IID observations. It becomes awkward for environments with persistent state.</p>
+<p>Eventually the platform will need:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">curriculum</span><span class="o">.</span><span class="n">run_env</span><span class="p">(</span><span class="s2">&quot;agent.browser.dom.v1&quot;</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<p>as a parallel entry point to <code>curriculum.run</code>. Do not collapse these in v1, but do not design the node spec in a way that makes environments impossible to add later.</p>
+<hr />
+<h3 id="curriculum-trace-logging">Curriculum Trace Logging</h3>
+<p>Every run should eventually emit a structured learning trace:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">&quot;stage&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;vision.handwriting.mnist&quot;</span><span class="p">,</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="nt">&quot;epochs_to_mastery&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span><span class="nt">&quot;transfer_gain&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.18</span><span class="p">,</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="nt">&quot;catastrophic_forgetting&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.03</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="p">}</span>
+</code></pre></div>
+<p>This data is potentially more valuable than the curricula themselves. It enables architecture comparison, curriculum optimization, and meta-learning research. It is the basis for eventually asking: given this architecture and this task, what is the optimal curriculum? Build the logging hooks in v1 even if the analysis tooling comes later.</p>
+<hr />
+<h3 id="competency-profiles">Competency Profiles</h3>
+<p>Right now progression is scalar — accuracy threshold, advance or not. Intelligence is multidimensional. A future node should be able to expose:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="p">{</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="nt">&quot;competencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="nt">&quot;shape_recognition&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.82</span><span class="p">,</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="nt">&quot;noise_robustness&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.44</span><span class="p">,</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span><span class="nt">&quot;sample_efficiency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.91</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>This is one of the strongest long-term differentiators from benchmark suites and flat evaluation systems. A model that scores 0.92 overall but 0.44 on noise robustness tells a very different story than the aggregate number alone. Don't design the evaluation contract in a way that makes multidimensional competency impossible to add — reserve the field.</p>
+<hr />
+<h3 id="curriculum-as-a-publishable-artifact">Curriculum as a Publishable Artifact</h3>
+<p>Right now modules are the unit of sharing. Eventually a full curriculum run — the node sequence, pinned versions, thresholds, mix nodes, callback descriptions — should itself be shareable and reproducible as a single file, something like:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># curriculum.lock.yaml</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nt">nodes</span><span class="p">:</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vision.handwriting.mnist</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0.0</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vision.handwriting.fashion</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.2.1</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="nt">progression_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.92</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nt">max_epochs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="nt">mix</span><span class="p">:</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">vision.handwriting.mnist</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">vision.handwriting.fashion</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p>This is when the platform starts to look like git for training regimes — someone publishes a curriculum that produced a strong result, others can reproduce and build on it exactly. Design the run configuration to be serializable from the start.</p>
+<hr />
+<p>The platform is <strong>educational infrastructure for machine intelligence</strong>.</p>
+<p>Not another ML framework. Not another dataset repository. Not another benchmark site. Not another training toolkit.</p>
+<p>The long-term possibility, if the substrate is right:</p>
+<ul>
+<li>architecture-independent competency tracking</li>
+<li>transferable machine learning curricula</li>
+<li>interoperable cognitive benchmarks</li>
+<li>machine capability graphs that evolve with the field</li>
+</ul>
+<p>The closest analogies: language server protocol (a thin, stable contract that unlocked an ecosystem without trying to be the ecosystem), npm (own the manifest layer, not the files), git (succeed before the ecosystem is mature).</p>
+<p>Not SCORM — which achieved adoption but became infamous for rigidity and lowest-common-denominator design.</p>
+<p>The distinction that matters most in v1: keep the schema layer conservative, ship the contributor experience early, and let the ecosystem fill the gaps.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

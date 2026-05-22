@@ -37,9 +37,14 @@ curriculumkit.run()
 
 Important directories:
 
-- `core/` - engine, evaluation, checkpointing, trace logging, scheduler, mix.
-- `adapters/` - dataset adapters and transform registry.
-- `nodes/` - JSON capability node specs.
+- `core/` - engine, evaluation, checkpointing, trace logging, scheduler,
+  mix, consolidation callbacks.
+- `adapters/` - dataset adapters (torchvision, hf_text, torchaudio, gym,
+  synthetic, multimodal_caption, av_sync, tooluse) and transform registry.
+- `nodes/` - JSON capability node specs organised by modality. Eleven
+  modalities are supported: `vision`, `text`, `audio`, `agent`,
+  `symbolic`, `memory`, `multimodal`, `tooluse`, `meta`, `structural`,
+  `social`. See `docs/concepts/nodes.md` for taxonomy.
 - `sdk/` - `curriculumkit-sdk` commands.
 - `docs/` - MkDocs source and generated node reference pages.
 - `tests/` - mocked/local tests; these should not download datasets.
@@ -51,9 +56,16 @@ Use these APIs as compatibility boundaries:
 
 - `curriculumkit.run(stages, model, **kwargs)`
 - `curriculumkit.mix(*stage_ids, weights=None, threshold="min")`
+- `curriculumkit.interleave(*stages, cycles=2)`
+- `curriculumkit.spiral(*stages, period=1, revisits=1)`
 - `curriculumkit.list_runs(checkpoint_dir=None)`
 - `curriculumkit.register_metric(name, fn)`
-- `curriculumkit-sdk new-node`
+- `curriculumkit.consolidation.replay_memory(buffer_size=1024, p_replay=0.1)`
+- `curriculumkit.consolidation.sleep_phase(epochs=1, lr_scale=0.1)`
+- `curriculumkit.consolidation.freeze_module(pattern)`
+- `curriculumkit.consolidation.prune_unused(amount=0.1, module_types=...)`
+- `curriculumkit.consolidation.evaluate_routing_entropy()`
+- `curriculumkit-sdk new-node` (now accepts `--category`, `--phase`, `--pressure`)
 - `curriculumkit-sdk validate`
 - `curriculumkit-sdk check-adapter`
 - `curriculumkit-sdk list-nodes`
@@ -96,10 +108,17 @@ Optional modality starters require extra dependencies:
 pip install -e ".[text]"
 pip install -e ".[audio]"
 pip install -e ".[agent]"
+pip install -e ".[multimodal]"   # Flickr30k caption, UCF101 audio-video sync
 ```
 
 Do not install optional dependencies or run download-heavy nodes without a clear
 reason.
+
+`symbolic`, `memory`, `meta`, `structural` (novelty), and `tooluse` nodes
+are dependency-free (synthetic data or stdlib only) and safe to run
+without network access. `multimodal.*` and `meta.fewshot.omniglot.v1`
+trigger downloads — surface them in `docs/contributing/dataset-runbook.md`
+and `RUNBOOK.local.md` rather than running them yourself.
 
 ## Validation Ladder
 
@@ -157,6 +176,37 @@ Adding engine behavior:
 4. Add tests for success and failure semantics.
 5. Update `docs/concepts/engine.md` and changelog.
 
+Adding a synthetic / procedural adapter:
+
+1. Subclass `_BaseSyntheticAdapter` in `adapters/synthetic_adapter.py`
+   (or, for tooluse-style envs, subclass `BaseAdapter` directly).
+2. Use `_sample_rng(seed, split, index)` for reproducible PRNG.
+3. Yield `Sample(observation, target, metadata=...)`; provide a custom
+   `collate_fn` if the sample carries dicts or heterogeneous metadata.
+4. Register the adapter key in `adapters/registry.py`.
+
+Adding a consolidation callback:
+
+1. Add it to `core/consolidation.py`, returning the engine callback
+   signature (`(model, stage_id, [epoch,] metrics) -> model`).
+2. Operate only on what the engine exposes (model + buffer attached as
+   `model._curriculum_*`). Do not reach into engine internals.
+3. Raise `CallbackError` on missing prerequisites — never silently no-op.
+4. Re-export from `core/__init__.py` and the `curriculumkit.consolidation`
+   shim.
+5. Add tests with tiny CPU models that verify the side-effect
+   (parameter change, freeze, pruning ratio, etc.).
+
+Adding a structural-stress node:
+
+1. Use `modality: "structural"`, `category: "structural"`, a high
+   `phase`, and `pressures` listing the stress types
+   (`interference`, `novelty`, `compression`, `sparse_compute`).
+2. For novelty nodes, declare `holdout_classes` so train hides those
+   labels while val keeps them.
+3. The torchvision adapter wires `holdout_classes` automatically; other
+   adapters can opt in by calling `adapters.base.apply_holdout_filter`.
+
 ## Model Training Workflows
 
 For training or testing curricula alongside the user:
@@ -183,6 +233,12 @@ For training or testing curricula alongside the user:
 
 ## Current Known Deferred Items
 
-See `TASKS/24-requirements-gap-sweep.md` for node gaps deliberately deferred
-because they are not available in the local dependency set or need heavier
-adapter design.
+- `TASKS/24-requirements-gap-sweep.md` — torchvision gaps (notMNIST,
+  imagewoof) and HF image-dataset coverage.
+- Lip-reading nodes (LRW/LRS) — require academic-licensed datasets; no
+  adapter today. See `docs/contributing/dataset-runbook.md` for sourcing.
+- Browser-control tool-use node — would need a headless-browser harness
+  (Playwright). Out of scope until a contributor needs it.
+- Self-modification nodes (architecture search, expert spawning) — left
+  to the model layer. `evaluate_routing_entropy()` reads MoE state but
+  does not mutate it. The curriculum stays a curriculum.

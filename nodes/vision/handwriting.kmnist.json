@@ -23,5 +23,7 @@
   "dataset_source": "https://github.com/rois-codh/kmnist",
   "requires_competencies": ["vision.handwriting.recognition"],
   "grants_competencies": ["vision.handwriting.recognition"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

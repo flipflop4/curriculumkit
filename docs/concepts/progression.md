@@ -54,6 +54,67 @@ Stage 2/2 — vision.handwriting.fashion
 In this example, Fashion-MNIST starts from the weights learned on MNIST. That is
 the core curriculum behavior.
 
+## Interleaving and spirals
+
+Beyond the linear list, `curriculumkit` exposes two structural-stress
+sequencing primitives:
+
+- `interleave(*stages, cycles=2)` alternates through its children for the
+  given number of cycles. It biases toward catastrophic-forgetting stress
+  by forcing the model to switch contexts repeatedly.
+- `spiral(*stages, period=1, revisits=1)` emits the sequence once, then
+  revisits it again `revisits` more times. It models consolidation by
+  bringing the model back to earlier nodes after later ones complete.
+
+Both primitives flatten into the same linear stage list the engine
+already consumes, so the engine itself stays untouched. They are purely
+additive and can be nested freely.
+
+```python
+from curriculumkit import interleave, run, spiral
+
+# Alternate between MNIST and Fashion-MNIST for three rounds.
+run(
+    [interleave("vision.handwriting.mnist", "vision.handwriting.fashion", cycles=3)],
+    model=model,
+)
+```
+
+```python
+# Train through three nodes, then revisit the same trio once more.
+run(
+    [
+        spiral(
+            "vision.handwriting.mnist",
+            "vision.handwriting.fashion",
+            "vision.classification.cifar10",
+            revisits=1,
+        )
+    ],
+    model=model,
+)
+```
+
+Nesting is supported. The flattened stage list is what the engine sees,
+so combining the two primitives composes naturally:
+
+```python
+# Interleave MNIST and Fashion twice, then revisit that whole block.
+run(
+    [
+        spiral(
+            interleave("vision.handwriting.mnist", "vision.handwriting.fashion"),
+            "vision.classification.cifar10",
+            revisits=1,
+        )
+    ],
+    model=model,
+)
+```
+
+Existing `run(["a", "b"], model)` calls are unchanged: a list of plain
+node IDs (and `mix(...)` stages) flattens to itself.
+
 ## See also
 
 - [Curriculum engine](engine.md)

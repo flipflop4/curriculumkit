@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Optional
+from typing import Iterable, Optional
 
 import torch
+from torch.utils.data import Dataset
 
 
 @dataclass
@@ -74,3 +75,82 @@ class BaseAdapter(ABC):
         persistent cache and is never deleted by this method.
         """
         return None
+
+
+class HoldoutFilterDataset(Dataset):
+    """Wrap a torch Dataset so samples whose label is in ``holdout_classes`` are skipped.
+
+    Used by adapters to implement novelty/OOD evaluation: the train split is
+    filtered to exclude the held-out classes, while the val split is left
+    untouched so the primary metric reflects out-of-distribution behaviour.
+
+    The wrapped dataset must yield ``(observation, target)`` tuples (the
+    torchvision convention). ``target`` is coerced to int for the membership
+    check, matching how :class:`TorchvisionAdapter` handles labels.
+    """
+
+    def __init__(self, dataset: Dataset, holdout_classes: Iterable[int]):
+        self.dataset = dataset
+        self.holdout_classes = set(int(label) for label in holdout_classes)
+        # Pre-scan to build the surviving index list. Done once at construction;
+        # iteration cost is O(N) but each sample still streams from the wrapped
+        # dataset on access so this does not materialise observations.
+        self._indices: list[int] = []
+        for index in range(len(dataset)):
+            label = _read_label(dataset, index)
+            if label not in self.holdout_classes:
+                self._indices.append(index)
+
+    def __len__(self) -> int:
+        return len(self._indices)
+
+    def __getitem__(self, index: int):
+        return self.dataset[self._indices[index]]
+
+
+def _read_label(dataset: Dataset, index: int) -> int:
+    """Best-effort label read that avoids loading the observation when possible.
+
+    Torchvision datasets expose ``targets`` (list/array) or ``labels``. Falling
+    back to ``dataset[index]`` is safe but more expensive because it also
+    transforms the observation; the fast path matters for CIFAR-scale data.
+    """
+    targets = getattr(dataset, "targets", None)
+    if targets is not None:
+        try:
+            value = targets[index]
+        except (TypeError, IndexError):
+            value = None
+        if value is not None:
+            if isinstance(value, torch.Tensor):
+                return int(value.item()) if value.ndim == 0 else int(value[0].item())
+            return int(value)
+    labels = getattr(dataset, "labels", None)
+    if labels is not None:
+        try:
+            value = labels[index]
+        except (TypeError, IndexError):
+            value = None
+        if value is not None:
+            if isinstance(value, torch.Tensor):
+                return int(value.item()) if value.ndim == 0 else int(value[0].item())
+            return int(value)
+    _, target = dataset[index]
+    if isinstance(target, torch.Tensor):
+        return int(target.item()) if target.ndim == 0 else int(target[0].item())
+    return int(target)
+
+
+def apply_holdout_filter(
+    dataset: Dataset, node_spec: dict, split: str
+) -> Dataset:
+    """Apply ``holdout_classes`` filtering to a raw source dataset.
+
+    Returns the input dataset unchanged unless ``node_spec["holdout_classes"]``
+    is a non-empty list AND ``split == "train"``. The val/test splits are
+    intentionally left untouched so OOD metrics see the held-out classes.
+    """
+    holdout = node_spec.get("holdout_classes") or []
+    if not holdout or split != "train":
+        return dataset
+    return HoldoutFilterDataset(dataset, holdout)

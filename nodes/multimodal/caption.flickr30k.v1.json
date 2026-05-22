@@ -1,0 +1,31 @@
+{
+  "id": "multimodal.caption.flickr30k.v1",
+  "version": "1.0.0",
+  "modality": "multimodal",
+  "dataset_adapter": "hf.flickr30k",
+  "transforms": [],
+  "input_schema": {
+    "shape": [3, 224, 224],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 30522
+  },
+  "task": "alignment",
+  "evaluation": {
+    "metric": "caption_token_overlap",
+    "threshold": 0.3
+  },
+  "prerequisites": [],
+  "difficulty": 0.6,
+  "dataset_license": "See dataset card (Flickr30k research-only)",
+  "dataset_source": "https://huggingface.co/datasets/nlphuji/flickr30k",
+  "requires_competencies": [],
+  "grants_competencies": ["multimodal.image.caption"],
+  "generator": {
+    "tokenizer": "bert-base-uncased"
+  },
+  "category": "perceptual",
+  "phase": 2
+}

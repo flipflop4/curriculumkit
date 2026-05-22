@@ -24,6 +24,25 @@ def main(argv: list[str] | None = None) -> int:
     new_node.add_argument("--difficulty", type=float, default=0.5)
     new_node.add_argument("--param-transforms", action="store_true")
     new_node.add_argument("--force", action="store_true")
+    new_node.add_argument(
+        "--category",
+        choices=[
+            "perceptual",
+            "motor",
+            "cognitive",
+            "structural",
+            "social",
+            "self_modification",
+        ],
+        default=None,
+    )
+    new_node.add_argument("--phase", type=int, default=None)
+    new_node.add_argument(
+        "--pressure",
+        action="append",
+        default=None,
+        help="Optional structural pressure label; repeat to add multiple.",
+    )
 
     validate = subparsers.add_parser("validate")
     validate.add_argument("path")
@@ -69,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
                 difficulty=args.difficulty,
                 param_transforms=args.param_transforms,
                 force=args.force,
+                category=args.category,
+                phase=args.phase,
+                pressures=args.pressure,
             )
         except (FileExistsError, ValueError) as exc:
             print(str(exc), file=sys.stderr)

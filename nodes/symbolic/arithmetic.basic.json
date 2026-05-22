@@ -1,0 +1,35 @@
+{
+  "id": "symbolic.arithmetic.basic",
+  "version": "1.0.0",
+  "modality": "symbolic",
+  "dataset_adapter": "synthetic.arithmetic",
+  "transforms": [],
+  "input_schema": {
+    "shape": [3],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 28
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.9
+  },
+  "prerequisites": [],
+  "difficulty": 0.3,
+  "dataset_license": "CC0-1.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "requires_competencies": [],
+  "grants_competencies": ["symbolic.arithmetic.addsub"],
+  "generator": {
+    "max_value": 9,
+    "ops": ["+", "-"],
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

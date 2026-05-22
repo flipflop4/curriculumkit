@@ -1,0 +1,32 @@
+{
+  "id": "tooluse.shell.v1",
+  "version": "1.0.0",
+  "modality": "tooluse",
+  "dataset_adapter": "tool.shell",
+  "transforms": [],
+  "input_schema": {
+    "shape": [32],
+    "dtype": "int64",
+    "range": [0, 64]
+  },
+  "target_schema": {
+    "classes": 20
+  },
+  "task": "tool_use",
+  "evaluation": {
+    "metric": "tool_use_reward",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "CC0-1.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "requires_competencies": [],
+  "grants_competencies": ["tooluse.shell"],
+  "generator": {
+    "samples": 256,
+    "allowed_operations": ["ls", "cat", "mkdir", "touch", "echo", "rm", "mv"]
+  },
+  "category": "motor",
+  "phase": 3
+}

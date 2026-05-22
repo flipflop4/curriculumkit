@@ -25,5 +25,7 @@
   "grants_competencies": ["agent.control.cartpole"],
   "generator": {
     "transitions": 1000
-  }
+  },
+  "category": "motor",
+  "phase": 3
 }

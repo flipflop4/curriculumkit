@@ -23,5 +23,7 @@
   "dataset_source": "https://cs.stanford.edu/~acoates/stl10/",
   "requires_competencies": ["vision.natural.classification"],
   "grants_competencies": ["vision.natural.classification.96px"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

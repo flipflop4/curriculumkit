@@ -1,0 +1,31 @@
+{
+  "id": "structural.novelty.cifar10_holdout.v1",
+  "version": "1.0.0",
+  "modality": "structural",
+  "dataset_adapter": "torchvision.cifar10",
+  "transforms": ["normalize_0_1", "resize_32x32"],
+  "input_schema": {
+    "shape": [3, 32, 32],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.5
+  },
+  "prerequisites": ["vision.classification.cifar10"],
+  "difficulty": 0.7,
+  "dataset_license": "MIT",
+  "dataset_source": "https://www.cs.toronto.edu/~kriz/cifar.html",
+  "requires_competencies": ["vision.natural.classification"],
+  "grants_competencies": ["vision.novel_class.generalisation"],
+  "generator": null,
+  "category": "structural",
+  "phase": 6,
+  "pressures": ["novelty"],
+  "holdout_classes": [8, 9]
+}

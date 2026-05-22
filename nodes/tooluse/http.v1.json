@@ -1,0 +1,32 @@
+{
+  "id": "tooluse.http.v1",
+  "version": "1.0.0",
+  "modality": "tooluse",
+  "dataset_adapter": "tool.http",
+  "transforms": [],
+  "input_schema": {
+    "shape": [32],
+    "dtype": "int64",
+    "range": [0, 64]
+  },
+  "target_schema": {
+    "classes": 9
+  },
+  "task": "tool_use",
+  "evaluation": {
+    "metric": "tool_use_reward",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "CC0-1.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "requires_competencies": [],
+  "grants_competencies": ["tooluse.http"],
+  "generator": {
+    "samples": 256,
+    "allowed_operations": ["/echo", "/sum", "/reverse"]
+  },
+  "category": "motor",
+  "phase": 3
+}

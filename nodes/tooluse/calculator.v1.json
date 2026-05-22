@@ -1,0 +1,32 @@
+{
+  "id": "tooluse.calculator.v1",
+  "version": "1.0.0",
+  "modality": "tooluse",
+  "dataset_adapter": "tool.calculator",
+  "transforms": [],
+  "input_schema": {
+    "shape": [16],
+    "dtype": "int64",
+    "range": [0, 64]
+  },
+  "target_schema": {
+    "classes": 100
+  },
+  "task": "tool_use",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.3,
+  "dataset_license": "CC0-1.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "requires_competencies": [],
+  "grants_competencies": ["tooluse.calculator"],
+  "generator": {
+    "samples": 512,
+    "allowed_operations": ["+", "-", "*"]
+  },
+  "category": "motor",
+  "phase": 3
+}

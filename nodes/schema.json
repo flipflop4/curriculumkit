@@ -21,7 +21,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
     },
     "version": {
       "type": "string",
@@ -29,7 +29,19 @@
     },
     "modality": {
       "type": "string",
-      "enum": ["vision", "text", "audio", "agent"]
+      "enum": [
+        "vision",
+        "text",
+        "audio",
+        "agent",
+        "symbolic",
+        "memory",
+        "multimodal",
+        "tooluse",
+        "meta",
+        "structural",
+        "social"
+      ]
     },
     "dataset_adapter": {
       "type": "string",
@@ -85,7 +97,12 @@
         "generation",
         "regression",
         "rl",
-        "imitation"
+        "imitation",
+        "sequence_recall",
+        "few_shot",
+        "tool_use",
+        "alignment",
+        "interactive"
       ]
     },
     "evaluation": {
@@ -103,7 +120,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
       }
     },
     "difficulty": {
@@ -126,6 +143,30 @@
     },
     "generator": {
       "type": ["object", "null"]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "perceptual",
+        "motor",
+        "cognitive",
+        "structural",
+        "social",
+        "self_modification"
+      ]
+    },
+    "phase": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "pressures": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "holdout_classes": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
     }
   }
 }

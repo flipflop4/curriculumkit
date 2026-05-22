@@ -23,5 +23,7 @@
   "dataset_source": "https://github.com/phelber/EuroSAT",
   "requires_competencies": ["vision.natural.classification"],
   "grants_competencies": ["vision.remote_sensing.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

@@ -1,8 +1,22 @@
 from __future__ import annotations
 
+from adapters.av_sync_adapter import AudioVideoSyncAdapter
 from adapters.base import BaseAdapter
 from adapters.gym_adapter import GymCartPoleAdapter
 from adapters.hf_text_adapter import HFTextAdapter
+from adapters.multimodal_caption_adapter import MultimodalCaptionAdapter
+from adapters.synthetic_adapter import (
+    BooleanLogicAdapter,
+    DelayedRecallAdapter,
+    FewShotEpisodeAdapter,
+    NBackAdapter,
+    SyntheticArithmeticAdapter,
+)
+from adapters.tooluse_adapter import (
+    CalculatorToolAdapter,
+    HttpApiToolAdapter,
+    ShellSandboxToolAdapter,
+)
 from adapters.torchaudio_adapter import TorchaudioSpeechCommandsAdapter
 from adapters.torchvision_adapter import TorchvisionAdapter
 
@@ -31,6 +45,16 @@ ADAPTER_REGISTRY = {
     "hf.imdb": HFTextAdapter,
     "torchaudio.speechcommands_v2": TorchaudioSpeechCommandsAdapter,
     "gym.cartpole_v1": GymCartPoleAdapter,
+    "synthetic.arithmetic": SyntheticArithmeticAdapter,
+    "synthetic.boolean_logic": BooleanLogicAdapter,
+    "synthetic.nback": NBackAdapter,
+    "synthetic.delayed_recall": DelayedRecallAdapter,
+    "synthetic.fewshot_omniglot": FewShotEpisodeAdapter,
+    "hf.flickr30k": MultimodalCaptionAdapter,
+    "torchvision.ucf101": AudioVideoSyncAdapter,
+    "tool.calculator": CalculatorToolAdapter,
+    "tool.shell": ShellSandboxToolAdapter,
+    "tool.http": HttpApiToolAdapter,
 }
 
 

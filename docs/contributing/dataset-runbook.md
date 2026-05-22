@@ -23,7 +23,13 @@ Optional modality starters need extra dependencies:
 pip install -e ".[text]"
 pip install -e ".[audio]"
 pip install -e ".[agent]"
+pip install -e ".[multimodal]"   # adds datasets, transformers, pillow, av
 ```
+
+Nodes that ship with synthetic adapters (`cognitive.*`, `memory.*`,
+`meta.*` apart from Omniglot-backed few-shot, `structural.*` apart from
+the holdout demo, and all `tooluse.*`) need no extras and no downloads.
+They are safe to run as part of CI smoke checks.
 
 ## SDK Smoke Run
 
@@ -66,3 +72,56 @@ PY
 Expected result: the run completes, writes only the latest stage checkpoint, and
 adapter cleanup runs at the end. Dataset download size depends on the selected
 nodes.
+
+## Multimodal downloads
+
+Both multimodal nodes need the `[multimodal]` extra. Estimated disk
+footprints:
+
+- `multimodal.caption.flickr30k.v1` — Flickr30k (~4 GB).
+- `multimodal.av_sync.ucf101.v1` — UCF101 (~7 GB), plus an annotation
+  archive.
+
+Use a persistent `cache_data_root` so a re-run does not redownload:
+
+```bash
+pip install -e ".[multimodal]"
+
+curriculumkit-sdk run multimodal.caption.flickr30k.v1 \
+  --device cpu --batch-size 4 --epochs 1 \
+  --cache-data-root /mnt/e/datasets/multimodal
+
+curriculumkit-sdk run multimodal.av_sync.ucf101.v1 \
+  --device cpu --batch-size 2 --epochs 1 \
+  --cache-data-root /mnt/e/datasets/multimodal
+```
+
+`multimodal.av_sync.ucf101.v1` returns a `dict` observation
+(`{"video": Tensor, "audio": Tensor}`); the default trainer cannot
+consume it as-is. Pass `trainer=` with a two-stream model — see
+`examples/av_sync.py`.
+
+## Lip-reading
+
+The planning doc lists lip reading (LRW / LRS) as a future multimodal
+node. The datasets require an academic-licence sign-off from the
+University of Oxford. We do not ship an adapter today. To contribute
+one, request access first and stash data under
+`/mnt/e/datasets/lipreading`.
+
+## Tool-use
+
+`tooluse.calculator.v1`, `tooluse.shell.v1`, and `tooluse.http.v1` use
+Python stdlib only (subprocess, http.server, threading). No downloads,
+no extras. They are safe to invoke without prior approval:
+
+```bash
+curriculumkit-sdk run tooluse.calculator.v1 --epochs 1 --device cpu --no-checkpoints
+curriculumkit-sdk run tooluse.shell.v1      --epochs 1 --device cpu --no-checkpoints
+curriculumkit-sdk run tooluse.http.v1       --epochs 1 --device cpu --no-checkpoints
+```
+
+The shell node executes commands inside a fresh `tempfile.TemporaryDirectory`
+with `env={"PATH": ""}` and an allowlist of seven binaries (`ls cat
+mkdir touch echo rm mv`). The HTTP node binds an `http.server` to
+`127.0.0.1` on an ephemeral port and tears it down on adapter cleanup.

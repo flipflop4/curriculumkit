@@ -23,5 +23,7 @@
   "dataset_source": "https://benchmark.ini.rub.de/gtsrb_news.html",
   "requires_competencies": ["vision.natural.classification"],
   "grants_competencies": ["vision.signage.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

@@ -23,5 +23,7 @@
   "dataset_source": "https://github.com/zalandoresearch/fashion-mnist",
   "requires_competencies": ["vision.handwriting.recognition"],
   "grants_competencies": ["vision.clothing.classification"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

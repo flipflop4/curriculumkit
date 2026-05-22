@@ -10,7 +10,7 @@ from torch.utils.data._utils.collate import default_collate
 from torch.utils.data import DataLoader, Dataset, random_split
 from torchvision import datasets
 
-from adapters.base import BaseAdapter, Sample
+from adapters.base import BaseAdapter, Sample, apply_holdout_filter
 from adapters.transforms import resolve_transforms
 
 
@@ -138,6 +138,10 @@ class TorchvisionAdapter(BaseAdapter):
             train_dataset, val_dataset = random_split(
                 source, [train_size, val_size], generator=generator
             )
+            # holdout_classes is filtered only on the train split so val
+            # remains in-distribution-plus-OOD; the configured metric then
+            # measures novelty/OOD generalisation.
+            train_dataset = apply_holdout_filter(train_dataset, self.node_spec, "train")
             self._split_cache["train"] = train_dataset
             self._split_cache["val"] = val_dataset
         elif split == "test":

@@ -23,5 +23,7 @@
   "dataset_source": "https://www.nist.gov/itl/products-and-services/emnist-dataset",
   "requires_competencies": ["vision.handwriting.recognition"],
   "grants_competencies": ["vision.character.recognition"],
-  "generator": null
+  "generator": null,
+  "category": "perceptual",
+  "phase": 1
 }

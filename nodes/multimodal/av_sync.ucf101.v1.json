@@ -1,0 +1,29 @@
+{
+  "id": "multimodal.av_sync.ucf101.v1",
+  "version": "1.0.0",
+  "modality": "multimodal",
+  "dataset_adapter": "torchvision.ucf101",
+  "transforms": [],
+  "input_schema": {
+    "shape": [16, 3, 112, 112],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "alignment",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.65,
+  "dataset_license": "Research-only; see UCF101 license",
+  "dataset_source": "https://www.crcv.ucf.edu/data/UCF101.php",
+  "requires_competencies": [],
+  "grants_competencies": ["multimodal.av.synchronisation"],
+  "generator": null,
+  "category": "perceptual",
+  "phase": 2
+}
