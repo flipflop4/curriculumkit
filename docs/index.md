@@ -18,7 +18,6 @@ curriculum.run(
     train_ratio=0.8,
     progression_threshold=0.92,
     max_epochs=50,
-    auto_advance=True,
     on_stage_complete=my_callback
 )
 ```
