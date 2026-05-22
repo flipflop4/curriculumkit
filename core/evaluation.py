@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass
 from time import perf_counter
 from typing import Callable
 
 from core.exceptions import CurriculumConfigError
+
+
+REGRESSION_METRICS = frozenset({"mse", "mae"})
+"""Metrics that consume raw model outputs without an argmax over class logits."""
 
 
 @dataclass
@@ -22,6 +27,11 @@ class EvaluationResult:
     evaluation_seconds: float
 
 
+# ---------------------------------------------------------------------------
+# Metric implementations
+# ---------------------------------------------------------------------------
+
+
 def _compute_accuracy(predictions, targets) -> float:
     if len(targets) == 0:
         return 0.0
@@ -29,14 +39,277 @@ def _compute_accuracy(predictions, targets) -> float:
     return correct / len(targets)
 
 
+def _compute_top_k_accuracy(predictions, targets, k: int = 5) -> float:
+    """Top-k accuracy.
+
+    ``predictions`` must be a sequence of either:
+      - class indices (treated as the model's top-1 guess), or
+      - sequences of class indices already ranked best-first (length >= k).
+
+    A prediction is "correct" if the target appears in the top ``k`` entries.
+    When predictions are scalar class indices, this reduces to ``accuracy``.
+    """
+    if len(targets) == 0:
+        return 0.0
+    correct = 0
+    for pred, target in zip(predictions, targets):
+        if isinstance(pred, (list, tuple)):
+            top = list(pred)[:k]
+            if target in top:
+                correct += 1
+        else:
+            if k >= 1 and pred == target:
+                correct += 1
+    return correct / len(targets)
+
+
+def _confusion_counts(predictions, targets) -> tuple[dict, set]:
+    """Per-class true-positive / false-positive / false-negative counts."""
+    classes = set()
+    tp: dict = {}
+    fp: dict = {}
+    fn: dict = {}
+    for pred, target in zip(predictions, targets):
+        classes.add(pred)
+        classes.add(target)
+        if pred == target:
+            tp[target] = tp.get(target, 0) + 1
+        else:
+            fp[pred] = fp.get(pred, 0) + 1
+            fn[target] = fn.get(target, 0) + 1
+    return {"tp": tp, "fp": fp, "fn": fn}, classes
+
+
+def _precision_recall_f1(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if (precision + recall) > 0
+        else 0.0
+    )
+    return precision, recall, f1
+
+
+def _compute_precision_macro(predictions, targets) -> float:
+    if len(targets) == 0:
+        return 0.0
+    counts, classes = _confusion_counts(predictions, targets)
+    if not classes:
+        return 0.0
+    total = 0.0
+    for cls in classes:
+        p, _, _ = _precision_recall_f1(
+            counts["tp"].get(cls, 0),
+            counts["fp"].get(cls, 0),
+            counts["fn"].get(cls, 0),
+        )
+        total += p
+    return total / len(classes)
+
+
+def _compute_recall_macro(predictions, targets) -> float:
+    if len(targets) == 0:
+        return 0.0
+    counts, classes = _confusion_counts(predictions, targets)
+    if not classes:
+        return 0.0
+    total = 0.0
+    for cls in classes:
+        _, r, _ = _precision_recall_f1(
+            counts["tp"].get(cls, 0),
+            counts["fp"].get(cls, 0),
+            counts["fn"].get(cls, 0),
+        )
+        total += r
+    return total / len(classes)
+
+
+def _compute_f1_macro(predictions, targets) -> float:
+    if len(targets) == 0:
+        return 0.0
+    counts, classes = _confusion_counts(predictions, targets)
+    if not classes:
+        return 0.0
+    total = 0.0
+    for cls in classes:
+        _, _, f1 = _precision_recall_f1(
+            counts["tp"].get(cls, 0),
+            counts["fp"].get(cls, 0),
+            counts["fn"].get(cls, 0),
+        )
+        total += f1
+    return total / len(classes)
+
+
+def _compute_f1_micro(predictions, targets) -> float:
+    if len(targets) == 0:
+        return 0.0
+    counts, _ = _confusion_counts(predictions, targets)
+    tp = sum(counts["tp"].values())
+    fp = sum(counts["fp"].values())
+    fn = sum(counts["fn"].values())
+    _, _, f1 = _precision_recall_f1(tp, fp, fn)
+    return f1
+
+
+def _compute_mse(predictions, targets) -> float:
+    if len(targets) == 0:
+        return 0.0
+    total = 0.0
+    n = 0
+    for pred, target in zip(predictions, targets):
+        diff = float(pred) - float(target)
+        total += diff * diff
+        n += 1
+    return total / n
+
+
+def _compute_mae(predictions, targets) -> float:
+    if len(targets) == 0:
+        return 0.0
+    total = 0.0
+    n = 0
+    for pred, target in zip(predictions, targets):
+        total += abs(float(pred) - float(target))
+        n += 1
+    return total / n
+
+
+def _binary_auroc(scores: list, targets: list) -> float:
+    """Area under the ROC curve for a binary problem.
+
+    ``scores`` are real-valued (higher = more likely positive class).
+    ``targets`` are 0/1. Implemented as the Mann-Whitney U statistic
+    with mid-rank correction for ties.
+    """
+    pos = [s for s, t in zip(scores, targets) if t == 1]
+    neg = [s for s, t in zip(scores, targets) if t == 0]
+    if not pos or not neg:
+        return 0.0
+
+    # Assign ranks (average ranks for ties) to all combined scores.
+    combined = sorted(
+        [(float(s), 1) for s in pos] + [(float(s), 0) for s in neg],
+        key=lambda x: x[0],
+    )
+    ranks: list[float] = [0.0] * len(combined)
+    i = 0
+    while i < len(combined):
+        j = i
+        while j + 1 < len(combined) and combined[j + 1][0] == combined[i][0]:
+            j += 1
+        avg_rank = (i + j) / 2.0 + 1.0  # ranks are 1-indexed
+        for k in range(i, j + 1):
+            ranks[k] = avg_rank
+        i = j + 1
+
+    rank_sum_pos = sum(r for r, (_, lbl) in zip(ranks, combined) if lbl == 1)
+    n_pos = len(pos)
+    n_neg = len(neg)
+    u = rank_sum_pos - n_pos * (n_pos + 1) / 2.0
+    return u / (n_pos * n_neg)
+
+
+def _compute_auroc(predictions, targets) -> float:
+    """AUROC. Binary when scores are scalars; one-vs-rest macro when
+    scores are per-class score vectors.
+
+    For binary inputs ``predictions`` is a sequence of floats and
+    ``targets`` is a sequence of 0/1 labels.
+
+    For multi-class inputs ``predictions`` is a sequence of equal-length
+    score vectors and ``targets`` is a sequence of class indices. AUROC
+    is computed one-vs-rest per class and averaged (macro).
+    """
+    if len(targets) == 0:
+        return 0.0
+
+    first = predictions[0]
+    if isinstance(first, (list, tuple)):
+        num_classes = len(first)
+        classes_present = set(int(t) for t in targets)
+        per_class: list[float] = []
+        for cls in range(num_classes):
+            cls_targets = [1 if int(t) == cls else 0 for t in targets]
+            if cls not in classes_present or all(v == 1 for v in cls_targets):
+                # AUROC undefined when only one class is present; skip.
+                continue
+            cls_scores = [float(p[cls]) for p in predictions]
+            per_class.append(_binary_auroc(cls_scores, cls_targets))
+        if not per_class:
+            return 0.0
+        return sum(per_class) / len(per_class)
+
+    # Binary scalar path.
+    return _binary_auroc([float(p) for p in predictions], [int(t) for t in targets])
+
+
+def _compute_iou(predictions, targets) -> float:
+    """Binary intersection-over-union.
+
+    Expects ``predictions`` and ``targets`` to be flat sequences of 0/1
+    values (e.g. a flattened binary mask, or per-sample binary labels).
+    Returns ``intersection / union``. If the union is empty (both masks
+    all-zero), returns 1.0 by convention (perfect agreement on the
+    background).
+
+    This is a placeholder for full segmentation support. A future
+    revision will accept per-class masks and report mean IoU.
+    """
+    if len(targets) == 0:
+        return 0.0
+    intersection = 0
+    union = 0
+    for pred, target in zip(predictions, targets):
+        p = 1 if int(pred) != 0 else 0
+        t = 1 if int(target) != 0 else 0
+        if p == 1 and t == 1:
+            intersection += 1
+        if p == 1 or t == 1:
+            union += 1
+    if union == 0:
+        return 1.0
+    return intersection / union
+
+
 METRIC_REGISTRY: dict[str, Callable] = {
     "accuracy": _compute_accuracy,
+    "top_k_accuracy": _compute_top_k_accuracy,
+    "f1_macro": _compute_f1_macro,
+    "f1_micro": _compute_f1_micro,
+    "precision_macro": _compute_precision_macro,
+    "recall_macro": _compute_recall_macro,
+    "mse": _compute_mse,
+    "mae": _compute_mae,
+    "auroc": _compute_auroc,
+    "iou": _compute_iou,
 }
 
 
 def register_metric(name: str, fn: Callable):
     """Allow SDK contributors to register custom metrics."""
     METRIC_REGISTRY[name] = fn
+
+
+def _filter_kwargs(fn: Callable, kwargs: dict) -> dict:
+    """Drop kwargs the metric callable does not accept.
+
+    A metric that needs kwargs but gets none falls back to its declared
+    defaults — we never re-raise here, we just pass through what the
+    signature accepts.
+    """
+    if not kwargs:
+        return {}
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return kwargs
+    params = sig.parameters
+    # If the function takes **kwargs, pass everything through.
+    if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+        return dict(kwargs)
+    return {k: v for k, v in kwargs.items() if k in params}
 
 
 class Evaluator:
@@ -52,10 +325,14 @@ class Evaluator:
     ) -> EvaluationResult:
         import torch
 
-        metric = self.node_spec["evaluation"]["metric"]
+        evaluation_cfg = self.node_spec["evaluation"]
+        metric = evaluation_cfg["metric"]
+        metric_kwargs = evaluation_cfg.get("metric_kwargs", {}) or {}
         metric_fn = METRIC_REGISTRY.get(metric)
         if metric_fn is None:
             raise CurriculumConfigError(f"Unknown metric '{metric}'")
+
+        is_regression = metric in REGRESSION_METRICS
 
         started = perf_counter()
         model.eval()
@@ -65,7 +342,9 @@ class Evaluator:
         with torch.no_grad():
             for batch in dataloader:
                 output = model(batch["observation"])
-                if hasattr(output, "ndim") and output.ndim > 1:
+                if is_regression:
+                    batch_predictions = output
+                elif hasattr(output, "ndim") and output.ndim > 1:
                     batch_predictions = output.argmax(dim=1)
                 else:
                     batch_predictions = output
@@ -73,8 +352,9 @@ class Evaluator:
                 predictions.extend(_to_list(batch_predictions))
                 targets.extend(_to_list(batch["target"]))
 
-        score = float(metric_fn(predictions, targets))
-        threshold = float(self.node_spec["evaluation"]["threshold"])
+        call_kwargs = _filter_kwargs(metric_fn, metric_kwargs)
+        score = float(metric_fn(predictions, targets, **call_kwargs))
+        threshold = float(evaluation_cfg["threshold"])
         return EvaluationResult(
             node_id=self.node_spec["id"],
             node_version=self.node_spec["version"],

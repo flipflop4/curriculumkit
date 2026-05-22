@@ -94,6 +94,7 @@
       "required": ["metric", "threshold"],
       "properties": {
         "metric": { "type": "string" },
+        "metric_kwargs": { "type": "object" },
         "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
         "competencies": { "type": "object" }
       }

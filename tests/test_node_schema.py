@@ -112,3 +112,19 @@ def test_object_form_transforms_missing_name_fails(
 
     with pytest.raises(ValidationError):
         validate(schema, node)
+
+
+def test_evaluation_metric_kwargs_object_passes(schema: dict, valid_node: dict) -> None:
+    node = copy.deepcopy(valid_node)
+    node["evaluation"]["metric"] = "top_k_accuracy"
+    node["evaluation"]["metric_kwargs"] = {"k": 5}
+
+    validate(schema, node)
+
+
+def test_evaluation_unknown_field_fails(schema: dict, valid_node: dict) -> None:
+    node = copy.deepcopy(valid_node)
+    node["evaluation"]["unknown_field"] = "anything"
+
+    with pytest.raises(ValidationError):
+        validate(schema, node)

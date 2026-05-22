@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Expanded the metric registry with `top_k_accuracy`, `f1_macro`, `f1_micro`,
+  `precision_macro`, `recall_macro`, `mse`, `mae`, `auroc`, and `iou`.
+- Nodes may now pass parameters to metrics via `evaluation.metric_kwargs`
+  (e.g. `{"k": 5}` for `top_k_accuracy`).
+- The evaluator no longer argmaxes predictions when the metric is a
+  regression metric (`mse`, `mae`); raw float outputs pass through.
+- New documentation page: `concepts/metrics.md` listing every registered
+  metric and documenting `register_metric` for user-defined metrics.
 - Expanded the transforms registry with augmentations
   (`random_horizontal_flip`, `random_crop_padded_4`, `random_rotation_15`,
   `color_jitter_mild`, `to_grayscale_1ch`, `to_grayscale_3ch`), additional

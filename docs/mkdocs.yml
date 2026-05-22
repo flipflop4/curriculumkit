@@ -46,6 +46,7 @@ nav:
     - The Callback: concepts/callback.md
     - module.mix: concepts/mix.md
     - Transforms: concepts/transforms.md
+    - Metrics: concepts/metrics.md
     - Versioning: concepts/versioning.md
   - Node Registry:
     - All Nodes: nodes/index.md
