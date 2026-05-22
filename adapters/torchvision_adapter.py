@@ -28,6 +28,12 @@ DATASET_REGISTRY = {
     "torchvision.stl10": datasets.STL10,
     "torchvision.omniglot": datasets.Omniglot,
     "torchvision.gtsrb": datasets.GTSRB,
+    "torchvision.flowers102": datasets.Flowers102,
+    "torchvision.food101": datasets.Food101,
+    "torchvision.dtd": datasets.DTD,
+    "torchvision.eurosat": datasets.EuroSAT,
+    "torchvision.oxford_iiit_pet": datasets.OxfordIIITPet,
+    "torchvision.imagenette": datasets.Imagenette,
 }
 
 
@@ -49,6 +55,12 @@ DATASET_SUBDIR = {
     "torchvision.stl10": "stl10_binary",
     "torchvision.omniglot": "omniglot-py",
     "torchvision.gtsrb": "gtsrb",
+    "torchvision.flowers102": "flowers-102",
+    "torchvision.food101": "food-101",
+    "torchvision.dtd": "dtd",
+    "torchvision.eurosat": "eurosat",
+    "torchvision.oxford_iiit_pet": "oxford-iiit-pet",
+    "torchvision.imagenette": "imagenette2-160",
 }
 
 
@@ -149,6 +161,8 @@ class TorchvisionAdapter(BaseAdapter):
           the evaluation set.
         - SEMEION: single, undivided set; ``random_split`` derives train and
           val and the same source is reused for test.
+        - EuroSAT: single, undivided set; ``random_split`` derives train and
+          val and the same source is reused for test.
         """
         key = self.node_spec["dataset_adapter"]
         dataset_cls = DATASET_REGISTRY.get(key)
@@ -169,6 +183,22 @@ class TorchvisionAdapter(BaseAdapter):
             return dataset_cls(split="train" if train else "test", **common)
         if key == "torchvision.semeion":
             return dataset_cls(**common)
+        if key == "torchvision.flowers102":
+            return dataset_cls(split="train" if train else "test", **common)
+        if key == "torchvision.food101":
+            return dataset_cls(split="train" if train else "test", **common)
+        if key == "torchvision.dtd":
+            return dataset_cls(split="train" if train else "test", **common)
+        if key == "torchvision.eurosat":
+            return dataset_cls(**common)
+        if key == "torchvision.oxford_iiit_pet":
+            return dataset_cls(
+                split="trainval" if train else "test",
+                target_types="category",
+                **common,
+            )
+        if key == "torchvision.imagenette":
+            return dataset_cls(split="train" if train else "val", size="160px", **common)
         return dataset_cls(train=train, **common)
 
     def _make_sample(self, raw_sample: Any, split: str, index: int) -> Sample:

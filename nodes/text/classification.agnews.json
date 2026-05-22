@@ -1,0 +1,27 @@
+{
+  "id": "text.classification.agnews",
+  "version": "1.0.0",
+  "modality": "text",
+  "dataset_adapter": "hf.ag_news",
+  "transforms": [],
+  "input_schema": {
+    "shape": [512],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": [],
+  "difficulty": 0.35,
+  "dataset_license": "See dataset card",
+  "dataset_source": "https://huggingface.co/datasets/ag_news",
+  "requires_competencies": [],
+  "grants_competencies": ["text.news.classification"],
+  "generator": null
+}

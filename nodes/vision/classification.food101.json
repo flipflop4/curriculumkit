@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.food101",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.food101",
+  "transforms": ["normalize_0_1", "resize_224x224"],
+  "input_schema": {
+    "shape": [3, 224, 224],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 101
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.55
+  },
+  "prerequisites": ["vision.classification.imagenette"],
+  "difficulty": 0.75,
+  "dataset_license": "See dataset terms",
+  "dataset_source": "https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/",
+  "requires_competencies": ["vision.imagenet.subset.classification"],
+  "grants_competencies": ["vision.food.classification"],
+  "generator": null
+}

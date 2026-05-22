@@ -1,8 +1,8 @@
 # vision.classification.gtsrb
 
-**Version:** 1.0.0  
-**Modality:** vision  
-**Task:** classification  
+**Version:** 1.0.0
+**Modality:** vision
+**Task:** classification
 **Difficulty:** 0.5 / 1.0
 
 ## Dataset
@@ -33,7 +33,7 @@ vision.classification.cifar10
 
 ## Competencies
 
-**Requires:** vision.natural.classification  
+**Requires:** vision.natural.classification
 **Grants:** vision.signage.classification
 
 ## Usage

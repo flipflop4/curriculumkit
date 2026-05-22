@@ -39,6 +39,7 @@ with a list of the kwargs the factory accepts.
 | `resize_32x32` | Resize to 32×32. | — |
 | `resize_64x64` | Resize to 64×64. | — |
 | `resize_96x96` | Resize to 96×96. | — |
+| `resize_160x160` | Resize to 160×160. | — |
 | `resize_224x224` | Resize to 224×224 (ImageNet-style models). | — |
 | `center_crop_28x28` | Center-crop to 28×28. | — |
 | `center_crop_32x32` | Center-crop to 32×32. | — |

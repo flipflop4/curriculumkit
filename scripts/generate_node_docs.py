@@ -35,8 +35,8 @@ def render_index(nodes: list[dict]) -> str:
         "|----|---------|----------|------|------------|",
     ]
     for node in sorted(nodes, key=lambda item: item["id"]):
-        doc_path = node["id"].split(".", 1)[1]
-        link = f"[{node['id']}](vision/{doc_path}.md)" if node["modality"] == "vision" else node["id"]
+        path = _node_doc_path(node)
+        link = f"[{node['id']}]({path})"
         lines.append(
             f"| {link} | {node['version']} | {node['modality']} | "
             f"{node['task']} | {node['difficulty']} |"
@@ -62,9 +62,9 @@ def render_node_page(node: dict) -> str:
     grants = ", ".join(node.get("grants_competencies", [])) or "(none)"
     return f"""# {node['id']}
 
-**Version:** {node['version']}  
-**Modality:** {node['modality']}  
-**Task:** {node['task']}  
+**Version:** {node['version']}
+**Modality:** {node['modality']}
+**Task:** {node['task']}
 **Difficulty:** {node['difficulty']} / 1.0
 
 ## Dataset
@@ -95,7 +95,7 @@ def render_node_page(node: dict) -> str:
 
 ## Competencies
 
-**Requires:** {requires}  
+**Requires:** {requires}
 **Grants:** {grants}
 
 ## Usage
@@ -112,6 +112,10 @@ curriculum.run(["{node['id']}"], model=my_model, max_epochs=50)
 - [Capability nodes](../../concepts/nodes.md)
 - [Getting started](../../getting-started.md)
 """
+
+
+def _node_doc_path(node: dict) -> str:
+    return f"{node['modality']}/{node['id'].split('.', 1)[1]}.md"
 
 
 if __name__ == "__main__":

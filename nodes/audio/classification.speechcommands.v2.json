@@ -1,0 +1,27 @@
+{
+  "id": "audio.classification.speechcommands.v2",
+  "version": "1.0.0",
+  "modality": "audio",
+  "dataset_adapter": "torchaudio.speechcommands_v2",
+  "transforms": [],
+  "input_schema": {
+    "shape": [1, 16000],
+    "dtype": "float32",
+    "range": [-1, 1]
+  },
+  "target_schema": {
+    "classes": 35
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.80
+  },
+  "prerequisites": [],
+  "difficulty": 0.45,
+  "dataset_license": "Creative Commons BY 4.0",
+  "dataset_source": "https://www.tensorflow.org/datasets/catalog/speech_commands",
+  "requires_competencies": [],
+  "grants_competencies": ["audio.keyword.classification"],
+  "generator": null
+}

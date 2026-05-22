@@ -1,0 +1,27 @@
+{
+  "id": "text.classification.imdb",
+  "version": "1.0.0",
+  "modality": "text",
+  "dataset_adapter": "hf.imdb",
+  "transforms": [],
+  "input_schema": {
+    "shape": [512],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.80
+  },
+  "prerequisites": ["text.classification.agnews"],
+  "difficulty": 0.45,
+  "dataset_license": "See dataset card",
+  "dataset_source": "https://huggingface.co/datasets/imdb",
+  "requires_competencies": ["text.news.classification"],
+  "grants_competencies": ["text.sentiment.classification"],
+  "generator": null
+}

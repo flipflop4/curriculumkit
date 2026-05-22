@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.imagenette",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.imagenette",
+  "transforms": ["normalize_0_1", "resize_160x160"],
+  "input_schema": {
+    "shape": [3, 160, 160],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.75
+  },
+  "prerequisites": ["vision.classification.stl10"],
+  "difficulty": 0.62,
+  "dataset_license": "Apache-2.0",
+  "dataset_source": "https://github.com/fastai/imagenette",
+  "requires_competencies": ["vision.natural.classification.96px"],
+  "grants_competencies": ["vision.imagenet.subset.classification"],
+  "generator": null
+}

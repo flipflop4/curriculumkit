@@ -27,3 +27,12 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.4",
 ]
+text = [
+    "datasets>=2.0",
+]
+audio = [
+    "torchaudio>=2.0",
+]
+agent = [
+    "gymnasium>=0.29",
+]

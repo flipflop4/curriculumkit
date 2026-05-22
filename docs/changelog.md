@@ -16,6 +16,10 @@
   additional `new-node` flags.
 - Added `curriculumkit-sdk config` plus `--data-root` and `--cache-data-root`
   support for SDK runs.
+- Added additional torchvision-backed natural-image nodes: Imagenette,
+  Flowers102, Food101, DTD, EuroSAT, and Oxford-IIIT Pet.
+- Added optional starter adapters and nodes for Hugging Face text datasets,
+  torchaudio SpeechCommands, and Gymnasium CartPole.
 - Added 10 torchvision-backed vision nodes: KMNIST, QMNIST, USPS,
   EMNIST-letters, SEMEION (MNIST-shape siblings); SVHN (natural digits);
   CIFAR-100, STL10, GTSRB (harder natural image classification); and

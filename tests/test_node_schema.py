@@ -35,7 +35,9 @@ def validate(schema: dict, node: dict) -> None:
 
 
 def test_canonical_nodes_pass_schema_validation(schema: dict) -> None:
-    for path in NODE_PATHS:
+    for path in sorted((ROOT / "nodes").glob("**/*.json")):
+        if path.name == "schema.json":
+            continue
         with path.open("r", encoding="utf-8") as handle:
             validate(schema, json.load(handle))
 

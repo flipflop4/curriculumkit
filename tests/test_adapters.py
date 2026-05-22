@@ -127,6 +127,7 @@ def test_resolve_transforms_object_form_missing_name_raises() -> None:
         "resize_32x32",
         "resize_64x64",
         "resize_96x96",
+        "resize_160x160",
         "resize_224x224",
         "center_crop_28x28",
         "center_crop_32x32",

@@ -1,8 +1,8 @@
 # vision.classification.cifar100
 
-**Version:** 1.0.0  
-**Modality:** vision  
-**Task:** classification  
+**Version:** 1.0.0
+**Modality:** vision
+**Task:** classification
 **Difficulty:** 0.65 / 1.0
 
 ## Dataset
@@ -33,7 +33,7 @@ vision.classification.cifar10
 
 ## Competencies
 
-**Requires:** vision.natural.classification  
+**Requires:** vision.natural.classification
 **Grants:** vision.natural.finegrained.classification
 
 ## Usage

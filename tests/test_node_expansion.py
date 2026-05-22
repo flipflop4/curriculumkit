@@ -28,6 +28,16 @@ EXPANSION_NODES = [
     ("classification.stl10.json", "vision.classification.stl10", [3, 96, 96]),
     ("recognition.omniglot.json", "vision.recognition.omniglot", [1, 64, 64]),
     ("classification.gtsrb.json", "vision.classification.gtsrb", [3, 32, 32]),
+    ("classification.imagenette.json", "vision.classification.imagenette", [3, 160, 160]),
+    ("classification.flowers102.json", "vision.classification.flowers102", [3, 224, 224]),
+    ("classification.food101.json", "vision.classification.food101", [3, 224, 224]),
+    ("classification.dtd.json", "vision.classification.dtd", [3, 224, 224]),
+    ("classification.eurosat.json", "vision.classification.eurosat", [3, 64, 64]),
+    (
+        "classification.oxfordiiitpet.json",
+        "vision.classification.oxfordiiitpet",
+        [3, 224, 224],
+    ),
 ]
 
 

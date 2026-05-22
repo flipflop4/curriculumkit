@@ -17,6 +17,14 @@ curriculumkit-sdk config set data_root /mnt/e/datasets
 curriculumkit-sdk config show
 ```
 
+Optional modality starters need extra dependencies:
+
+```bash
+pip install -e ".[text]"
+pip install -e ".[audio]"
+pip install -e ".[agent]"
+```
+
 ## SDK Smoke Run
 
 This may download MNIST through torchvision:

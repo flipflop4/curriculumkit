@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.flowers102",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.flowers102",
+  "transforms": ["normalize_0_1", "resize_224x224"],
+  "input_schema": {
+    "shape": [3, 224, 224],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 102
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.70
+  },
+  "prerequisites": ["vision.classification.imagenette"],
+  "difficulty": 0.68,
+  "dataset_license": "CC-BY-SA-2.0",
+  "dataset_source": "https://www.robots.ox.ac.uk/~vgg/data/flowers/102/",
+  "requires_competencies": ["vision.imagenet.subset.classification"],
+  "grants_competencies": ["vision.finegrained.flower.classification"],
+  "generator": null
+}

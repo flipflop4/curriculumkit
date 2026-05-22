@@ -1,8 +1,8 @@
 # vision.handwriting.kmnist
 
-**Version:** 1.0.0  
-**Modality:** vision  
-**Task:** classification  
+**Version:** 1.0.0
+**Modality:** vision
+**Task:** classification
 **Difficulty:** 0.18 / 1.0
 
 ## Dataset
@@ -33,7 +33,7 @@ vision.handwriting.mnist
 
 ## Competencies
 
-**Requires:** vision.handwriting.recognition  
+**Requires:** vision.handwriting.recognition
 **Grants:** vision.handwriting.recognition
 
 ## Usage

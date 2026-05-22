@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from adapters.base import BaseAdapter
+from adapters.gym_adapter import GymCartPoleAdapter
+from adapters.hf_text_adapter import HFTextAdapter
+from adapters.torchaudio_adapter import TorchaudioSpeechCommandsAdapter
 from adapters.torchvision_adapter import TorchvisionAdapter
 
 
@@ -18,6 +21,16 @@ ADAPTER_REGISTRY = {
     "torchvision.stl10": TorchvisionAdapter,
     "torchvision.omniglot": TorchvisionAdapter,
     "torchvision.gtsrb": TorchvisionAdapter,
+    "torchvision.flowers102": TorchvisionAdapter,
+    "torchvision.food101": TorchvisionAdapter,
+    "torchvision.dtd": TorchvisionAdapter,
+    "torchvision.eurosat": TorchvisionAdapter,
+    "torchvision.oxford_iiit_pet": TorchvisionAdapter,
+    "torchvision.imagenette": TorchvisionAdapter,
+    "hf.ag_news": HFTextAdapter,
+    "hf.imdb": HFTextAdapter,
+    "torchaudio.speechcommands_v2": TorchaudioSpeechCommandsAdapter,
+    "gym.cartpole_v1": GymCartPoleAdapter,
 }
 
 

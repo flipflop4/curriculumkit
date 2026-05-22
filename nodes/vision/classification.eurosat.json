@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.eurosat",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.eurosat",
+  "transforms": ["normalize_0_1", "resize_64x64"],
+  "input_schema": {
+    "shape": [3, 64, 64],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": ["vision.classification.cifar10"],
+  "difficulty": 0.55,
+  "dataset_license": "MIT",
+  "dataset_source": "https://github.com/phelber/EuroSAT",
+  "requires_competencies": ["vision.natural.classification"],
+  "grants_competencies": ["vision.remote_sensing.classification"],
+  "generator": null
+}

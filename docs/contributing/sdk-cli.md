@@ -74,6 +74,8 @@ curriculumkit-sdk run vision.handwriting.mnist --data-root /mnt/e/datasets
 Builds a tiny flatten-MLP model from the first node's input schema and runs the
 engine. This command can download datasets and train, so use the local runbook
 for manual dataset-backed checks rather than running it in lightweight CI.
+Text, audio, and agent starter nodes require their optional extras before they
+can run: `.[text]`, `.[audio]`, or `.[agent]`.
 
 ## list-runs
 

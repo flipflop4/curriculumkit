@@ -83,6 +83,7 @@ TRANSFORM_REGISTRY: dict[str, Callable[..., Any]] = {
     "resize_32x32": lambda: transforms.Resize((32, 32)),
     "resize_64x64": lambda: transforms.Resize((64, 64)),
     "resize_96x96": lambda: transforms.Resize((96, 96)),
+    "resize_160x160": lambda: transforms.Resize((160, 160)),
     "resize_224x224": lambda: transforms.Resize((224, 224)),
     "center_crop_28x28": lambda: transforms.CenterCrop((28, 28)),
     "center_crop_32x32": lambda: transforms.CenterCrop((32, 32)),

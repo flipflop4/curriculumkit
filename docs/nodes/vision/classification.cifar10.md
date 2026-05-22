@@ -1,8 +1,8 @@
 # vision.classification.cifar10
 
-**Version:** 1.0.0  
-**Modality:** vision  
-**Task:** classification  
+**Version:** 1.0.0
+**Modality:** vision
+**Task:** classification
 **Difficulty:** 0.55 / 1.0
 
 ## Dataset
@@ -33,7 +33,7 @@ vision.handwriting.fashion
 
 ## Competencies
 
-**Requires:** vision.clothing.classification  
+**Requires:** vision.clothing.classification
 **Grants:** vision.natural.classification
 
 ## Usage

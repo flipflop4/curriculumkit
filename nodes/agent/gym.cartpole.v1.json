@@ -1,0 +1,29 @@
+{
+  "id": "agent.gym.cartpole.v1",
+  "version": "1.0.0",
+  "modality": "agent",
+  "dataset_adapter": "gym.cartpole_v1",
+  "transforms": [],
+  "input_schema": {
+    "shape": [4],
+    "dtype": "float32",
+    "range": [-5, 5]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "rl",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.50
+  },
+  "prerequisites": [],
+  "difficulty": 0.30,
+  "dataset_license": "MIT",
+  "dataset_source": "https://gymnasium.farama.org/environments/classic_control/cart_pole/",
+  "requires_competencies": [],
+  "grants_competencies": ["agent.control.cartpole"],
+  "generator": {
+    "transitions": 1000
+  }
+}

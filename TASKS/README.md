@@ -34,6 +34,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 21 | [21-trace-and-resume.md](21-trace-and-resume.md) | Structured JSONL trace + resume_from | ✅ complete |
 | 22 | [22-mix-and-prerequisites.md](22-mix-and-prerequisites.md) | Mix weights/threshold API + prerequisite warnings | ✅ complete |
 | 23 | [23-sdk-improvements.md](23-sdk-improvements.md) | sdk list-nodes, doctor, run, list-runs; new-node flags | ✅ complete |
+| 24 | [24-requirements-gap-sweep.md](24-requirements-gap-sweep.md) | Additional vision nodes + optional text/audio/agent starter adapters | ✅ complete |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 

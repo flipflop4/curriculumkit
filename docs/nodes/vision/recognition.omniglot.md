@@ -1,8 +1,8 @@
 # vision.recognition.omniglot
 
-**Version:** 1.0.0  
-**Modality:** vision  
-**Task:** classification  
+**Version:** 1.0.0
+**Modality:** vision
+**Task:** classification
 **Difficulty:** 0.55 / 1.0
 
 ## Dataset
@@ -33,7 +33,7 @@ None
 
 ## Competencies
 
-**Requires:** (none)  
+**Requires:** (none)
 **Grants:** vision.character.fewshot
 
 ## Usage
