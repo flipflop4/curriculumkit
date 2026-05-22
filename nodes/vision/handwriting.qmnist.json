@@ -1,0 +1,27 @@
+{
+  "id": "vision.handwriting.qmnist",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.qmnist",
+  "transforms": ["normalize_0_1", "resize_28x28"],
+  "input_schema": {
+    "shape": [1, 28, 28],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.92
+  },
+  "prerequisites": ["vision.handwriting.mnist"],
+  "difficulty": 0.17,
+  "dataset_license": "CC-BY-SA-3.0",
+  "dataset_source": "https://github.com/facebookresearch/qmnist",
+  "requires_competencies": ["vision.handwriting.recognition"],
+  "grants_competencies": ["vision.handwriting.recognition"],
+  "generator": null
+}

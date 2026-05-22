@@ -1,0 +1,27 @@
+{
+  "id": "vision.recognition.omniglot",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.omniglot",
+  "transforms": ["normalize_0_1", "resize_64x64"],
+  "input_schema": {
+    "shape": [1, 64, 64],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 964
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.40
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "MIT",
+  "dataset_source": "https://github.com/brendenlake/omniglot",
+  "requires_competencies": [],
+  "grants_competencies": ["vision.character.fewshot"],
+  "generator": null
+}

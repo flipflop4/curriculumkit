@@ -16,6 +16,16 @@ DATASET_REGISTRY = {
     "torchvision.mnist": datasets.MNIST,
     "torchvision.fashionmnist": datasets.FashionMNIST,
     "torchvision.cifar10": datasets.CIFAR10,
+    "torchvision.kmnist": datasets.KMNIST,
+    "torchvision.qmnist": datasets.QMNIST,
+    "torchvision.usps": datasets.USPS,
+    "torchvision.emnist_letters": datasets.EMNIST,
+    "torchvision.semeion": datasets.SEMEION,
+    "torchvision.svhn": datasets.SVHN,
+    "torchvision.cifar100": datasets.CIFAR100,
+    "torchvision.stl10": datasets.STL10,
+    "torchvision.omniglot": datasets.Omniglot,
+    "torchvision.gtsrb": datasets.GTSRB,
 }
 
 
@@ -84,16 +94,40 @@ class TorchvisionAdapter(BaseAdapter):
         return self._split_cache[split]
 
     def _build_source_dataset(self, train: bool) -> Dataset:
+        """Construct the underlying torchvision dataset for train/test.
+
+        Branches on ``dataset_adapter`` because torchvision does not use a
+        uniform constructor signature:
+
+        - MNIST family (MNIST/FashionMNIST/KMNIST/QMNIST/USPS/CIFAR10/
+          CIFAR100/EMNIST): ``train=True/False`` boolean.
+        - SVHN, STL10, GTSRB: ``split="train"|"test"`` (and friends).
+        - EMNIST: also takes ``split=`` for the letters/digits/etc. subset.
+        - Omniglot: ``background=True`` is the training set; ``False`` is
+          the evaluation set.
+        - SEMEION: single, undivided set; ``random_split`` derives train and
+          val and the same source is reused for test.
+        """
         key = self.node_spec["dataset_adapter"]
         dataset_cls = DATASET_REGISTRY.get(key)
         if dataset_cls is None:
             raise ValueError(f"No torchvision dataset registered for '{key}'")
-        return dataset_cls(
-            root=str(Path(self.data_root).expanduser()),
-            train=train,
-            download=True,
-            transform=self._transform,
-        )
+        root = str(Path(self.data_root).expanduser())
+        common = {"root": root, "download": True, "transform": self._transform}
+
+        if key == "torchvision.svhn":
+            return dataset_cls(split="train" if train else "test", **common)
+        if key == "torchvision.emnist_letters":
+            return dataset_cls(split="letters", train=train, **common)
+        if key == "torchvision.stl10":
+            return dataset_cls(split="train" if train else "test", **common)
+        if key == "torchvision.omniglot":
+            return dataset_cls(background=train, **common)
+        if key == "torchvision.gtsrb":
+            return dataset_cls(split="train" if train else "test", **common)
+        if key == "torchvision.semeion":
+            return dataset_cls(**common)
+        return dataset_cls(train=train, **common)
 
     def _make_sample(self, raw_sample: Any, split: str, index: int) -> Sample:
         observation, target = raw_sample

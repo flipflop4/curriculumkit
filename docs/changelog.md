@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added 10 torchvision-backed vision nodes: KMNIST, QMNIST, USPS,
+  EMNIST-letters, SEMEION (MNIST-shape siblings); SVHN (natural digits);
+  CIFAR-100, STL10, GTSRB (harder natural image classification); and
+  Omniglot (one-shot character recognition).
+- `TorchvisionAdapter._build_source_dataset` now dispatches on
+  `dataset_adapter` to handle datasets whose torchvision constructor differs
+  from MNIST-style (SVHN, EMNIST, STL10, Omniglot, GTSRB, SEMEION).
 - Expanded the metric registry with `top_k_accuracy`, `f1_macro`, `f1_micro`,
   `precision_macro`, `recall_macro`, `mse`, `mae`, `auroc`, and `iou`.
 - Nodes may now pass parameters to metrics via `evaluation.metric_kwargs`

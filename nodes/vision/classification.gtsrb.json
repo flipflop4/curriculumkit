@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.gtsrb",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.gtsrb",
+  "transforms": ["normalize_0_1", "resize_32x32"],
+  "input_schema": {
+    "shape": [3, 32, 32],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 43
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": ["vision.classification.cifar10"],
+  "difficulty": 0.50,
+  "dataset_license": "CC-BY-4.0",
+  "dataset_source": "https://benchmark.ini.rub.de/gtsrb_news.html",
+  "requires_competencies": ["vision.natural.classification"],
+  "grants_competencies": ["vision.signage.classification"],
+  "generator": null
+}

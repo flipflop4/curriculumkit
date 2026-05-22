@@ -1,0 +1,27 @@
+{
+  "id": "vision.handwriting.usps",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.usps",
+  "transforms": ["normalize_0_1", "resize_28x28"],
+  "input_schema": {
+    "shape": [1, 28, 28],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.90
+  },
+  "prerequisites": ["vision.handwriting.mnist"],
+  "difficulty": 0.20,
+  "dataset_license": "free-for-research",
+  "dataset_source": "https://www.kaggle.com/datasets/bistaumanga/usps-dataset",
+  "requires_competencies": ["vision.handwriting.recognition"],
+  "grants_competencies": ["vision.handwriting.recognition"],
+  "generator": null
+}

@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.cifar100",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.cifar100",
+  "transforms": ["normalize_0_1", "resize_32x32"],
+  "input_schema": {
+    "shape": [3, 32, 32],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 100
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.55
+  },
+  "prerequisites": ["vision.classification.cifar10"],
+  "difficulty": 0.65,
+  "dataset_license": "MIT",
+  "dataset_source": "https://www.cs.toronto.edu/~kriz/cifar.html",
+  "requires_competencies": ["vision.natural.classification"],
+  "grants_competencies": ["vision.natural.finegrained.classification"],
+  "generator": null
+}

@@ -1,0 +1,27 @@
+{
+  "id": "vision.classification.stl10",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.stl10",
+  "transforms": ["normalize_0_1", "resize_96x96"],
+  "input_schema": {
+    "shape": [3, 96, 96],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.70
+  },
+  "prerequisites": ["vision.classification.cifar10"],
+  "difficulty": 0.50,
+  "dataset_license": "free-for-non-commercial-research",
+  "dataset_source": "https://cs.stanford.edu/~acoates/stl10/",
+  "requires_competencies": ["vision.natural.classification"],
+  "grants_competencies": ["vision.natural.classification.96px"],
+  "generator": null
+}

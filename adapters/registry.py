@@ -8,6 +8,16 @@ ADAPTER_REGISTRY = {
     "torchvision.mnist": TorchvisionAdapter,
     "torchvision.fashionmnist": TorchvisionAdapter,
     "torchvision.cifar10": TorchvisionAdapter,
+    "torchvision.kmnist": TorchvisionAdapter,
+    "torchvision.qmnist": TorchvisionAdapter,
+    "torchvision.usps": TorchvisionAdapter,
+    "torchvision.emnist_letters": TorchvisionAdapter,
+    "torchvision.semeion": TorchvisionAdapter,
+    "torchvision.svhn": TorchvisionAdapter,
+    "torchvision.cifar100": TorchvisionAdapter,
+    "torchvision.stl10": TorchvisionAdapter,
+    "torchvision.omniglot": TorchvisionAdapter,
+    "torchvision.gtsrb": TorchvisionAdapter,
 }
 
 

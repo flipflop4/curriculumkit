@@ -1,0 +1,27 @@
+{
+  "id": "vision.handwriting.emnist.letters",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.emnist_letters",
+  "transforms": ["normalize_0_1", "resize_28x28"],
+  "input_schema": {
+    "shape": [1, 28, 28],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 26
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": ["vision.handwriting.mnist"],
+  "difficulty": 0.30,
+  "dataset_license": "free-for-research",
+  "dataset_source": "https://www.nist.gov/itl/products-and-services/emnist-dataset",
+  "requires_competencies": ["vision.handwriting.recognition"],
+  "grants_competencies": ["vision.character.recognition"],
+  "generator": null
+}

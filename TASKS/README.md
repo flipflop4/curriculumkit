@@ -28,7 +28,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 15 | [15-foundation-correctness.md](15-foundation-correctness.md) | Scheduler dead branch, normalize_imagenet fix, MixDataset offsets, auto_advance fix | ✅ complete |
 | 16 | [16-transforms-registry.md](16-transforms-registry.md) | Transforms registry expansion + parameterised form | ✅ complete |
 | 17 | [17-metrics-registry.md](17-metrics-registry.md) | Metrics registry expansion + metric_kwargs + regression path | ✅ complete |
-| 18 | [18-node-expansion.md](18-node-expansion.md) | 10 torchvision-backed nodes + adapter dispatch | ⬜ pending |
+| 18 | [18-node-expansion.md](18-node-expansion.md) | 10 torchvision-backed nodes + adapter dispatch | ✅ complete |
 | 19 | [19-engine-memory-cleanup.md](19-engine-memory-cleanup.md) | save_checkpoints, cleanup_datasets, cache_data_root, on_epoch_end, on_run_complete | ⬜ pending |
 | 20 | [20-engine-ergonomics.md](20-engine-ergonomics.md) | device, seed, dataloader knobs, lr/loss/optimizer hooks, early stopping, per-stage thresholds | ⬜ pending |
 | 21 | [21-trace-and-resume.md](21-trace-and-resume.md) | Structured JSONL trace + resume_from | ⬜ pending |

@@ -1,0 +1,27 @@
+{
+  "id": "vision.handwriting.semeion",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "torchvision.semeion",
+  "transforms": ["normalize_0_1", "resize_28x28"],
+  "input_schema": {
+    "shape": [1, 28, 28],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 10
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": ["vision.handwriting.mnist"],
+  "difficulty": 0.22,
+  "dataset_license": "UCI-ML",
+  "dataset_source": "https://archive.ics.uci.edu/ml/datasets/Semeion+Handwritten+Digit",
+  "requires_competencies": ["vision.handwriting.recognition"],
+  "grants_competencies": ["vision.handwriting.recognition"],
+  "generator": null
+}
