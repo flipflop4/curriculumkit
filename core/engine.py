@@ -20,7 +20,6 @@ class CurriculumEngine:
         train_ratio: float = 0.8,
         progression_threshold: float | None = None,
         max_epochs: int = 50,
-        auto_advance: bool = True,
         on_stage_complete=None,
         trainer=None,
         batch_size: int = 32,
@@ -81,7 +80,7 @@ class CurriculumEngine:
                         line += f"  ✓ threshold met ({threshold:.2f})"
                     print(line)
 
-                    if eval_result.threshold_met or epoch == max_epochs or not auto_advance:
+                    if eval_result.threshold_met or epoch == max_epochs:
                         stage_result = StageResult(
                             node_id=node_id,
                             node_version=node["version"],

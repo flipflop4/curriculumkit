@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import bisect
 import hashlib
 import json
 from dataclasses import dataclass
+from itertools import accumulate
 
 from torch.utils.data._utils.collate import default_collate
 
@@ -54,28 +56,27 @@ class MixDataset:
         self.weights = weights or [1 / len(datasets)] * len(datasets)
         if len(self.weights) != len(self.datasets):
             raise CurriculumConfigError("weights must match the number of datasets.")
+        self._offsets = list(accumulate(len(dataset) for dataset in self.datasets))
+        self._length = self._offsets[-1] if self._offsets else 0
 
     def __len__(self) -> int:
-        return sum(len(dataset) for dataset in self.datasets)
+        return self._length
 
     def __getitem__(self, index: int) -> dict:
-        if index < 0 or index >= len(self):
+        if index < 0 or index >= self._length:
             raise IndexError(index)
 
-        remaining = index
-        for source_index, dataset in enumerate(self.datasets):
-            if remaining < len(dataset):
-                sample = dataset[remaining]
-                if hasattr(sample, "as_dict"):
-                    sample = sample.as_dict()
-                sample = dict(sample)
-                metadata = dict(sample.get("metadata", {}))
-                metadata["source_node_id"] = metadata.get("node_id")
-                metadata["source_index"] = source_index
-                sample["metadata"] = metadata
-                return sample
-            remaining -= len(dataset)
-        raise IndexError(index)
+        source_index = bisect.bisect_right(self._offsets, index)
+        local_index = index - (self._offsets[source_index - 1] if source_index > 0 else 0)
+        sample = self.datasets[source_index][local_index]
+        if hasattr(sample, "as_dict"):
+            sample = sample.as_dict()
+        sample = dict(sample)
+        metadata = dict(sample.get("metadata", {}))
+        metadata["source_node_id"] = metadata.get("node_id")
+        metadata["source_index"] = source_index
+        sample["metadata"] = metadata
+        return sample
 
 
 def collate_mixed_samples(batch: list[dict]) -> dict:

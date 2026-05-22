@@ -1,8 +1,7 @@
 # Progression And Thresholds
 
 Each node defines a primary evaluation metric and threshold. A stage completes
-when validation reaches the threshold, when `max_epochs` is reached, or after
-one epoch if `auto_advance=False`.
+when validation reaches the threshold or when `max_epochs` is reached.
 
 ```python
 curriculum.run(

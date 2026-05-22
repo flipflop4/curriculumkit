@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "modality": "vision",
   "dataset_adapter": "torchvision.cifar10",
-  "transforms": ["normalize_imagenet", "resize_32x32"],
+  "transforms": ["normalize_0_1", "resize_32x32"],
   "input_schema": {
     "shape": [3, 32, 32],
     "dtype": "float32",

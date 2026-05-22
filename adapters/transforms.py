@@ -18,11 +18,26 @@ def _to_float_tensor():
     return convert
 
 
+def _normalize_imagenet():
+    """ToTensor followed by ImageNet mean/std normalization. 3-channel RGB only."""
+    to_float = _to_float_tensor()
+    normalize = transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225],
+    )
+
+    def convert(value):
+        tensor = to_float(value)
+        return normalize(tensor)
+
+    return convert
+
+
 TRANSFORM_REGISTRY = {
     "normalize_0_1": _to_float_tensor,
     "resize_28x28": lambda: transforms.Resize((28, 28)),
     "resize_32x32": lambda: transforms.Resize((32, 32)),
-    "normalize_imagenet": _to_float_tensor,
+    "normalize_imagenet": _normalize_imagenet,
 }
 
 

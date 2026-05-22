@@ -18,8 +18,4 @@ class StageScheduler:
 
 
 def _resolve_stage(stage):
-    from core.mix import MixNode
-
-    if isinstance(stage, MixNode):
-        return stage
     return stage

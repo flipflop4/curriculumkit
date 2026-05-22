@@ -70,6 +70,25 @@ def test_resolve_transforms_unknown_raises_value_error() -> None:
         resolve_transforms(["unknown_transform"])
 
 
+def test_normalize_imagenet_applies_imagenet_mean_std() -> None:
+    pipeline = resolve_transforms(["normalize_imagenet"])
+    baseline = resolve_transforms(["normalize_0_1"])
+
+    rgb_input = torch.full((3, 8, 8), 0.5, dtype=torch.float32)
+    normalized = pipeline(rgb_input)
+    plain = baseline(rgb_input)
+
+    # ImageNet normalization shifts each channel away from the raw 0.5 value.
+    assert not torch.allclose(normalized, plain)
+    expected_means = torch.tensor([
+        (0.5 - 0.485) / 0.229,
+        (0.5 - 0.456) / 0.224,
+        (0.5 - 0.406) / 0.225,
+    ])
+    actual_means = normalized.mean(dim=(1, 2))
+    assert torch.allclose(actual_means, expected_means, atol=1e-5)
+
+
 def test_adapter_sample_shape_matches_mnist_spec(mnist_node_spec: dict) -> None:
     adapter = TorchvisionAdapter(mnist_node_spec)
 
