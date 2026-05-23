@@ -55,6 +55,13 @@ nav:
     - Transforms: concepts/transforms.md
     - Metrics: concepts/metrics.md
     - Versioning: concepts/versioning.md
+  - Developmental Harness:
+    - Overview: concepts/developmental-harness.md
+    - Introspection Contracts: concepts/introspection.md
+    - Training State: concepts/training-state.md
+    - Execution Types: concepts/execution-types.md
+    - Trace Events: concepts/trace-logging.md
+    - ADRs: adr/README.md
   - Node Registry:
     - All Nodes: nodes/index.md
     - vision/classification.cifar10: nodes/vision/classification.cifar10.md
