@@ -46,7 +46,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 32 | [32-developmental-schema.md](32-developmental-schema.md) | Schema: developmental fields + `node_execution_type` (additive) | ✅ complete |
 | 33 | [33-introspection-contracts.md](33-introspection-contracts.md) | Python `Protocol`s for confidence / surprise / memory / routing / experts | ✅ complete |
 | 34 | [34-persistent-state-object.md](34-persistent-state-object.md) | Versioned cross-run `TrainingState` + engine wiring | ✅ complete |
-| 35 | [35-model-supplier-signature.md](35-model-supplier-signature.md) | Engine accepts `model` or model-factory callable | ⬜ pending |
+| 35 | [35-model-supplier-signature.md](35-model-supplier-signature.md) | Engine accepts `model` or model-factory callable | ✅ complete |
 | 36 | [36-environment-cohort-execution-types.md](36-environment-cohort-execution-types.md) | Dispatch for `environment` / `cohort` node types (stubs) | ⬜ pending |
 | 37 | [37-developmental-trace.md](37-developmental-trace.md) | Trace events: curves, surprise, memory, routing, expert events | ⬜ pending |
 | 38 | [38-sdk-validate-developmental.md](38-sdk-validate-developmental.md) | `curriculumkit-sdk validate` enforces developmental discipline | ⬜ pending |

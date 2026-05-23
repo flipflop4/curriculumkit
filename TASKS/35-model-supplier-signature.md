@@ -1,6 +1,6 @@
 # Task 35 — Model-Supplier Signature for Cohort Curricula
 
-**Status:** ⬜ pending
+**Status:** ✅ complete
 **Wave:** 0
 **Branch:** `developmental-self-awareness-curriculum`
 **Prerequisites:** Read `TASKS/HANDOFF-DEVELOPMENTAL-HARNESS.md`.
