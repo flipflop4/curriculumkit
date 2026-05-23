@@ -42,6 +42,22 @@ Pass `state=` when a run should carry a versioned `TrainingState` object. If
 you omit it, the engine creates one and persists it under
 `<checkpoint_root>/<run_id>/state/state.json`.
 
+## Model factories
+
+`model=` accepts either a model instance or a callable factory that returns one:
+
+```python
+curriculum.run(
+    ["vision.handwriting.mnist", "vision.handwriting.fashion"],
+    model=lambda: MyTinyTransformer(layers=4),
+)
+```
+
+The current single-model engine calls the factory lazily at the first stage
+that needs a model, then reuses that same instance for later stages. Future
+cohort execution can call the same factory more than once to create multiple
+model instances.
+
 Pass `trainer=` when you need a fully custom training step. If you pass a custom
 trainer, trainer-specific knobs such as `lr`, `loss_fn`, and
 `optimizer_factory` are not applied.
