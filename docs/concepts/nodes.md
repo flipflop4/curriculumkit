@@ -129,7 +129,20 @@ to declare these fields.
 | `shortcut_risk` | The cheap heuristic the model might learn instead of the intended capability. |
 | `regression_probe` | Held-out node ID to rerun when checking whether this node caused a regression. |
 | `introspection_required` | Optional model capabilities the node needs, such as `estimate_surprise`. |
-| `node_execution_type` | Execution path: `dataset`, `generator`, `environment`, or `cohort`; defaults to `dataset`. |
+| `node_execution_type` | Execution path; defaults to `dataset`. |
+| `requires_model_factory` | Required and `true` for future `cohort` nodes, because cohort execution needs fresh model instances. |
+
+### Execution types
+
+| Type | Semantics |
+|------|-----------|
+| `dataset` | Standard adapter-backed train/validation dataloader path. |
+| `generator` | Adapter-backed procedural data path using the node's `generator` configuration. |
+| `environment` | Future reset/step/close interaction path; Wave 0 stubs raise clearly. |
+| `cohort` | Future multi-agent path using a model factory; Wave 0 stubs raise clearly. |
+
+See [Execution Types](execution-types.md) for the dispatch order and current
+stub behaviour.
 
 ### Developmental loops
 

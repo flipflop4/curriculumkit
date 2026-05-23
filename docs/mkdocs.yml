@@ -42,6 +42,7 @@ nav:
   - Core Concepts:
     - Capability Nodes: concepts/nodes.md
     - Curriculum Engine: concepts/engine.md
+    - Execution Types: concepts/execution-types.md
     - Introspection Contracts: concepts/introspection.md
     - Progression & Thresholds: concepts/progression.md
     - Curriculum Phases: concepts/curriculum-phases.md
