@@ -152,7 +152,8 @@
         "cognitive",
         "structural",
         "social",
-        "self_modification"
+        "self_modification",
+        "developmental"
       ]
     },
     "phase": {
@@ -167,6 +168,100 @@
     "holdout_classes": {
       "type": "array",
       "items": { "type": "integer", "minimum": 0 }
+    },
+    "loop": {
+      "type": "string",
+      "enum": [
+        "prediction",
+        "action",
+        "memory",
+        "metacognitive",
+        "social",
+        "norm",
+        "plasticity"
+      ]
+    },
+    "loop_step": {
+      "type": "string"
+    },
+    "knowledge_domain": {
+      "type": "string",
+      "enum": [
+        "lang_bytes",
+        "math_symbolic",
+        "vision_world",
+        "physics_intuitive",
+        "code",
+        "audio_world",
+        "procedural",
+        "world_facts",
+        "none"
+      ]
+    },
+    "induced_capability": {
+      "type": "string"
+    },
+    "near_train": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    },
+    "far_transfer": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    },
+    "expected_curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "type": "string" },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "monotonic_rise",
+            "monotonic_rise_then_plateau",
+            "u_shape",
+            "inverted_u",
+            "step_change",
+            "noisy_rise"
+          ]
+        },
+        "checkpoints": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "shortcut_risk": {
+      "type": "string"
+    },
+    "regression_probe": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "introspection_required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "predict_confidence",
+          "estimate_surprise",
+          "read_memory",
+          "write_memory",
+          "route_trace",
+          "expert_trace"
+        ]
+      }
+    },
+    "node_execution_type": {
+      "type": "string",
+      "enum": ["dataset", "generator", "environment", "cohort"],
+      "default": "dataset"
     }
   }
 }
