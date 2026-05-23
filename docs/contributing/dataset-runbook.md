@@ -50,6 +50,11 @@ Expected result: the engine prints a run ID, writes a trace under
 `~/.curriculum/checkpoints/runs/<run_id>/trace.jsonl`, and `list-runs` shows the
 run summary.
 
+Trace files may include developmental events such as `capability_check`,
+`checkpoint_metric`, `routing_summary`, and `developmental_curve_point`. Treat
+trace JSONL as append-only runtime evidence; do not edit it by hand. If a run is
+bad, rerun it or archive the trace separately.
+
 ## Cleanup Mode
 
 ```bash
