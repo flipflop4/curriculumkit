@@ -7,7 +7,12 @@ from core.consolidation import (
 )
 from core.engine import CurriculumEngine, list_runs
 from core.evaluation import register_metric
-from core.exceptions import CallbackError, CurriculumConfigError, CurriculumStageError
+from core.exceptions import (
+    CallbackError,
+    CurriculumConfigError,
+    CurriculumStageError,
+    NodeExecutionTypeNotImplementedError,
+)
 from core.introspection import (
     MissingCapabilityError,
     SupportsConfidence,
@@ -37,6 +42,7 @@ __all__ = [
     "CurriculumStageError",
     "InterleaveStage",
     "MissingCapabilityError",
+    "NodeExecutionTypeNotImplementedError",
     "SpiralStage",
     "StageResult",
     "StateVersionError",

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from adapters.av_sync_adapter import AudioVideoSyncAdapter
 from adapters.base import BaseAdapter
+from adapters.cohort_adapter import CohortAdapter
+from adapters.environment_adapter import EnvironmentAdapter
 from adapters.gym_adapter import GymCartPoleAdapter
 from adapters.hf_text_adapter import HFTextAdapter
 from adapters.multimodal_caption_adapter import MultimodalCaptionAdapter
@@ -55,6 +57,8 @@ ADAPTER_REGISTRY = {
     "tool.calculator": CalculatorToolAdapter,
     "tool.shell": ShellSandboxToolAdapter,
     "tool.http": HttpApiToolAdapter,
+    "_stub.environment": EnvironmentAdapter,
+    "_stub.cohort": CohortAdapter,
 }
 
 

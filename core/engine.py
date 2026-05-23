@@ -18,7 +18,11 @@ from core.callback import (
 )
 from core.checkpoint import checkpoint_root, load_checkpoint, save_checkpoint
 from core.evaluation import Evaluator
-from core.exceptions import CurriculumConfigError, CurriculumStageError
+from core.exceptions import (
+    CurriculumConfigError,
+    CurriculumStageError,
+    NodeExecutionTypeNotImplementedError,
+)
 from core.introspection import MissingCapabilityError, capabilities
 from core.mix import MixDataset, MixNode, collate_mixed_samples
 from core.node_loader import load_node, split_version_pin
@@ -195,6 +199,7 @@ class CurriculumEngine:
                 stage_adapters: list[Any] = []
 
                 try:
+                    _check_execution_type(node, node_id, model_or_factory)
                     model = ensure_model()
                     _check_introspection_requirements(node, node_id, model, trace)
                     train_loader, val_loader, stage_adapters = self._build_stage_dataloaders(
@@ -611,6 +616,49 @@ def _check_prerequisites(node: dict, node_id: str, prior_stages: list, strict: b
     if strict:
         raise CurriculumConfigError(message)
     warnings.warn(message, RuntimeWarning, stacklevel=2)
+
+
+def _check_execution_type(
+    node: dict,
+    node_id: str,
+    model_or_factory,
+) -> None:
+    execution_type = node.get("node_execution_type", "dataset")
+    if execution_type in {"dataset", "generator"}:
+        return
+    if execution_type not in {"environment", "cohort"}:
+        raise CurriculumConfigError(
+            f"Stage {node_id} has unknown node_execution_type '{execution_type}'."
+        )
+    if execution_type == "cohort":
+        if node.get("requires_model_factory") is not True:
+            raise CurriculumConfigError(
+                f"Stage {node_id} uses node_execution_type 'cohort' and must "
+                "declare requires_model_factory: true."
+            )
+        if _looks_like_model_instance(model_or_factory) or not callable(model_or_factory):
+            raise CurriculumConfigError(
+                f"Stage {node_id} uses node_execution_type 'cohort' and requires "
+                "model to be a callable factory."
+            )
+
+    adapter_key = node.get("dataset_adapter")
+    stub_key = f"_stub.{execution_type}"
+    if adapter_key == stub_key or not _adapter_registered(adapter_key):
+        raise NodeExecutionTypeNotImplementedError(
+            f"Stage {node_id} uses node_execution_type '{execution_type}', but "
+            "no concrete execution adapter is registered yet. This is a Wave 0 "
+            "stub; see TASKS/36-environment-cohort-execution-types.md for the "
+            "environment/cohort roadmap."
+        )
+
+
+def _adapter_registered(adapter_key: str | None) -> bool:
+    if adapter_key is None:
+        return False
+    from adapters.registry import ADAPTER_REGISTRY
+
+    return adapter_key in ADAPTER_REGISTRY
 
 
 def _check_introspection_requirements(

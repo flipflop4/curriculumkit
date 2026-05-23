@@ -3,6 +3,22 @@
   "title": "curriculumkit Capability Node",
   "type": "object",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "node_execution_type": { "const": "cohort" }
+        },
+        "required": ["node_execution_type"]
+      },
+      "then": {
+        "required": ["requires_model_factory"],
+        "properties": {
+          "requires_model_factory": { "const": true }
+        }
+      }
+    }
+  ],
   "required": [
     "id",
     "version",
@@ -45,7 +61,7 @@
     },
     "dataset_adapter": {
       "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$"
+      "pattern": "^(_stub\\.(environment|cohort)|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)$"
     },
     "transforms": {
       "type": "array",
@@ -262,6 +278,9 @@
       "type": "string",
       "enum": ["dataset", "generator", "environment", "cohort"],
       "default": "dataset"
+    },
+    "requires_model_factory": {
+      "type": "boolean"
     }
   }
 }

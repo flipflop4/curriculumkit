@@ -9,6 +9,10 @@ class CurriculumConfigError(CurriculumError):
     pass
 
 
+class NodeExecutionTypeNotImplementedError(CurriculumConfigError):
+    pass
+
+
 class CurriculumStageError(CurriculumError):
     def __init__(self, stage_id: str, epoch: int, message: str):
         self.stage_id = stage_id
