@@ -1,6 +1,6 @@
 # Task 36 — Environment and Cohort Execution Types (Stubs)
 
-**Status:** ⬜ pending
+**Status:** ✅ complete
 **Wave:** 0
 **Branch:** `developmental-self-awareness-curriculum`
 **Prerequisites:** Tasks 32, 35 complete. Read `TASKS/HANDOFF-DEVELOPMENTAL-HARNESS.md`.
