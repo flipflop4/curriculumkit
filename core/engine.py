@@ -128,10 +128,25 @@ class CurriculumEngine:
         )
         if training_state is None:
             training_state = TrainingState(run_id=run_id)
+        model_or_factory = model
+        working_model = None
+        checkpoint_loaded = False
+
+        def ensure_model():
+            nonlocal working_model, checkpoint_loaded
+            if working_model is None:
+                working_model = _instantiate_model(model_or_factory)
+            if (
+                resume_state
+                and resume_state["checkpoint_path"]
+                and not checkpoint_loaded
+            ):
+                state_dict, _ = load_checkpoint(str(resume_state["checkpoint_path"]))
+                working_model.load_state_dict(state_dict)
+                checkpoint_loaded = True
+            return working_model
+
         self.last_run_id = run_id
-        if resume_state and resume_state["checkpoint_path"]:
-            state_dict, _ = load_checkpoint(str(resume_state["checkpoint_path"]))
-            model.load_state_dict(state_dict)
         start_index = resume_state["completed_count"] if resume_state else 0
         previous_checkpoint_path = resume_state["checkpoint_path"] if resume_state else None
 
@@ -171,7 +186,6 @@ class CurriculumEngine:
                 node["train_ratio"] = train_ratio
                 node_id = _stage_id(stage_ref)
                 _check_prerequisites(node, node_id, scheduler_items[: stage_index - 1], strict_prerequisites)
-                _check_introspection_requirements(node, node_id, model, trace)
                 threshold = thresholds[stage_index - 1]
                 if threshold is None:
                     threshold = float(node["evaluation"]["threshold"])
@@ -181,6 +195,8 @@ class CurriculumEngine:
                 stage_adapters: list[Any] = []
 
                 try:
+                    model = ensure_model()
+                    _check_introspection_requirements(node, node_id, model, trace)
                     train_loader, val_loader, stage_adapters = self._build_stage_dataloaders(
                         stage_ref,
                         node,
@@ -316,6 +332,7 @@ class CurriculumEngine:
                                 "Callback returned state with run_id that does not "
                                 "match the active run."
                             )
+                        working_model = model
                     if stage_result is not None:
                         _update_training_state(
                             training_state,
@@ -325,7 +342,7 @@ class CurriculumEngine:
                             run_id,
                         )
                         results.append(stage_result)
-                except CurriculumConfigError:
+                except (CurriculumConfigError, MissingCapabilityError):
                     raise
                 except Exception as exc:
                     if stage_result is not None:
@@ -482,6 +499,25 @@ def _normalise_thresholds(value, stage_count: int) -> list[float | None]:
             raise CurriculumConfigError("progression_threshold list length must match stages.")
         return value
     return [value] * stage_count
+
+
+def _instantiate_model(model_or_factory):
+    if _looks_like_model_instance(model_or_factory):
+        return model_or_factory
+    if callable(model_or_factory):
+        model = model_or_factory()
+        if model is None:
+            raise CurriculumConfigError("model factory returned None.")
+        return model
+    return model_or_factory
+
+
+def _looks_like_model_instance(value) -> bool:
+    return (
+        not isinstance(value, type)
+        and hasattr(value, "state_dict")
+        and hasattr(value, "load_state_dict")
+    )
 
 
 def _seed_everything(seed: int) -> None:
