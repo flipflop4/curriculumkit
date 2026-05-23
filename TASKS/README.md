@@ -42,8 +42,19 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 29 | [29-multimodal-perception.md](29-multimodal-perception.md) | Multimodal nodes: image-caption (Flickr30k), audio-video sync (UCF101) | ✅ complete |
 | 30 | [30-tool-use-nodes.md](30-tool-use-nodes.md) | Tool-use nodes: calculator, sandboxed shell, HTTP API | ✅ complete |
 | 31 | [31-docs-and-runbook.md](31-docs-and-runbook.md) | Update AGENTS.md, docs, regenerated node docs, runbook | ✅ complete |
+| — | [HANDOFF-DEVELOPMENTAL-HARNESS.md](HANDOFF-DEVELOPMENTAL-HARNESS.md) | Branch-specific handoff — read before any Wave 0 task | — |
+| 32 | [32-developmental-schema.md](32-developmental-schema.md) | Schema: developmental fields + `node_execution_type` (additive) | ✅ complete |
+| 33 | [33-introspection-contracts.md](33-introspection-contracts.md) | Python `Protocol`s for confidence / surprise / memory / routing / experts | ⬜ pending |
+| 34 | [34-persistent-state-object.md](34-persistent-state-object.md) | Versioned cross-run `TrainingState` + engine wiring | ⬜ pending |
+| 35 | [35-model-supplier-signature.md](35-model-supplier-signature.md) | Engine accepts `model` or model-factory callable | ⬜ pending |
+| 36 | [36-environment-cohort-execution-types.md](36-environment-cohort-execution-types.md) | Dispatch for `environment` / `cohort` node types (stubs) | ⬜ pending |
+| 37 | [37-developmental-trace.md](37-developmental-trace.md) | Trace events: curves, surprise, memory, routing, expert events | ⬜ pending |
+| 38 | [38-sdk-validate-developmental.md](38-sdk-validate-developmental.md) | `curriculumkit-sdk validate` enforces developmental discipline | ⬜ pending |
+| 39 | [39-developmental-docs.md](39-developmental-docs.md) | Concepts pages, ADR index, AGENTS.md update, changelog | ⬜ pending |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
+
+> **Phase 4 (Tasks 32–39) lives on the `developmental-self-awareness-curriculum` branch.** Different guardrails — see `HANDOFF-DEVELOPMENTAL-HARNESS.md`. Wave 0 stops at Task 39 for human input before Wave A.
 
 ---
 
@@ -63,6 +74,16 @@ Phase 2 (enhancements):
 Phase 3 (developmental substrate):
 
 25 (taxonomy) → 26, 27, 28, 29, 30 (parallel waves) → 31 (docs)
+
+Phase 4 (developmental harness — branch `developmental-self-awareness-curriculum`):
+
+32, 34, 35  (parallel — disjoint files)
+              ↓
+33 (needs 32) ──→ 37 (needs 33, 34)
+              ↓                ↓
+38 (needs 32)              36 (needs 32, 35)
+              ↓                ↓
+              └─→ 39 (final docs; needs 32–38) ──→ STOP for human input before Wave A
 ```
 
 Tasks 05, 06, 07 can run in parallel once 04 is complete.  
