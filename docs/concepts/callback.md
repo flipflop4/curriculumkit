@@ -17,8 +17,10 @@ curriculum.run(
 )
 ```
 
-Return the model to keep training with it. You can also return `{"model": model}`
-for forward compatibility with richer state objects.
+Return the model to keep training with it. You can also return
+`{"model": model}` or `{"model": model, "state": state}`. The `state` value
+must be a `TrainingState` with the active run ID; the engine persists it under
+the run's state directory.
 
 The metrics dict includes the primary metric name, primary score, threshold,
 whether the threshold was met, the split, and evaluation timing.

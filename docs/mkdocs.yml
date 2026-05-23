@@ -48,6 +48,7 @@ nav:
     - The Callback: concepts/callback.md
     - Consolidation Callbacks: concepts/consolidation.md
     - Memory and Cleanup: concepts/memory-and-cleanup.md
+    - Training State: concepts/training-state.md
     - Trace Logging: concepts/trace-logging.md
     - module.mix: concepts/mix.md
     - Transforms: concepts/transforms.md

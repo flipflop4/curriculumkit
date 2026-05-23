@@ -38,6 +38,10 @@ curriculum.run(
 )
 ```
 
+Pass `state=` when a run should carry a versioned `TrainingState` object. If
+you omit it, the engine creates one and persists it under
+`<checkpoint_root>/<run_id>/state/state.json`.
+
 Pass `trainer=` when you need a fully custom training step. If you pass a custom
 trainer, trainer-specific knobs such as `lr`, `loss_fn`, and
 `optimizer_factory` are not applied.
@@ -91,7 +95,9 @@ Use `save_checkpoints`, `checkpoint_dir`, `cleanup_datasets`, and
 `cache_data_root` to control disk use. See [Memory and cleanup](memory-and-cleanup.md).
 
 Runs write a structured JSONL trace by default and can be resumed with
-`resume_from=`. See [Trace logging](trace-logging.md).
+`resume_from=`. When a saved `TrainingState` exists, resume uses its
+`completed_stages` list to skip completed stages. See
+[Trace logging](trace-logging.md) and [Training state](training-state.md).
 
 ## See also
 
@@ -99,4 +105,5 @@ Runs write a structured JSONL trace by default and can be resumed with
 - [Callbacks](callback.md)
 - [Memory and cleanup](memory-and-cleanup.md)
 - [Trace logging](trace-logging.md)
+- [Training state](training-state.md)
 - [Mix stages](mix.md)
