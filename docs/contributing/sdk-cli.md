@@ -21,6 +21,23 @@ Options:
   phase. See [Capability nodes](../concepts/nodes.md#taxonomy).
 - `--pressure`: optional free-form pressure label such as `interference` or
   `compression`. Repeat the flag to add multiple labels.
+- `--developmental`: scaffold a `category: "developmental"` node with the
+  required developmental discipline fields.
+- `--loop`: set a developmental loop such as `prediction`.
+- `--knowledge-domain`: set a developmental knowledge domain such as
+  `vision_world`.
+
+Example:
+
+```bash
+curriculumkit-sdk new-node \
+  --modality vision \
+  --id vision.example.developmental \
+  --out nodes/vision/example.developmental.json \
+  --developmental \
+  --loop prediction \
+  --knowledge-domain vision_world
+```
 
 ## validate
 
@@ -28,8 +45,15 @@ Options:
 curriculumkit-sdk validate nodes/vision/handwriting.mnist.json
 ```
 
-Validates a node JSON file against `nodes/schema.json` and checks whether the
-adapter is registered.
+Validates a node JSON file against `nodes/schema.json`, checks whether the
+adapter is registered, and runs the developmental-discipline pass for nodes
+with `category: "developmental"`.
+
+For developmental nodes, `validate` requires `loop`, `knowledge_domain`,
+`induced_capability`, `expected_curve.metric`, `expected_curve.shape`,
+`shortcut_risk`, `regression_probe`, and at least one of `near_train` or
+`far_transfer`. A missing `regression_probe` target is a warning rather than an
+error so linked probe nodes can be drafted in parallel.
 
 ## check-adapter
 
@@ -57,7 +81,8 @@ curriculumkit-sdk doctor
 ```
 
 Checks Python, torch, torchvision, jsonschema, writable curriculum data and
-checkpoint directories, disk space, registered nodes, and registered adapters.
+checkpoint directories, disk space, registered nodes, registered adapters, and
+the developmental-discipline pass across every node under `nodes/`.
 
 ## config
 

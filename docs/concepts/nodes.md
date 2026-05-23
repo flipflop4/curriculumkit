@@ -144,6 +144,25 @@ to declare these fields.
 See [Execution Types](execution-types.md) for the dispatch order and current
 stub behaviour.
 
+### Validation
+
+`curriculumkit-sdk validate <node>` applies extra discipline to nodes with
+`category: "developmental"`. In addition to the JSON schema, developmental
+nodes must declare:
+
+- `loop`
+- `knowledge_domain`
+- `induced_capability`
+- `expected_curve.metric`
+- `expected_curve.shape`
+- `shortcut_risk`
+- `regression_probe`
+- at least one non-empty transfer set, `near_train` or `far_transfer`
+
+`introspection_required` values must match the published introspection
+capability names. A `regression_probe` that does not exist yet is a warning,
+not an error, so a node and its probe can be drafted together.
+
 ### Developmental loops
 
 | Loop | Pressure |
