@@ -18,6 +18,9 @@ def create_node(
     category: str | None = None,
     phase: int | None = None,
     pressures: list[str] | None = None,
+    developmental: bool = False,
+    loop: str | None = None,
+    knowledge_domain: str | None = None,
 ) -> Path:
     if not 0 <= difficulty <= 1:
         raise ValueError("difficulty must be in [0, 1]")
@@ -33,12 +36,39 @@ def create_node(
     node["difficulty"] = difficulty
     if param_transforms:
         node["transforms"] = [{"name": item} for item in node.get("transforms", [])]
+    if developmental:
+        category = "developmental"
     if category is not None:
         node["category"] = category
     if phase is not None:
         node["phase"] = phase
     if pressures:
         node["pressures"] = list(pressures)
+    if developmental:
+        node.update(
+            {
+                "loop": loop or "prediction",
+                "loop_step": "surprise",
+                "knowledge_domain": knowledge_domain or "vision_world",
+                "induced_capability": "TODO: describe the capability this node induces",
+                "near_train": ["vision.todo.near_train"],
+                "far_transfer": [],
+                "expected_curve": {
+                    "metric": node["evaluation"]["metric"],
+                    "shape": "monotonic_rise",
+                    "checkpoints": [1],
+                },
+                "shortcut_risk": "TODO: describe the cheap heuristic to watch for",
+                "regression_probe": "vision.todo.regression_probe",
+                "introspection_required": [],
+                "node_execution_type": "dataset",
+            }
+        )
+    else:
+        if loop is not None:
+            node["loop"] = loop
+        if knowledge_domain is not None:
+            node["knowledge_domain"] = knowledge_domain
 
     out_path = Path(out)
     if out_path.exists() and not force:

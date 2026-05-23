@@ -7,7 +7,7 @@ from pathlib import Path
 
 from adapters.registry import ADAPTER_REGISTRY
 from sdk.config import resolve_checkpoint_dir, resolve_data_root
-from sdk.validate_node import ROOT
+from sdk.validate_node import ROOT, load_json, validate_developmental_discipline
 
 
 def doctor_report() -> tuple[int, list[str]]:
@@ -69,6 +69,30 @@ def doctor_report() -> tuple[int, list[str]]:
 
     node_count = len([path for path in (ROOT / "nodes").glob("**/*.json") if path.name != "schema.json"])
     add("registry", "OK", f"{node_count} nodes; {len(ADAPTER_REGISTRY)} adapters")
+    discipline_errors, discipline_warnings = _developmental_discipline_findings()
+    if discipline_errors:
+        add("developmental discipline", "ERROR", f"{len(discipline_errors)} error(s)")
+    elif discipline_warnings:
+        add("developmental discipline", "WARN", f"{len(discipline_warnings)} warning(s)")
+    else:
+        add("developmental discipline", "OK", "all developmental nodes pass")
     if warnings:
         lines.append(f"{warnings} warning(s)")
     return (1 if errors else 0), lines
+
+
+def _developmental_discipline_findings() -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    for path in sorted((ROOT / "nodes").glob("**/*.json")):
+        if path.name == "schema.json":
+            continue
+        try:
+            node = load_json(path)
+        except Exception as exc:
+            errors.append(f"{path}: {exc}")
+            continue
+        node_errors, node_warnings = validate_developmental_discipline(node)
+        errors.extend(node_errors)
+        warnings.extend(node_warnings)
+    return errors, warnings

@@ -33,9 +33,13 @@ def main(argv: list[str] | None = None) -> int:
             "structural",
             "social",
             "self_modification",
+            "developmental",
         ],
         default=None,
     )
+    new_node.add_argument("--developmental", action="store_true")
+    new_node.add_argument("--loop", default=None)
+    new_node.add_argument("--knowledge-domain", default=None)
     new_node.add_argument("--phase", type=int, default=None)
     new_node.add_argument(
         "--pressure",
@@ -91,6 +95,9 @@ def main(argv: list[str] | None = None) -> int:
                 category=args.category,
                 phase=args.phase,
                 pressures=args.pressure,
+                developmental=args.developmental,
+                loop=args.loop,
+                knowledge_domain=args.knowledge_domain,
             )
         except (FileExistsError, ValueError) as exc:
             print(str(exc), file=sys.stderr)
