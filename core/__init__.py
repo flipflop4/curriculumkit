@@ -21,6 +21,7 @@ from core.introspection import (
 from core.mix import mix
 from core.scheduler import InterleaveStage, SpiralStage, interleave, spiral
 from core.stage import StageResult
+from core.training_state import StateVersionError, TrainingState
 
 _engine = CurriculumEngine()
 
@@ -38,12 +39,14 @@ __all__ = [
     "MissingCapabilityError",
     "SpiralStage",
     "StageResult",
+    "StateVersionError",
     "SupportsConfidence",
     "SupportsExpertTrace",
     "SupportsMemoryRead",
     "SupportsMemoryWrite",
     "SupportsRoutingTrace",
     "SupportsSurprise",
+    "TrainingState",
     "capabilities",
     "evaluate_routing_entropy",
     "freeze_module",

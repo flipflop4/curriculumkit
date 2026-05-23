@@ -238,7 +238,9 @@ def test_save_checkpoints_false_skips_files(monkeypatch, tmp_path) -> None:
     )[0]
 
     assert result.checkpoint_path is None
-    assert not (tmp_path / ".curriculum" / "checkpoints").exists()
+    checkpoint_root = tmp_path / ".curriculum" / "checkpoints" / engine.last_run_id
+    assert not list(checkpoint_root.glob("*.pt"))
+    assert (checkpoint_root / "state" / "state.json").exists()
 
 
 def test_save_checkpoints_last_keeps_only_final_stage(monkeypatch, tmp_path) -> None:

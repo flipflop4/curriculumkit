@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import warnings
 from dataclasses import dataclass, field
+from os.path import relpath
 from pathlib import Path
 from typing import Any, Callable
 from uuid import uuid4
@@ -10,7 +11,7 @@ from uuid import uuid4
 from core.callback import (
     call_epoch_callback,
     call_run_complete_callback,
-    call_stage_callback,
+    call_stage_callback_with_state,
     validate_callback,
     validate_epoch_callback,
     validate_run_complete_callback,
@@ -24,6 +25,7 @@ from core.node_loader import load_node, split_version_pin
 from core.scheduler import StageScheduler
 from core.stage import StageResult
 from core.trace import TraceWriter, read_trace, summarise_trace
+from core.training_state import TrainingState, training_state_dir
 from sdk.config import resolve_cache_data_root, resolve_data_root
 
 
@@ -86,6 +88,7 @@ class CurriculumEngine:
         trace_dir: str | Path | bool | None = None,
         resume_from: str | Path | None = None,
         strict_prerequisites: bool = False,
+        state: TrainingState | None = None,
     ) -> list[StageResult]:
         if max_epochs < 1:
             raise CurriculumConfigError("max_epochs must be at least 1")
@@ -109,7 +112,22 @@ class CurriculumEngine:
         thresholds = _normalise_thresholds(progression_threshold, len(scheduler_items))
         root = checkpoint_root(checkpoint_dir)
         resume_state = _resolve_resume(resume_from, root, scheduler_items)
-        run_id = resume_state["run_id"] if resume_state else str(uuid4())
+        run_id = (
+            resume_state["run_id"]
+            if resume_state
+            else state.run_id if state is not None else str(uuid4())
+        )
+        if state is not None and resume_state and state.run_id != run_id:
+            raise CurriculumConfigError(
+                "state.run_id must match resume_from when both are provided."
+            )
+        training_state = (
+            state
+            if state is not None
+            else resume_state.get("state") if resume_state else TrainingState(run_id=run_id)
+        )
+        if training_state is None:
+            training_state = TrainingState(run_id=run_id)
         self.last_run_id = run_id
         if resume_state and resume_state["checkpoint_path"]:
             state_dict, _ = load_checkpoint(str(resume_state["checkpoint_path"]))
@@ -133,6 +151,7 @@ class CurriculumEngine:
                 "device": str(device) if device is not None else None,
                 "seed": seed,
                 "strict_prerequisites": strict_prerequisites,
+                "state_dir": str(training_state_dir(root, run_id)),
             }
             if resume_state:
                 trace.write("run_resumed", run_id=run_id, completed_count=start_index)
@@ -285,13 +304,26 @@ class CurriculumEngine:
                             break
 
                     if on_stage_complete is not None and stage_result is not None:
-                        model = call_stage_callback(
+                        model, training_state = call_stage_callback_with_state(
                             on_stage_complete,
                             model,
+                            training_state,
                             node_id,
                             stage_result.evaluation,
                         )
+                        if training_state.run_id != run_id:
+                            raise CurriculumConfigError(
+                                "Callback returned state with run_id that does not "
+                                "match the active run."
+                            )
                     if stage_result is not None:
+                        _update_training_state(
+                            training_state,
+                            stage_result,
+                            model,
+                            root,
+                            run_id,
+                        )
                         results.append(stage_result)
                 except CurriculumConfigError:
                     raise
@@ -327,6 +359,7 @@ class CurriculumEngine:
             if trace is not None:
                 trace.end_run(run_error is None, None if run_error is None else str(run_error))
                 trace.close()
+            training_state.save(training_state_dir(root, run_id))
             if on_run_complete is not None:
                 context = RunContext(
                     run_id=run_id,
@@ -495,17 +528,29 @@ def _resolve_resume(resume_from, root: Path, stages: list) -> dict | None:
         checkpoint_path = None
         if not run_dir.exists():
             run_dir = root / "runs" / run_id
+    loaded_state = None
+    state_directory = training_state_dir(root, run_id)
+    if (state_directory / "state.json").exists():
+        loaded_state = TrainingState.load(state_directory)
     trace_path = run_dir / "trace.jsonl"
     if not trace_path.exists() and (root / "runs" / run_id / "trace.jsonl").exists():
         trace_path = root / "runs" / run_id / "trace.jsonl"
-    if not trace_path.exists():
+    if not trace_path.exists() and loaded_state is None:
         raise CurriculumConfigError(f"Could not find resumed run: {resume_from}")
-    rows = read_trace(trace_path)
-    recorded = [row["stage_id"] for row in rows if row["event"] == "stage_start"]
+    rows = read_trace(trace_path) if trace_path.exists() else []
+    recorded = (
+        loaded_state.completed_stages
+        if loaded_state is not None
+        else [row["stage_id"] for row in rows if row["event"] == "stage_start"]
+    )
     requested = [_stage_id(stage) for stage in stages]
     if recorded and requested[: len(recorded)] != recorded:
         raise CurriculumConfigError("Stage list does not match resumed run.")
-    completed = [row["stage_id"] for row in rows if row["event"] == "stage_end"]
+    completed = (
+        loaded_state.completed_stages
+        if loaded_state is not None
+        else [row["stage_id"] for row in rows if row["event"] == "stage_end"]
+    )
     if checkpoint_path is None and completed:
         safe_stage = completed[-1].replace("/", "_")
         candidate = root / run_id / f"{safe_stage}.pt"
@@ -515,6 +560,7 @@ def _resolve_resume(resume_from, root: Path, stages: list) -> dict | None:
         "run_id": run_id,
         "completed_count": len(completed),
         "checkpoint_path": checkpoint_path,
+        "state": loaded_state,
     }
 
 
@@ -555,6 +601,28 @@ def _check_introspection_requirements(
         raise MissingCapabilityError(
             f"Stage {node_id} requires missing introspection capability: {missing_text}"
         )
+
+
+def _update_training_state(
+    state: TrainingState,
+    stage_result: StageResult,
+    model,
+    root: Path,
+    run_id: str,
+) -> None:
+    if stage_result.node_id not in state.completed_stages:
+        state.completed_stages.append(stage_result.node_id)
+    state.stage_metrics[stage_result.node_id] = {
+        "epochs_run": stage_result.epochs_run,
+        "threshold_met": stage_result.threshold_met,
+        "primary_metric": stage_result.evaluation.primary_metric,
+        "primary_score": stage_result.evaluation.primary_score,
+        "metrics_history": stage_result.metrics_history,
+    }
+    state.capabilities_at_last_stage = sorted(capabilities(model))
+    if stage_result.checkpoint_path is not None:
+        state_dir = training_state_dir(root, run_id)
+        state.model_path = relpath(stage_result.checkpoint_path, state_dir)
 
 
 def _safe_cleanup(adapter) -> None:

@@ -31,6 +31,21 @@ def call_stage_callback(
     return _extract_model(result, model)
 
 
+def call_stage_callback_with_state(
+    callback,
+    model,
+    state,
+    stage_id: str,
+    eval_result: EvaluationResult,
+) -> tuple[object, object]:
+    """Invoke ``on_stage_complete`` and preserve an optional returned state."""
+    if callback is None:
+        return model, state
+
+    result = callback(model, stage_id, _build_metrics_dict(eval_result))
+    return _extract_model_and_state(result, model, state)
+
+
 def _build_metrics_dict(eval_result: EvaluationResult) -> dict:
     return {
         "primary_metric": eval_result.primary_metric,
@@ -44,6 +59,10 @@ def _build_metrics_dict(eval_result: EvaluationResult) -> dict:
 
 
 def _extract_model(result, original_model):
+    return _extract_model_and_state(result, original_model, None)[0]
+
+
+def _extract_model_and_state(result, original_model, original_state):
     if result is None:
         raise CallbackError(
             "Callback returned None. Return the model "
@@ -52,8 +71,8 @@ def _extract_model(result, original_model):
     if isinstance(result, dict):
         if "model" not in result:
             raise CallbackError("Callback returned a dict without a 'model' key.")
-        return result["model"]
-    return result
+        return result["model"], result.get("state", original_state)
+    return result, original_state
 
 
 def validate_callback(callback) -> None:
