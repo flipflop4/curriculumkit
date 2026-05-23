@@ -72,6 +72,18 @@ curriculum.run(
 The engine owns orchestration. Your model and optional trainer own model
 architecture, device placement, optimizer choice, and training details.
 
+## Introspection requirements
+
+Developmental nodes can declare `introspection_required` in their node spec.
+At the start of each stage, the engine checks those required capability names
+against `curriculumkit.introspection.capabilities(model)`. If the model does
+not provide every required protocol, the run raises `MissingCapabilityError`
+before dataloaders or training are constructed.
+
+This check is intentionally strict. A missing introspection capability would
+make developmental metrics such as surprise, memory access, or routing traces
+untrustworthy if the engine silently continued.
+
 The engine prints and stores `engine.last_run_id` for the most recent run.
 Checkpoints, traces, and resume state are grouped by that run ID.
 
