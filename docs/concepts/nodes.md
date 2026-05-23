@@ -86,6 +86,8 @@ them as a no-op today, and validation succeeds when they are absent.
 - `social`: multi-agent, theory-of-mind, negotiation.
 - `self_modification`: architecture search, routing optimisation, memory
   reorganisation.
+- `developmental`: harness nodes that make an explicit developmental claim
+  about a loop, transfer target, expected curve, and regression probe.
 
 ### Phases
 
@@ -106,6 +108,68 @@ is intentionally unconstrained so new pressures can be introduced without
 schema churn.
 
 The full proposal lives in `PLANNING/curriculum_kit_enhancements.md`.
+
+## Developmental nodes
+
+Developmental node fields are optional. They support the developmental harness
+branch and are defined by `PLANNING/developmental_curriculum_synthesis.md`,
+which is the canonical reference for their meaning. Existing nodes do not need
+to declare these fields.
+
+| Field | Meaning |
+|-------|---------|
+| `category` | Use `developmental` when the node makes an explicit developmental claim. |
+| `loop` | The developmental pressure the node applies. |
+| `loop_step` | The step inside that loop, such as `surprise`, `retrieve`, `abstain`, or `repair`. |
+| `knowledge_domain` | The content substrate the node builds or probes. |
+| `induced_capability` | One-line description of the internal capability the node is meant to construct. |
+| `near_train` | Node IDs that should run concurrently or recently to scaffold this node. |
+| `far_transfer` | Node IDs expected to improve without direct training if the developmental claim is true. |
+| `expected_curve` | The metric, shape, and checkpoint positions expected over development. |
+| `shortcut_risk` | The cheap heuristic the model might learn instead of the intended capability. |
+| `regression_probe` | Held-out node ID to rerun when checking whether this node caused a regression. |
+| `introspection_required` | Optional model capabilities the node needs, such as `estimate_surprise`. |
+| `node_execution_type` | Execution path: `dataset`, `generator`, `environment`, or `cohort`; defaults to `dataset`. |
+
+### Developmental loops
+
+| Loop | Pressure |
+|------|----------|
+| `prediction` | Perceive, predict, observe surprise, and update a world model. |
+| `action` | Act, observe, attribute change, and refine policy. |
+| `memory` | Encode, store, retrieve or revise, and consolidate. |
+| `metacognitive` | Estimate competence, decide, act or abstain, and reconcile with outcome. |
+| `social` | Observe another agent, infer belief, adjust, and check against feedback. |
+| `norm` | Act, observe consequence, repair, and generalise. |
+| `plasticity` | Load, route, spawn or consolidate, and measure transfer. |
+
+### Knowledge domains
+
+| Domain | Content substrate |
+|--------|-------------------|
+| `lang_bytes` | Byte-level language streams. |
+| `math_symbolic` | Arithmetic, algebra, proofs, and symbolic manipulation. |
+| `vision_world` | Object recognition, visual scenes, and developmental visual diets. |
+| `physics_intuitive` | Contact, containment, occlusion, gravity, and physical dynamics. |
+| `code` | Program synthesis, test-driven coding, and software corpora. |
+| `audio_world` | Speech, music, environmental sound, and prosody. |
+| `procedural` | Instructional sequences such as recipes, how-tos, and task demonstrations. |
+| `world_facts` | Encyclopedic and structured factual knowledge. |
+| `none` | Pure structural, metacognitive, or cross-domain nodes with no fixed content substrate. |
+
+`expected_curve` records the developmental trajectory a node claims should
+appear across checkpoints:
+
+```json
+{
+  "metric": "surprise_separation_impossible_vs_unusual",
+  "shape": "monotonic_rise_then_plateau",
+  "checkpoints": [10000, 50000, 200000]
+}
+```
+
+The schema accepts these fields today. Later SDK validation enforces the full
+discipline for nodes that opt into `category: "developmental"`.
 
 ## Novelty / OOD
 
