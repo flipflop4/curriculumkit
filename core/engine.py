@@ -18,6 +18,7 @@ from core.callback import (
 from core.checkpoint import checkpoint_root, load_checkpoint, save_checkpoint
 from core.evaluation import Evaluator
 from core.exceptions import CurriculumConfigError, CurriculumStageError
+from core.introspection import MissingCapabilityError, capabilities
 from core.mix import MixDataset, MixNode, collate_mixed_samples
 from core.node_loader import load_node, split_version_pin
 from core.scheduler import StageScheduler
@@ -151,6 +152,7 @@ class CurriculumEngine:
                 node["train_ratio"] = train_ratio
                 node_id = _stage_id(stage_ref)
                 _check_prerequisites(node, node_id, scheduler_items[: stage_index - 1], strict_prerequisites)
+                _check_introspection_requirements(node, node_id, model, trace)
                 threshold = thresholds[stage_index - 1]
                 if threshold is None:
                     threshold = float(node["evaluation"]["threshold"])
@@ -527,6 +529,32 @@ def _check_prerequisites(node: dict, node_id: str, prior_stages: list, strict: b
     if strict:
         raise CurriculumConfigError(message)
     warnings.warn(message, RuntimeWarning, stacklevel=2)
+
+
+def _check_introspection_requirements(
+    node: dict,
+    node_id: str,
+    model,
+    trace: TraceWriter | None,
+) -> None:
+    required = set(node.get("introspection_required", []))
+    if not required:
+        return
+    present = capabilities(model)
+    missing = required - present
+    if trace is not None:
+        trace.write(
+            "introspection_capabilities",
+            stage_id=node_id,
+            required=sorted(required),
+            present=sorted(present),
+            missing=sorted(missing),
+        )
+    if missing:
+        missing_text = ", ".join(sorted(missing))
+        raise MissingCapabilityError(
+            f"Stage {node_id} requires missing introspection capability: {missing_text}"
+        )
 
 
 def _safe_cleanup(adapter) -> None:

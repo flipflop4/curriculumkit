@@ -8,6 +8,16 @@ from core.consolidation import (
 from core.engine import CurriculumEngine, list_runs
 from core.evaluation import register_metric
 from core.exceptions import CallbackError, CurriculumConfigError, CurriculumStageError
+from core.introspection import (
+    MissingCapabilityError,
+    SupportsConfidence,
+    SupportsExpertTrace,
+    SupportsMemoryRead,
+    SupportsMemoryWrite,
+    SupportsRoutingTrace,
+    SupportsSurprise,
+    capabilities,
+)
 from core.mix import mix
 from core.scheduler import InterleaveStage, SpiralStage, interleave, spiral
 from core.stage import StageResult
@@ -25,8 +35,16 @@ __all__ = [
     "CurriculumEngine",
     "CurriculumStageError",
     "InterleaveStage",
+    "MissingCapabilityError",
     "SpiralStage",
     "StageResult",
+    "SupportsConfidence",
+    "SupportsExpertTrace",
+    "SupportsMemoryRead",
+    "SupportsMemoryWrite",
+    "SupportsRoutingTrace",
+    "SupportsSurprise",
+    "capabilities",
     "evaluate_routing_entropy",
     "freeze_module",
     "interleave",
