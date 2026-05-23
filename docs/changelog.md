@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## developmental-harness — wave-0
+
+- ADR 001: Added two-axis developmental node organization with `loop` and
+  `knowledge_domain`.
+- ADR 002: Added model introspection contracts for confidence, surprise,
+  memory, routing, and expert traces.
+- ADR 003: Added versioned persistent `TrainingState` for cross-run state.
+- ADR 004: Added support for model supplier callables in `curriculumkit.run()`.
+- ADR 005: Added `node_execution_type` dispatch with environment and cohort
+  stubs.
+- ADR 006: Added append-only developmental trace events for curves, memory,
+  routing, and expert lifecycle evidence.
+
 - Added engine lifecycle controls for `save_checkpoints`, `checkpoint_dir`,
   `cleanup_datasets`, `cache_data_root`, `on_epoch_end`, and
   `on_run_complete`.

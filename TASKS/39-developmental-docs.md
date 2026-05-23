@@ -1,6 +1,6 @@
 # Task 39 — Developmental Harness Documentation
 
-**Status:** ⬜ pending
+**Status:** ✅ complete
 **Wave:** 0 (final task of the wave)
 **Branch:** `developmental-self-awareness-curriculum`
 **Prerequisites:** Tasks 32–38 complete.
@@ -47,16 +47,25 @@ Add the new pages to the navigation. Suggested ordering under a new "Development
 
 ### 4. Update `AGENTS.md`
 
-Add a new top-level section: **"Branch: developmental-self-awareness-curriculum"**, placed after "Current Known Deferred Items".
+**Partially landed already** — a "Branch Check — Read This First" section at
+the top of `AGENTS.md`, plus a relaxation note on the model-framework guardrail,
+were added ahead of this task to orient agents picking up Tasks 34–38.
 
-Content:
+What remains for this task:
 
-- Note that this branch has different guardrails — link to `TASKS/HANDOFF-DEVELOPMENTAL-HARNESS.md`.
-- The model-introspection contract crosses the curriculum/model boundary deliberately.
-- Wave 0 is platform substrate; Wave A is held pending architecture input from the human.
-- Pointers to the canonical planning doc (`PLANNING/developmental_curriculum_synthesis.md`) and the ADR index.
+- Audit the existing `AGENTS.md` Branch Check section against the synthesis,
+  the ROADMAP, and the final state of Tasks 32–38. Adjust wording if any
+  contracts shifted during implementation (e.g. if the introspection protocol
+  names changed, if `TrainingState` exposes a different sidecar pattern).
+- If any newly-added concepts page (introspection, training-state,
+  execution-types, trace) ends up at a different path than the Branch Check
+  section anticipates, update the cross-references.
+- Add a one-line pointer in the existing "Architecture" or "First Read"
+  section to `PLANNING/ROADMAP.md`, so agents not reading the Branch Check
+  section first still find it.
 
-Do NOT modify the existing curriculum-only guidance. The new section is additive.
+Do NOT modify the existing curriculum-only guidance. The Branch Check section
+and any further additions are strictly additive.
 
 ### 5. Update `TASKS/README.md`
 

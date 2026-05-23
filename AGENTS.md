@@ -5,9 +5,57 @@ capability nodes, dataset adapters, progression, metrics, callbacks, traces, and
 SDK tooling. It is not a model framework and should not grow model-specific
 training policy unless the user explicitly asks for that.
 
+## Branch Check — Read This First
+
+Before reading anything else, run `git branch --show-current`. The repo has
+two active lines of work, and this file's guidance is **branch-conditional**.
+
+- **`main`** (or any non-developmental branch): you are on the curriculum-only
+  line. The rest of this document is the canonical orientation. The
+  "Guardrails" section applies in full — in particular, do not broaden scope
+  into model-framework design.
+
+- **`developmental-self-awareness-curriculum`** (and any branch off it): you
+  are on the developmental-harness research line. **Several guardrails in
+  this document are deliberately relaxed for this branch.** Before doing
+  anything else, read these in order:
+
+  1. `PLANNING/ROADMAP.md` — the living tracker. Tells you which wave is
+     active, what task is next, and what is blocked on human input.
+  2. `TASKS/HANDOFF-DEVELOPMENTAL-HARNESS.md` — branch-specific house rules.
+     **Read every word.** These rules supersede this document where they
+     conflict.
+  3. `PLANNING/developmental_curriculum_synthesis.md` — the theoretical
+     agreement. Section 4 (loops), section 5 (knowledge substrate), section 8
+     (locked decisions) are the load-bearing parts.
+  4. The specific `TASKS/NN-*.md` file you are picking up.
+
+  Key differences on this branch:
+
+  - The model-introspection contract (`core/introspection.py`,
+    `curriculumkit.introspection`) **deliberately crosses** the curriculum/
+    model boundary. The "Do not silently broaden scope from curriculum
+    interfaces into model framework design" guardrail below does not apply.
+    The boundary is now an explicit, versioned interface, not a wall.
+  - Persistent state across runs is in scope (`TrainingState`).
+  - `node_execution_type` widens beyond `dataset`/`generator` to include
+    `environment` and `cohort`.
+  - Schema changes are additive only — existing nodes on `main` must keep
+    validating.
+  - Do not make model architecture decisions. If a task requires choosing
+    a model class, depth budget, tokenizer, or memory architecture, **stop
+    and escalate to the human.** Those decisions are reserved.
+
+  Wave 0 is platform substrate (Tasks 32–39). When Task 39 lands, the queue
+  intentionally stops — Wave A drafting requires human architectural input
+  (see `PLANNING/ROADMAP.md` §4).
+
 ## First Read
 
 Start here before editing:
+
+On `developmental-self-awareness-curriculum`, also read `PLANNING/ROADMAP.md`
+before selecting Wave A+ work.
 
 1. `README.md` - the short product thesis and minimal usage example.
 2. `docs/getting-started.md` - the user-facing walkthrough.
@@ -225,7 +273,12 @@ For training or testing curricula alongside the user:
 - Do not add AI-agent metadata directories inside this repo.
 - Do not commit runtime data or downloaded datasets.
 - Do not silently broaden scope from curriculum interfaces into model framework
-  design.
+  design. **(Relaxed on `developmental-self-awareness-curriculum` — see
+  Branch Check above. The introspection contract crosses this boundary
+  deliberately, via the `core/introspection.py` `Protocol`s. The relaxation
+  is narrow: explicit, versioned interfaces only. Do not write model
+  implementations on this branch — escalate architecture decisions to the
+  human.)**
 - Do not assume optional dependencies are installed.
 - Do not present a dataset-backed command as validated unless it actually ran.
 - If a task asks for generated node docs, run `scripts/generate_node_docs.py`

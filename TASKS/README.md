@@ -47,10 +47,10 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 33 | [33-introspection-contracts.md](33-introspection-contracts.md) | Python `Protocol`s for confidence / surprise / memory / routing / experts | ✅ complete |
 | 34 | [34-persistent-state-object.md](34-persistent-state-object.md) | Versioned cross-run `TrainingState` + engine wiring | ✅ complete |
 | 35 | [35-model-supplier-signature.md](35-model-supplier-signature.md) | Engine accepts `model` or model-factory callable | ✅ complete |
-| 36 | [36-environment-cohort-execution-types.md](36-environment-cohort-execution-types.md) | Dispatch for `environment` / `cohort` node types (stubs) | ⬜ pending |
-| 37 | [37-developmental-trace.md](37-developmental-trace.md) | Trace events: curves, surprise, memory, routing, expert events | ⬜ pending |
-| 38 | [38-sdk-validate-developmental.md](38-sdk-validate-developmental.md) | `curriculumkit-sdk validate` enforces developmental discipline | ⬜ pending |
-| 39 | [39-developmental-docs.md](39-developmental-docs.md) | Concepts pages, ADR index, AGENTS.md update, changelog | ⬜ pending |
+| 36 | [36-environment-cohort-execution-types.md](36-environment-cohort-execution-types.md) | Dispatch for `environment` / `cohort` node types (stubs) | ✅ complete |
+| 37 | [37-developmental-trace.md](37-developmental-trace.md) | Trace events: curves, surprise, memory, routing, expert events | ✅ complete |
+| 38 | [38-sdk-validate-developmental.md](38-sdk-validate-developmental.md) | `curriculumkit-sdk validate` enforces developmental discipline | ✅ complete |
+| 39 | [39-developmental-docs.md](39-developmental-docs.md) | Concepts pages, ADR index, AGENTS.md update, changelog | ✅ complete |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 
