@@ -42,6 +42,7 @@ import torch.nn.functional as F
 from torch.nn.utils import prune
 
 from core.exceptions import CallbackError
+from core.trace_events import emit_expert_event
 
 
 __all__ = [
@@ -366,6 +367,15 @@ def freeze_module(pattern: str) -> Callable:
                 "no parameter names matched the regex."
             )
         model._curriculum_frozen_params = tuple(matched)
+        trace = getattr(model, "_curriculum_trace_writer", None)
+        if trace is not None:
+            emit_expert_event(
+                trace,
+                stage=stage_id,
+                step=int(getattr(model, "_curriculum_trace_step", 0)),
+                kind="freeze",
+                expert_ids=matched,
+            )
         return model
 
     return _callback

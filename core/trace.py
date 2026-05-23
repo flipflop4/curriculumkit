@@ -6,22 +6,68 @@ from pathlib import Path
 from typing import Any
 
 
+DEVELOPMENTAL_TRACE_EVENT_FIELDS = {
+    "checkpoint_metric": ("type", "ts", "run_id", "stage", "step", "metric", "value"),
+    "surprise": ("type", "ts", "run_id", "stage", "step", "sample_id", "surprise_value"),
+    "memory_write": ("type", "ts", "run_id", "stage", "step", "provenance", "content_hash"),
+    "memory_read": ("type", "ts", "run_id", "stage", "step", "query_hash", "k", "hit_count"),
+    "routing_summary": (
+        "type",
+        "ts",
+        "run_id",
+        "stage",
+        "step",
+        "experts_active",
+        "weights",
+        "entropy",
+    ),
+    "expert_event": ("type", "ts", "run_id", "stage", "step", "kind", "expert_ids"),
+    "capability_check": ("type", "ts", "run_id", "stage", "required", "present", "missing"),
+    "developmental_curve_point": (
+        "type",
+        "ts",
+        "run_id",
+        "stage",
+        "checkpoint",
+        "metric",
+        "value",
+        "expected_shape",
+    ),
+}
+
+EXPERT_EVENT_KINDS = {"spawn", "prune", "merge", "freeze"}
+
+
 class TraceWriter:
-    def __init__(self, path: str | Path, append: bool = False):
+    def __init__(self, path: str | Path, append: bool = False, run_id: str | None = None):
         self.path = Path(path).expanduser()
+        self.run_id = run_id
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._handle = self.path.open("a" if append else "w", encoding="utf-8")
 
     def write(self, event: str, **payload: Any) -> None:
         row = {
             "event": event,
-            "timestamp_iso": datetime.now(UTC).isoformat(),
+            "timestamp_iso": _now(),
             **_jsonable(payload),
         }
-        self._handle.write(json.dumps(row, sort_keys=True) + "\n")
-        self._handle.flush()
+        self._write_row(row)
+
+    def write_developmental(self, event_type: str, **payload: Any) -> None:
+        if event_type not in DEVELOPMENTAL_TRACE_EVENT_FIELDS:
+            raise ValueError(f"Unknown developmental trace event type: {event_type}")
+        if self.run_id is None:
+            raise ValueError("Developmental trace events require trace.run_id.")
+        row = {
+            "type": event_type,
+            "ts": _now(),
+            "run_id": self.run_id,
+            **_jsonable(payload),
+        }
+        self._write_row(row)
 
     def start_run(self, run_id: str, config: dict) -> None:
+        self.run_id = run_id
         self.write("run_start", run_id=run_id, config=config)
 
     def start_stage(self, stage_index: int, stage_id: str, node_version: str) -> None:
@@ -66,6 +112,10 @@ class TraceWriter:
     def close(self) -> None:
         self._handle.close()
 
+    def _write_row(self, row: dict) -> None:
+        self._handle.write(json.dumps(row, sort_keys=True) + "\n")
+        self._handle.flush()
+
 
 def read_trace(path: str | Path) -> list[dict]:
     trace_path = Path(path).expanduser()
@@ -84,12 +134,12 @@ def summarise_trace(path: str | Path) -> dict | None:
     rows = read_trace(path)
     if not rows:
         return None
-    run_start = next((row for row in rows if row["event"] == "run_start"), None)
-    run_end = next((row for row in reversed(rows) if row["event"] == "run_end"), None)
+    run_start = next((row for row in rows if row.get("event") == "run_start"), None)
+    run_end = next((row for row in reversed(rows) if row.get("event") == "run_end"), None)
     stages = [
         row["stage_id"]
         for row in rows
-        if row["event"] == "stage_start"
+        if row.get("event") == "stage_start"
     ]
     run_id = run_start.get("run_id") if run_start else Path(path).parent.name
     return {
@@ -98,6 +148,10 @@ def summarise_trace(path: str | Path) -> dict | None:
         "stages": stages,
         "success": run_end.get("success") if run_end else None,
     }
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
 
 
 def _jsonable(value):

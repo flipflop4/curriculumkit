@@ -23,12 +23,24 @@ from core.exceptions import (
     CurriculumStageError,
     NodeExecutionTypeNotImplementedError,
 )
-from core.introspection import MissingCapabilityError, capabilities
+from core.introspection import (
+    MissingCapabilityError,
+    SupportsExpertTrace,
+    SupportsRoutingTrace,
+    capabilities,
+)
 from core.mix import MixDataset, MixNode, collate_mixed_samples
 from core.node_loader import load_node, split_version_pin
 from core.scheduler import StageScheduler
 from core.stage import StageResult
 from core.trace import TraceWriter, read_trace, summarise_trace
+from core.trace_events import (
+    emit_capability_check,
+    emit_checkpoint_metric,
+    emit_developmental_curve_point,
+    emit_expert_event,
+    emit_routing_summary,
+)
 from core.training_state import TrainingState, training_state_dir
 from sdk.config import resolve_cache_data_root, resolve_data_root
 
@@ -155,7 +167,11 @@ class CurriculumEngine:
         previous_checkpoint_path = resume_state["checkpoint_path"] if resume_state else None
 
         trace_path = _trace_path(root, run_id, trace_dir)
-        trace = None if trace_path is None else TraceWriter(trace_path, append=bool(resume_state))
+        trace = (
+            None
+            if trace_path is None
+            else TraceWriter(trace_path, append=bool(resume_state), run_id=run_id)
+        )
         if trace is not None:
             config = {
                 "stages": [_stage_id(stage) for stage in scheduler_items],
@@ -254,6 +270,27 @@ class CurriculumEngine:
                                 eval_result.primary_score,
                                 eval_result.threshold_met,
                             )
+                            emit_checkpoint_metric(
+                                trace,
+                                stage=node_id,
+                                step=epoch,
+                                metric=eval_result.primary_metric,
+                                value=eval_result.primary_score,
+                            )
+                            _emit_developmental_curve_point(
+                                trace,
+                                node,
+                                node_id,
+                                epoch,
+                                eval_result.primary_metric,
+                                eval_result.primary_score,
+                            )
+                            _emit_introspection_trace_events(
+                                trace,
+                                model,
+                                node_id,
+                                epoch,
+                            )
 
                         line = (
                             f"  Epoch {epoch:{width}d}/{max_epochs} | "
@@ -325,6 +362,9 @@ class CurriculumEngine:
                             break
 
                     if on_stage_complete is not None and stage_result is not None:
+                        if trace is not None:
+                            model._curriculum_trace_writer = trace
+                            model._curriculum_trace_step = stage_result.epochs_run
                         model, training_state = call_stage_callback_with_state(
                             on_stage_complete,
                             model,
@@ -582,7 +622,7 @@ def _resolve_resume(resume_from, root: Path, stages: list) -> dict | None:
     recorded = (
         loaded_state.completed_stages
         if loaded_state is not None
-        else [row["stage_id"] for row in rows if row["event"] == "stage_start"]
+        else [row["stage_id"] for row in rows if row.get("event") == "stage_start"]
     )
     requested = [_stage_id(stage) for stage in stages]
     if recorded and requested[: len(recorded)] != recorded:
@@ -590,7 +630,7 @@ def _resolve_resume(resume_from, root: Path, stages: list) -> dict | None:
     completed = (
         loaded_state.completed_stages
         if loaded_state is not None
-        else [row["stage_id"] for row in rows if row["event"] == "stage_end"]
+        else [row["stage_id"] for row in rows if row.get("event") == "stage_end"]
     )
     if checkpoint_path is None and completed:
         safe_stage = completed[-1].replace("/", "_")
@@ -668,23 +708,95 @@ def _check_introspection_requirements(
     trace: TraceWriter | None,
 ) -> None:
     required = set(node.get("introspection_required", []))
-    if not required:
-        return
     present = capabilities(model)
     missing = required - present
     if trace is not None:
-        trace.write(
-            "introspection_capabilities",
-            stage_id=node_id,
+        if required:
+            trace.write(
+                "introspection_capabilities",
+                stage_id=node_id,
+                required=sorted(required),
+                present=sorted(present),
+                missing=sorted(missing),
+            )
+        emit_capability_check(
+            trace,
+            stage=node_id,
             required=sorted(required),
             present=sorted(present),
             missing=sorted(missing),
         )
+    if not required:
+        return
     if missing:
         missing_text = ", ".join(sorted(missing))
         raise MissingCapabilityError(
             f"Stage {node_id} requires missing introspection capability: {missing_text}"
         )
+
+
+def _emit_developmental_curve_point(
+    trace: TraceWriter,
+    node: dict,
+    node_id: str,
+    checkpoint: int,
+    metric: str,
+    value: float,
+) -> None:
+    expected_curve = node.get("expected_curve") or {}
+    expected_shape = expected_curve.get("shape")
+    if expected_shape is None:
+        return
+    emit_developmental_curve_point(
+        trace,
+        stage=node_id,
+        checkpoint=checkpoint,
+        metric=metric,
+        value=value,
+        expected_shape=expected_shape,
+    )
+
+
+def _emit_introspection_trace_events(
+    trace: TraceWriter,
+    model,
+    node_id: str,
+    step: int,
+) -> None:
+    if isinstance(model, SupportsRoutingTrace):
+        routing = model.route_trace()
+        emit_routing_summary(
+            trace,
+            stage=node_id,
+            step=step,
+            experts_active=list(routing.get("experts_active", [])),
+            weights=list(routing.get("weights", [])),
+            entropy=float(routing.get("entropy", 0.0)),
+        )
+    if isinstance(model, SupportsExpertTrace):
+        expert_trace = model.expert_trace()
+        for event in _expert_events_from_trace(expert_trace):
+            emit_expert_event(trace, stage=node_id, step=step, **event)
+
+
+def _expert_events_from_trace(expert_trace: dict) -> list[dict]:
+    events = []
+    for event in expert_trace.get("events", []):
+        kind = event.get("kind")
+        expert_ids = event.get("expert_ids", [])
+        if kind is not None:
+            events.append({"kind": kind, "expert_ids": list(expert_ids)})
+    aliases = {
+        "spawned_this_step": "spawn",
+        "pruned_this_step": "prune",
+        "merged_this_step": "merge",
+        "frozen_this_step": "freeze",
+    }
+    for key, kind in aliases.items():
+        expert_ids = expert_trace.get(key, [])
+        if expert_ids:
+            events.append({"kind": kind, "expert_ids": list(expert_ids)})
+    return events
 
 
 def _update_training_state(
