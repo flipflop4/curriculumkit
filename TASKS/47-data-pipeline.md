@@ -1,6 +1,6 @@
 # Task 47 — Data Pipeline
 
-**Status:** ⬜ pending
+**Status:** ✅ complete
 **Wave:** A
 **Branch:** `developmental-self-awareness-curriculum`
 **Prerequisites:** Task 46 (training script defines the expected `data-dir` layout). Cloud storage or local disk with ≥ 10 GB free.

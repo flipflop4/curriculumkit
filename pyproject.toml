@@ -21,6 +21,9 @@ packages = ["adapters", "core", "curriculumkit", "sdk"]
 [project.scripts]
 curriculumkit-sdk = "sdk.cli:main"
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
 [project.optional-dependencies]
 dev = [
     "mkdocs-material>=9.0",
@@ -46,4 +49,11 @@ multimodal = [
 # Optional so the curriculum engine itself stays pure-PyTorch.
 analysis = [
     "matplotlib>=3.5",
+]
+# Wave A Phase 2 training and data pipeline.
+# bitsandbytes is CUDA-only; install via pip install curriculumkit[train] on GPU machines.
+train = [
+    "bitsandbytes>=0.43",
+    "datasets>=2.0",
+    "sympy>=1.12",
 ]

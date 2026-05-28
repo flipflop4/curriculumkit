@@ -1,6 +1,6 @@
 # Task 46 — Phase 2 Training Script
 
-**Status:** ⬜ pending
+**Status:** ✅ complete
 **Wave:** A
 **Branch:** `developmental-self-awareness-curriculum`
 **Prerequisites:** Task 45 (MICRO scale config). `bitsandbytes` installable in the environment.
@@ -98,7 +98,16 @@ Name the files `ckpt_{bytes_seen:013d}.pt`. Keep the last 5; keep every 5th goin
 
 **Data stream:** iterate over files in `--data-dir/{lang,vision,math,code}/` as raw byte files. For each sequence: take `max_patches × patch_size` bytes (= 4096 bytes), convert to `torch.long` byte IDs. The target is the input shifted by one byte. Mix domains in the proportion `lang:vision:math:code = 60:10:10:20` by bytes (matches the data volume proportions in `PLANNING/wave_a_phase2_plan_review.md`).
 
-**Probe invocation:** `run_probes()` calls each probe script's `main()` function directly (not via subprocess) and writes results to `out_dir/probes/step_{step}/`. It catches exceptions per-probe so one failing probe does not abort the checkpoint.
+**Probe invocation:** `run_probes()` calls each probe's entry point directly (not via subprocess) and writes results to `out_dir/probes/step_{step}/`. It catches exceptions per-probe so one failing probe does not abort the checkpoint. The actual entry points are:
+
+```python
+from probes.calibration import run_calibration_probe   # (model, samples, *, trace, stage, checkpoint)
+from probes.voe import run_voe_probe                   # (model, lewm, possible_clips, impossible_clips, *, trace, stage, checkpoint)
+from probes.source_monitoring import run_source_monitoring_probe  # (model, injected_facts, novel_facts, *, trace, stage, checkpoint)
+from core.trace_summary import render_summary          # (trace_path, output_dir)
+```
+
+None of the probe modules have a `main()` function — call these directly. Each probe requires a `TraceWriter` instance (from `core.trace`) passed as `trace=`; use the same writer as the main training loop so probe events land in the same trace file.
 
 ## `scripts/prepare_lewm.py` spec
 

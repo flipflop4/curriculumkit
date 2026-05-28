@@ -13,6 +13,9 @@ Frame format: float32 in [0, 1], shape (T, 1, H, W).
 
 from __future__ import annotations
 
+from typing import Iterator
+
+import numpy as np
 import torch
 
 
@@ -46,6 +49,28 @@ def make_clip(
         frames.append(_render(frame_size, x, start_y))
         x += velocity
     return torch.stack(frames, dim=0)
+
+
+def generate_clips(
+    n_clips: int,
+    n_frames: int = 8,
+    height: int = 64,
+    width: int = 64,
+) -> Iterator[np.ndarray]:
+    """Yield synthetic clips as (T, H, W) uint8 numpy arrays.
+
+    Alternates between possible (constant velocity) and impossible (teleport)
+    clips so the dataset is balanced.
+    """
+    for i in range(n_clips):
+        clip = make_clip(
+            impossible=(i % 2 == 0),
+            frame_size=height,
+            timesteps=n_frames,
+            seed=i,
+        )
+        arr = (clip.squeeze(1).numpy() * 255).clip(0, 255).astype(np.uint8)
+        yield arr
 
 
 def make_dataset(
