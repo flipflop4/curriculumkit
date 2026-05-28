@@ -23,7 +23,7 @@ Wave A planning documents:
 | Wave | Title | Status | Next Action |
 |------|-------|--------|-------------|
 | 0 | Platform substrate | ✅ done (8/8) | Stop for Wave A input |
-| A | Measurement primitives | ✅ Phase 1 done (5/5); 🔄 Phase 2 in progress (Tasks 45–47 ✅, Task 48 pending) | Provision cloud GPU; run Task 48 |
+| A | Measurement primitives | ✅ Phase 1 done (5/5); 🔄 Phase 2 in progress (Tasks 45–47 ✅, Task 48 pending) | Prepare data locally; run Task 48 on local RTX 2080 |
 | B | World model + metacognition + content | ⏳ planned | Drafted after Wave A delivers measurement |
 | C | Persistent memory substrate | ⏳ planned | After Wave B baseline exists |
 | D | Social school in simulation | ⏳ planned | Needs cohort + persistent state mature |
@@ -211,4 +211,5 @@ Recording these here so they don't disappear. Each one is a candidate for a futu
 - 2026-05-27: Wave A Phase 1 complete (Tasks 40–44). Base model, calibration probe, VoE probe, source-monitoring probe, and trace summarizer all implemented and tested against the `tiny` model on local hardware. Phase 2 (rented-GPU training run on `wave_a` scale) deferred until budget lands.
 - 2026-05-28: Phase 2 replanned as budget-constrained run. New `micro` scale (hidden_dim=768, ~120–150M params), 5B bytes of data, single A100 40GB or RTX 4090, estimated $20–100. Tasks 45–48 created. Execution plan: `PLANNING/wave_a_phase2_plan_review.md`.
 - 2026-05-28: Task 45 complete. `ModelScale.MICRO` added to `models/config.py`. MoE bf16 dtype cast bug fixed in `models/loop_block.py`. MICRO smoke tests added (CPU + GPU bf16). 373/373 tests pass.
-- 2026-05-28: Tasks 46–47 complete. `scripts/train_wave_a.py` (INT8 Adam, gradient checkpointing, probe invocation, 10-step smoke-test passes on A100), `scripts/prepare_lewm.py`, and four data-pipeline scripts (`prepare_{lang,vision,math,code}.py`, `validate_data.py`) written. `pytest -q` → 375/375 pass.
+- 2026-05-28: Tasks 46–47 complete. `scripts/train_wave_a.py` (INT8 Adam, gradient checkpointing, probe invocation, 10-step smoke-test passes on RTX 2080 Max-Q), `scripts/prepare_lewm.py`, and four data-pipeline scripts (`prepare_{lang,vision,math,code}.py`, `validate_data.py`) written. `pytest -q` → 375/375 pass.
+- 2026-05-28: Task 48 updated — full 5B-byte run targets local RTX 2080 Max-Q, not rented cloud GPU. Use `--dtype fp16` (Turing lacks native bf16 tensor cores). Cloud GPU is not in plan until funded run on 8×H100.
