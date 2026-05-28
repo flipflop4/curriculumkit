@@ -42,3 +42,8 @@ multimodal = [
     "pillow>=10.0",
     "av>=12.0",
 ]
+# Used by core/trace_summary.py (Task 44 — Wave A routing/depth/MAG analysis).
+# Optional so the curriculum engine itself stays pure-PyTorch.
+analysis = [
+    "matplotlib>=3.5",
+]

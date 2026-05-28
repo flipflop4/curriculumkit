@@ -8,3 +8,4 @@
 | [004: Model Supplier Signature](004-model-supplier-signature.md) | Accepted | `curriculumkit.run()` accepts either a model instance or a callable model factory. |
 | [005: Execution Type Dispatch](005-execution-type-dispatch.md) | Accepted | `node_execution_type` reserves dataset, generator, environment, and cohort paths, with Wave 0 stubs for environment and cohort. |
 | [006: Developmental Trace Events](006-developmental-trace-events.md) | Accepted | Developmental evidence is written as append-only JSONL rows with stable event types. |
+| [007: Wave A Base Model Architecture](007-wave-a-model-architecture.md) | Accepted | The Wave A model is a five-component synthesis: BLT byte I/O + recurrent-depth Loop + fine-grained MoE + Mamba-2 stripe + Titans MAG memory. |

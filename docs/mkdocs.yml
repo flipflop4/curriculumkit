@@ -61,6 +61,7 @@ nav:
     - Training State: concepts/training-state.md
     - Execution Types: concepts/execution-types.md
     - Trace Events: concepts/trace-logging.md
+    - Wave A Base Model: concepts/wave-a-model.md
     - ADRs: adr/README.md
   - Node Registry:
     - All Nodes: nodes/index.md
