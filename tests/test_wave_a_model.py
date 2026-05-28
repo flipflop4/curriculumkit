@@ -1,4 +1,4 @@
-"""Smoke test for the Wave A base model at "tiny" scale.
+"""Smoke test for the Wave A base model at "tiny" and "micro" scales.
 
 Verifies the model instantiates, forward-passes, and satisfies all six
 introspection protocols with non-trivial (non-zero, finite, correct shape)
@@ -7,6 +7,7 @@ outputs. Runs on CPU in well under 60 seconds.
 
 from __future__ import annotations
 
+import pytest
 import torch
 
 from core.introspection import (
@@ -166,3 +167,80 @@ def test_unroll_count_recorded() -> None:
     with torch.no_grad():
         model(byte_ids, unrolls=3)
     assert model.loop.last_unroll_count == 3
+
+
+# ---------------------------------------------------------------------------
+# MICRO scale smoke tests (CPU)
+# ---------------------------------------------------------------------------
+
+
+def _micro_model() -> WaveAModel:
+    cfg = WaveAConfig.from_scale(ModelScale.MICRO)
+    cfg.max_patches = 32
+    cfg.loop_blocks = 2
+    cfg.prelude_layers = 1
+    cfg.coda_layers = 1
+    cfg.train_unrolls = 2
+    return WaveAModel(cfg)
+
+
+def test_micro_model_instantiates() -> None:
+    model = _micro_model()
+    params = sum(p.numel() for p in model.parameters())
+    assert params > 100_000, f"too few params: {params}"
+
+
+def test_micro_forward_pass_returns_logits() -> None:
+    model = _micro_model()
+    byte_ids = torch.randint(0, model.cfg.vocab_size, (2, 32), dtype=torch.long)
+    with torch.no_grad():
+        logits = model(byte_ids)
+    assert logits.shape == (2, 32, model.cfg.vocab_size)
+    assert torch.isfinite(logits).all()
+
+
+def test_micro_supports_all_six_protocols() -> None:
+    model = _micro_model()
+    assert isinstance(model, SupportsConfidence)
+    assert isinstance(model, SupportsSurprise)
+    assert isinstance(model, SupportsMemoryRead)
+    assert isinstance(model, SupportsMemoryWrite)
+    assert isinstance(model, SupportsRoutingTrace)
+    assert isinstance(model, SupportsExpertTrace)
+    caps = capabilities(model)
+    assert caps == set(INTROSPECTION_PROTOCOLS)
+
+
+def test_micro_predict_confidence_shape() -> None:
+    model = _micro_model()
+    byte_ids = torch.randint(0, model.cfg.vocab_size, (3, 32), dtype=torch.long)
+    confidence = model.predict_confidence(byte_ids)
+    assert confidence.shape == (3,)
+    assert (confidence >= 0).all() and (confidence <= 1).all()
+
+
+def test_micro_estimate_surprise_non_negative() -> None:
+    model = _micro_model()
+    byte_ids = torch.randint(0, model.cfg.vocab_size, (2, 32), dtype=torch.long)
+    surprise = model.estimate_surprise(byte_ids)
+    assert surprise.shape == (2,)
+    assert (surprise >= 0).all()
+    assert surprise.sum().item() > 0
+
+
+# ---------------------------------------------------------------------------
+# MICRO scale GPU forward-pass (bf16) — skipped when CUDA unavailable
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA not available")
+def test_micro_forward_pass_gpu_bf16() -> None:
+    """Verify MICRO fits in VRAM at bf16 without OOM (no gradient checkpointing needed for fwd)."""
+    cfg = WaveAConfig.from_scale(ModelScale.MICRO)
+    model = WaveAModel(cfg).to(torch.bfloat16).cuda()
+    # (1 sequence, 16 patches × 4 bytes) = flat shape (1, 64)
+    byte_ids = torch.randint(0, cfg.vocab_size, (1, 64), dtype=torch.long).cuda()
+    with torch.no_grad():
+        logits = model(byte_ids)
+    assert logits.shape == (1, 64, cfg.vocab_size)
+    assert torch.isfinite(logits.float()).all()

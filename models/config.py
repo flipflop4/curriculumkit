@@ -8,6 +8,7 @@ class ModelScale(str, Enum):
     """Wave A scale switch — tiny for local dev, wave_a for the rented training run."""
 
     TINY = "tiny"
+    MICRO = "micro"
     WAVE_A = "wave_a"
 
 
@@ -67,6 +68,18 @@ class WaveAConfig:
                 train_unrolls=4,
                 max_unrolls=16,
                 memory_hidden_dim=256,
+            )
+        if scale_enum is ModelScale.MICRO:
+            return cls(
+                scale=ModelScale.MICRO,
+                hidden_dim=768,
+                n_heads=8,
+                num_experts=8,
+                top_k_experts=2,
+                expert_hidden_dim=1536,
+                train_unrolls=6,
+                max_unrolls=24,
+                memory_hidden_dim=768,
             )
         if scale_enum is ModelScale.WAVE_A:
             return cls(

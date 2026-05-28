@@ -57,7 +57,7 @@ class FineGrainedMoE(nn.Module):
         # x: (B, P, H). Flatten tokens for routing.
         batch, patches, hidden = x.shape
         flat = x.reshape(-1, hidden)                                     # (T, H)
-        logits = self.router(flat) + self.balance_bias.unsqueeze(0)       # (T, E)
+        logits = self.router(flat) + self.balance_bias.to(flat.dtype).unsqueeze(0)  # (T, E)
         weights, expert_idx = torch.topk(logits, self.cfg.top_k_experts, dim=-1)
         weights = F.softmax(weights, dim=-1)                              # (T, K)
 

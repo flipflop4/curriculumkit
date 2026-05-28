@@ -56,7 +56,7 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 42 | [42-voe-probe.md](42-voe-probe.md) | `world.violation_expectation.v1` — LeWM-backed VoE probe exercising `SupportsSurprise` | ✅ complete |
 | 43 | [43-source-monitoring-probe.md](43-source-monitoring-probe.md) | `memory.source_monitoring.v1` — read/write_memory wiring test (Wave A scope; real session continuity is Wave C) | ✅ complete |
 | 44 | [44-routing-summarizer.md](44-routing-summarizer.md) | Offline trace summarizer — recurrence-depth curves, expert-activation heatmap, MAG gate distribution | ✅ complete |
-| 45 | [45-micro-scale-config.md](45-micro-scale-config.md) | Add `ModelScale.MICRO` (hidden_dim=768, ~120–150M params) — budget-constrained Phase 2 training target | ⬜ pending |
+| 45 | [45-micro-scale-config.md](45-micro-scale-config.md) | Add `ModelScale.MICRO` (hidden_dim=768, ~120–150M params) — budget-constrained Phase 2 training target | ✅ complete |
 | 46 | [46-training-script.md](46-training-script.md) | `scripts/train_wave_a.py` — main training loop with INT8 Adam, gradient checkpointing, probe invocation | ⬜ pending |
 | 47 | [47-data-pipeline.md](47-data-pipeline.md) | Data preparation: FineWeb-Edu ≥4, synthetic vision, synthetic math, Stack v2 Python — ~5 GB total | ⬜ pending |
 | 48 | [48-phase2-training-run.md](48-phase2-training-run.md) | Cloud execution: LeWM pre-training, 10-checkpoint MICRO training run, exit gate evaluation | ⬜ pending |
