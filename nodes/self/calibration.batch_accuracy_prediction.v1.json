@@ -1,0 +1,44 @@
+{
+  "id": "self.calibration.batch_accuracy_prediction.v1",
+  "version": "1.0.0",
+  "modality": "meta",
+  "dataset_adapter": "_stub.environment",
+  "transforms": [],
+  "input_schema": {
+    "shape": [1],
+    "dtype": "int64",
+    "range": [0, 255]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "interactive",
+  "evaluation": {
+    "metric": "expected_calibration_error",
+    "threshold": 0.1
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "CC-BY-4.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "category": "developmental",
+  "loop": "metacognitive",
+  "loop_step": "estimate",
+  "knowledge_domain": "none",
+  "induced_capability": "predict_own_batch_accuracy_before_seeing_labels",
+  "near_train": ["self.calibration.batch_accuracy_prediction.v1"],
+  "far_transfer": [
+    "self.calibration.action_selection.v1",
+    "self.abstention.under_uncertainty.v1"
+  ],
+  "expected_curve": {
+    "metric": "calibration_quality",
+    "shape": "monotonic_rise",
+    "checkpoints": [0, 10000, 50000, 200000]
+  },
+  "shortcut_risk": "model_predicts_constant_confidence_uncorrelated_with_actual_accuracy",
+  "regression_probe": "self.calibration.batch_accuracy_prediction.v1",
+  "introspection_required": ["predict_confidence"],
+  "node_execution_type": "environment",
+  "requires_model_factory": false
+}

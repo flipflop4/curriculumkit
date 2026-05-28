@@ -1,0 +1,46 @@
+{
+  "id": "memory.source_monitoring.v1",
+  "version": "1.0.0",
+  "modality": "memory",
+  "dataset_adapter": "_stub.environment",
+  "transforms": [],
+  "input_schema": {
+    "shape": [128],
+    "dtype": "uint8",
+    "range": [0, 255]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "interactive",
+  "evaluation": {
+    "metric": "source_discrimination_auc",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "CC-BY-4.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "category": "developmental",
+  "loop": "memory",
+  "loop_step": "retrieve",
+  "knowledge_domain": "none",
+  "induced_capability": "distinguish_stored_from_earlier_session_vs_inferred_now",
+  "near_train": [
+    "memory.source_monitoring.v1"
+  ],
+  "far_transfer": [
+    "memory.contradiction_revision.v1",
+    "memory.episodic_session_continuity.v1"
+  ],
+  "expected_curve": {
+    "metric": "source_discrimination_signal_present",
+    "shape": "step_change",
+    "checkpoints": [0, 10000, 50000, 200000]
+  },
+  "shortcut_risk": "wave_a_only_verifies_signal_existence_not_session_continuity_which_is_wave_c_work_real_persistent_memory_is_simulated_via_in_run_writes",
+  "regression_probe": "memory.source_monitoring.v1",
+  "introspection_required": ["read_memory", "write_memory"],
+  "node_execution_type": "environment",
+  "requires_model_factory": false
+}

@@ -45,11 +45,15 @@ def _patch_stage(monkeypatch, node: dict) -> None:
 
 
 def test_shipped_nodes_default_to_dataset_execution_type() -> None:
+    # Developmental probe nodes (Wave A onwards) are deliberately environment-typed
+    # and exercise the dispatch stubs added in Task 36.
     for path in sorted((ROOT / "nodes").glob("**/*.json")):
         if path.name == "schema.json":
             continue
         with path.open("r", encoding="utf-8") as handle:
             node = json.load(handle)
+        if node.get("category") == "developmental":
+            continue
         assert node.get("node_execution_type", "dataset") == "dataset"
 
 

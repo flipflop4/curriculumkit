@@ -1,0 +1,44 @@
+{
+  "id": "world.violation_expectation.v1",
+  "version": "1.0.0",
+  "modality": "vision",
+  "dataset_adapter": "_stub.environment",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 1, 16, 16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "interactive",
+  "evaluation": {
+    "metric": "voe_separation",
+    "threshold": 0.05
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "CC-BY-4.0",
+  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "category": "developmental",
+  "loop": "prediction",
+  "loop_step": "surprise",
+  "knowledge_domain": "physics_intuitive",
+  "induced_capability": "detect_physical_implausibility_in_short_video_clips",
+  "near_train": [],
+  "far_transfer": [
+    "world.object_permanence.occlusion.v1",
+    "world.contact_causality.synthetic3d.v1"
+  ],
+  "expected_curve": {
+    "metric": "voe_separation",
+    "shape": "monotonic_rise",
+    "checkpoints": [0, 10000, 50000, 200000]
+  },
+  "shortcut_risk": "frame_continuity_heuristic_without_3d_or_temporal_model",
+  "regression_probe": "world.violation_expectation.v1",
+  "introspection_required": ["estimate_surprise"],
+  "node_execution_type": "environment",
+  "requires_model_factory": false
+}

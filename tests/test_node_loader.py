@@ -133,10 +133,17 @@ def test_load_node_returns_taxonomy_when_present() -> None:
 
 
 def test_all_shipped_nodes_carry_category_and_phase() -> None:
+    # Developmental nodes (Wave A onwards) use the two-axis loop / knowledge_domain
+    # discipline plus expected_curve instead of the older `phase` enum, which is
+    # why `phase` is optional in the schema. Older categories still carry it.
     for path in sorted((ROOT / "nodes").glob("**/*.json")):
         if path.name == "schema.json":
             continue
         with path.open("r", encoding="utf-8") as handle:
             node = json.load(handle)
         assert "category" in node, f"{path} missing category"
+        if node.get("category") == "developmental":
+            assert "loop" in node, f"{path} missing developmental loop"
+            assert "knowledge_domain" in node, f"{path} missing knowledge_domain"
+            continue
         assert "phase" in node, f"{path} missing phase"
