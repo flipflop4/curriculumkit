@@ -1,0 +1,68 @@
+# Task 45 — MICRO Scale Config
+
+**Status:** ⬜ pending
+**Wave:** A
+**Branch:** `developmental-self-awareness-curriculum`
+**Prerequisites:** Task 40 complete. `pytest -q` → 365/365.
+
+## Goal
+
+Add `ModelScale.MICRO` to `models/config.py` as the training target for the budget-constrained Phase 2 run (see `PLANNING/wave_a_phase2_plan_review.md`). Verify that the MICRO-scale model forward-passes on 8GB VRAM without OOM using gradient checkpointing.
+
+MICRO sits between TINY (local smoke-test) and WAVE_A (full funded run). It uses the same topology — same Prelude/Loop/Coda decomposition, same MoE structure, same halting head — only dimensions shrink.
+
+## Changes
+
+### `models/config.py`
+
+Add the enum value and the `from_scale` branch:
+
+```python
+class ModelScale(str, Enum):
+    TINY   = "tiny"
+    MICRO  = "micro"   # ← new
+    WAVE_A = "wave_a"
+```
+
+```python
+if scale_enum is ModelScale.MICRO:
+    return cls(
+        scale=ModelScale.MICRO,
+        hidden_dim=768,
+        n_heads=8,
+        num_experts=8,
+        top_k_experts=2,
+        expert_hidden_dim=1536,
+        train_unrolls=6,
+        max_unrolls=24,
+        memory_hidden_dim=768,
+    )
+```
+
+Estimated parameter count: ~120–150M total, ~60M active (top-2 of 8 experts per loop block, 6 blocks, 4 prelude + 4 coda layers at hidden_dim=768).
+
+### `tests/test_wave_a_model.py`
+
+Extend any parametrised scale tests to include `ModelScale.MICRO`. The MICRO model must pass the same smoke-test assertions as TINY: instantiation, forward pass, all six introspection contracts return non-trivial tensors. CPU-only is acceptable for the test suite.
+
+## Memory budget — 8GB VRAM
+
+With gradient checkpointing enabled:
+
+| Item | Size |
+|------|------|
+| Weights bf16 | ~300 MB |
+| Gradients fp16 | ~300 MB |
+| INT8 Adam states (bitsandbytes) | ~300 MB |
+| Activations (checkpointed, 6 Loop blocks × 4 unrolls) | ~400–600 MB |
+| **Total** | **~1.4–1.5 GB** |
+
+This fits comfortably in 8GB VRAM at micro-batch=1. The MICRO forward pass should be verified on the local machine before the cloud training run is provisioned.
+
+## Done when
+
+- `WaveAConfig.from_scale(ModelScale.MICRO)` returns a config with the values above.
+- `WaveAModel(WaveAConfig.from_scale("micro"))` instantiates without error on CPU.
+- If a CUDA device is available locally: forward pass on a single micro-batch of shape `(1, 16, 4)` byte IDs (1 sequence, 16 patches, 4 bytes/patch) completes without OOM at bf16 with gradient checkpointing.
+- `pytest -q` → all tests pass (same count as before, no regressions).
+- `ruff check .` → clean.

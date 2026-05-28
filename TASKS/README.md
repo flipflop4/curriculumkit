@@ -51,10 +51,21 @@ Each document is self-contained: an agent reading it cold should have enough con
 | 37 | [37-developmental-trace.md](37-developmental-trace.md) | Trace events: curves, surprise, memory, routing, expert events | ✅ complete |
 | 38 | [38-sdk-validate-developmental.md](38-sdk-validate-developmental.md) | `curriculumkit-sdk validate` enforces developmental discipline | ✅ complete |
 | 39 | [39-developmental-docs.md](39-developmental-docs.md) | Concepts pages, ADR index, AGENTS.md update, changelog | ✅ complete |
+| 40 | [40-base-model.md](40-base-model.md) | Wave A base model: BLT I/O + recurrent-depth MoE Loop + Mamba-2 stripe + Titans MAG. tiny/wave_a scale switch | ✅ complete |
+| 41 | [41-calibration-probe.md](41-calibration-probe.md) | `self.calibration.batch_accuracy_prediction.v1` — ECE probe exercising `SupportsConfidence` | ✅ complete |
+| 42 | [42-voe-probe.md](42-voe-probe.md) | `world.violation_expectation.v1` — LeWM-backed VoE probe exercising `SupportsSurprise` | ✅ complete |
+| 43 | [43-source-monitoring-probe.md](43-source-monitoring-probe.md) | `memory.source_monitoring.v1` — read/write_memory wiring test (Wave A scope; real session continuity is Wave C) | ✅ complete |
+| 44 | [44-routing-summarizer.md](44-routing-summarizer.md) | Offline trace summarizer — recurrence-depth curves, expert-activation heatmap, MAG gate distribution | ✅ complete |
+| 45 | [45-micro-scale-config.md](45-micro-scale-config.md) | Add `ModelScale.MICRO` (hidden_dim=768, ~120–150M params) — budget-constrained Phase 2 training target | ⬜ pending |
+| 46 | [46-training-script.md](46-training-script.md) | `scripts/train_wave_a.py` — main training loop with INT8 Adam, gradient checkpointing, probe invocation | ⬜ pending |
+| 47 | [47-data-pipeline.md](47-data-pipeline.md) | Data preparation: FineWeb-Edu ≥4, synthetic vision, synthetic math, Stack v2 Python — ~5 GB total | ⬜ pending |
+| 48 | [48-phase2-training-run.md](48-phase2-training-run.md) | Cloud execution: LeWM pre-training, 10-checkpoint MICRO training run, exit gate evaluation | ⬜ pending |
 
 Update status: ⬜ pending → 🔄 in progress → ✅ complete → ❌ blocked
 
 > **Phase 4 (Tasks 32–39) lives on the `developmental-self-awareness-curriculum` branch.** Different guardrails — see `HANDOFF-DEVELOPMENTAL-HARNESS.md`. Wave 0 stops at Task 39 for human input before Wave A.
+>
+> **Wave A (Tasks 40–44)** delivers the Phase 1 (local) implementation of the base model and the four measurement probes. **Tasks 45–48** are the budget-constrained Phase 2: MICRO scale config, training script, data pipeline, and the cloud training run itself. See `PLANNING/wave_a_phase2_plan_review.md`.
 
 ---
 
