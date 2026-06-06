@@ -30,6 +30,9 @@ htmlcov/
 .nox/
 .pyre/
 .hypothesis/
+.agents/
+.claude/
+.codex/
 RUNBOOK.local.md
 PAPERS_AND_REPOS/
 PLANNING/
