@@ -22,12 +22,16 @@ import curriculumkit
 from adapters.registry import get_adapter
 from adapters.synthetic_adapter import (
     BooleanLogicAdapter,
+    BudgetAwareClassificationAdapter,
     CompareCountsAdapter,
+    ConsistencyUnderPermutationAdapter,
     CopycatAnalogyAdapter,
     DelayedRecallAdapter,
     EstimateCountAdapter,
     FewShotEpisodeAdapter,
+    FlagInconsistentExamplesAdapter,
     InductionRuleAdapter,
+    MinimumEvidenceAdapter,
     NBackAdapter,
     NextEventPredictionAdapter,
     PeriodicityDetectionAdapter,
@@ -115,6 +119,10 @@ NEW_NODE_CASES = [
     (NextEventPredictionAdapter, ("temporal", "next_event_prediction.v1.json")),
     (CopycatAnalogyAdapter, ("analogy", "copycat.v1.json")),
     (InductionRuleAdapter, ("analogy", "induction_rule_from_examples.v1.json")),
+    (MinimumEvidenceAdapter, ("resource", "minimum_evidence.v1.json")),
+    (BudgetAwareClassificationAdapter, ("resource", "budget_aware_classification.v1.json")),
+    (FlagInconsistentExamplesAdapter, ("recovery", "flag_inconsistent_examples.v1.json")),
+    (ConsistencyUnderPermutationAdapter, ("commitment", "consistency_under_permutation.v1.json")),
 ]
 
 
@@ -351,6 +359,10 @@ def test_get_adapter_resolves_all_synthetic_keys() -> None:
         ("synthetic.next_event_prediction", NextEventPredictionAdapter),
         ("synthetic.copycat_analogy", CopycatAnalogyAdapter),
         ("synthetic.induction_rule", InductionRuleAdapter),
+        ("synthetic.minimum_evidence", MinimumEvidenceAdapter),
+        ("synthetic.flag_inconsistent_examples", FlagInconsistentExamplesAdapter),
+        ("synthetic.budget_aware_classification", BudgetAwareClassificationAdapter),
+        ("synthetic.consistency_under_permutation", ConsistencyUnderPermutationAdapter),
     ]
     for key, expected_cls in cases:
         spec = {"id": "test.node", "version": "0.0.0", "dataset_adapter": key}
@@ -609,6 +621,331 @@ def test_induction_rule_examples_satisfy_rule() -> None:
 # ---- End-to-end engine smoke for each new node ---------------------------
 
 
+# ---- resource.minimum_evidence ------------------------------------------
+
+
+def test_minimum_evidence_shape_and_target_range() -> None:
+    adapter = _build_adapter(
+        MinimumEvidenceAdapter, ("resource", "minimum_evidence.v1.json")
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 16)
+    # Bits must be exactly 0.0 or 1.0.
+    assert torch.all((batch["observation"] == 0.0) | (batch["observation"] == 1.0))
+    # Targets land in [1, sequence_length).
+    targets = _sample_targets(adapter, 256)
+    assert all(1 <= t < 16 for t in targets)
+
+
+def test_minimum_evidence_target_class_coverage() -> None:
+    adapter = _build_adapter(
+        MinimumEvidenceAdapter, ("resource", "minimum_evidence.v1.json")
+    )
+    targets = _sample_targets(adapter, 2048)
+    # All 15 valid changepoint positions should appear at least once.
+    assert set(targets) == set(range(1, 16))
+
+
+def test_minimum_evidence_post_change_bits_biased_toward_class() -> None:
+    # For 128 train samples, the post-change bits should be biased toward
+    # ``true_class`` at roughly the configured signal_strength. Allowing a
+    # generous +/- 0.1 margin so the test stays stable across seeds.
+    adapter = _build_adapter(
+        MinimumEvidenceAdapter, ("resource", "minimum_evidence.v1.json")
+    )
+    matches = 0
+    total = 0
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        c = sample.metadata["true_class"]
+        k = sample.metadata["changepoint"]
+        post = sample.observation[k:]
+        matches += int((post == float(c)).sum().item())
+        total += int(post.numel())
+    rate = matches / total
+    expected = 0.85
+    assert abs(rate - expected) < 0.1, (rate, expected)
+
+
+# ---- recovery.flag_inconsistent_examples --------------------------------
+
+
+def test_flag_inconsistent_examples_shape_and_target_range() -> None:
+    adapter = _build_adapter(
+        FlagInconsistentExamplesAdapter,
+        ("recovery", "flag_inconsistent_examples.v1.json"),
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 9, 12)
+    # Every row is a one-hot vector (sums to 1 along the alphabet axis).
+    assert torch.allclose(batch["observation"].sum(dim=-1), torch.ones(4, 9))
+    targets = _sample_targets(adapter, 256)
+    assert all(0 <= t < 4 for t in targets)
+
+
+def test_flag_inconsistent_corruption_is_actually_corrupted() -> None:
+    # For 128 samples, the example at ``corrupt_idx`` must have y != y_correct
+    # and all other examples must have y == y_correct. This catches the
+    # failure mode where the generator forgets to corrupt anything or
+    # corrupts the wrong slot.
+    adapter = _build_adapter(
+        FlagInconsistentExamplesAdapter,
+        ("recovery", "flag_inconsistent_examples.v1.json"),
+    )
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        corrupt_idx = sample.metadata["corrupt_idx"]
+        for j, ex in enumerate(sample.metadata["examples"]):
+            if j == corrupt_idx:
+                assert ex["y"] != ex["y_correct"]
+            else:
+                assert ex["y"] == ex["y_correct"]
+
+
+def test_flag_inconsistent_full_index_coverage_and_balance() -> None:
+    adapter = _build_adapter(
+        FlagInconsistentExamplesAdapter,
+        ("recovery", "flag_inconsistent_examples.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1, 2, 3}
+    assert _max_class_share(targets) < 0.60
+
+
+def test_flag_inconsistent_rule_row_is_well_formed() -> None:
+    # Row 0 of the observation encodes rule_idx as a one-hot in the first
+    # ``len(RULES)`` positions; the rest of the alphabet axis is zero.
+    adapter = _build_adapter(
+        FlagInconsistentExamplesAdapter,
+        ("recovery", "flag_inconsistent_examples.v1.json"),
+    )
+    sample = adapter.get_sample("train", 0)
+    rule_row = sample.observation[0]
+    rule_idx = sample.metadata["rule_idx"]
+    num_rules = len(FlagInconsistentExamplesAdapter.RULES)
+    assert rule_row[rule_idx].item() == 1.0
+    # Only one position is hot.
+    assert rule_row.sum().item() == 1.0
+    # The hot position is within the rule sub-band.
+    assert rule_idx < num_rules
+
+
+# ---- resource.budget_aware_classification -------------------------------
+
+
+def test_budget_aware_shape_and_target_range() -> None:
+    adapter = _build_adapter(
+        BudgetAwareClassificationAdapter,
+        ("resource", "budget_aware_classification.v1.json"),
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    # num_classes (16) + len(noise_levels) (3) = 19
+    assert batch["observation"].shape == (4, 19)
+    targets = _sample_targets(adapter, 256)
+    assert all(0 <= t < 16 for t in targets)
+
+
+def test_budget_aware_budget_one_hot_is_well_formed() -> None:
+    adapter = _build_adapter(
+        BudgetAwareClassificationAdapter,
+        ("resource", "budget_aware_classification.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        # Trailing 3 entries are the budget channel.
+        budget_channel = sample.observation[16:]
+        assert budget_channel.sum().item() == 1.0
+        active = int(budget_channel.argmax().item())
+        assert active == sample.metadata["budget"]
+
+
+def test_budget_aware_valid_set_matches_tolerance() -> None:
+    # For every sample, valid_set should be {(c + d) mod K : -tol <= d <= tol}.
+    adapter = _build_adapter(
+        BudgetAwareClassificationAdapter,
+        ("resource", "budget_aware_classification.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        c = sample.metadata["true_class"]
+        tol = sample.metadata["tolerance"]
+        expected = sorted({(c + d) % 16 for d in range(-tol, tol + 1)})
+        assert sample.metadata["valid_set"] == expected
+        # Target is always c, regardless of tolerance.
+        assert int(sample.target) == c
+
+
+def test_budget_aware_full_class_and_budget_coverage() -> None:
+    adapter = _build_adapter(
+        BudgetAwareClassificationAdapter,
+        ("resource", "budget_aware_classification.v1.json"),
+    )
+    samples = [adapter.get_sample("train", i) for i in range(1024)]
+    target_classes = {int(s.target) for s in samples}
+    budgets = {s.metadata["budget"] for s in samples}
+    assert target_classes == set(range(16))
+    assert budgets == {0, 1, 2}
+
+
+# ---- commitment.consistency_under_permutation ---------------------------
+
+
+def test_consistency_pair_shape_and_target_range() -> None:
+    adapter = _build_adapter(
+        ConsistencyUnderPermutationAdapter,
+        ("commitment", "consistency_under_permutation.v1.json"),
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    # num_classes (4) * slots_per_class (4) = 16
+    assert batch["observation"].shape == (4, 16)
+    targets = _sample_targets(adapter, 256)
+    assert all(0 <= t < 4 for t in targets)
+
+
+def test_consistency_pair_members_share_class() -> None:
+    # Samples 2k and 2k+1 form a pair: they must have the same true_class,
+    # the same pair_id, and different roles.
+    adapter = _build_adapter(
+        ConsistencyUnderPermutationAdapter,
+        ("commitment", "consistency_under_permutation.v1.json"),
+    )
+    for pair_id in range(64):
+        canonical = adapter.get_sample("train", 2 * pair_id)
+        permuted = adapter.get_sample("train", 2 * pair_id + 1)
+        assert canonical.metadata["pair_id"] == permuted.metadata["pair_id"] == pair_id
+        assert canonical.metadata["true_class"] == permuted.metadata["true_class"]
+        assert canonical.metadata["role"] != permuted.metadata["role"]
+        assert int(canonical.target) == int(permuted.target)
+
+
+def test_consistency_pair_perm_index_is_nonzero() -> None:
+    # ``permuted`` must use a non-zero slot offset; otherwise the permuted
+    # view would be identical to the canonical view and the task collapses.
+    adapter = _build_adapter(
+        ConsistencyUnderPermutationAdapter,
+        ("commitment", "consistency_under_permutation.v1.json"),
+    )
+    for pair_id in range(64):
+        permuted = adapter.get_sample("train", 2 * pair_id + 1)
+        assert permuted.metadata["perm_idx"] >= 1
+
+
+def test_consistency_full_class_coverage() -> None:
+    adapter = _build_adapter(
+        ConsistencyUnderPermutationAdapter,
+        ("commitment", "consistency_under_permutation.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1, 2, 3}
+
+
+# ---- Metric tests --------------------------------------------------------
+
+
+def test_metric_accuracy_in_valid_set_uses_metadata() -> None:
+    from core.evaluation import _compute_accuracy_in_valid_set
+
+    # Predictions inside the per-sample valid_set should count as correct
+    # even when they do not equal the strict target.
+    preds = [3, 5, 9]
+    targets = [4, 4, 4]
+    metadata = [
+        {"valid_set": [3, 4, 5]},
+        {"valid_set": [4]},
+        {"valid_set": [8, 9, 10]},
+    ]
+    score = _compute_accuracy_in_valid_set(preds, targets, metadata=metadata)
+    # samples 0 and 2 are valid; sample 1 is not (pred 5 not in {4}).
+    assert abs(score - (2 / 3)) < 1e-9
+
+
+def test_metric_accuracy_in_valid_set_falls_back_when_no_metadata() -> None:
+    from core.evaluation import _compute_accuracy_in_valid_set
+
+    # No metadata → exact-match accuracy.
+    preds = [0, 1, 2]
+    targets = [0, 1, 9]
+    score = _compute_accuracy_in_valid_set(preds, targets, metadata=None)
+    assert abs(score - (2 / 3)) < 1e-9
+
+
+def test_metric_consistency_under_pairing_scores_correctly() -> None:
+    from core.evaluation import _compute_consistency_under_pairing
+
+    # Pair 0: both predict 1 (consistent + correct).
+    # Pair 1: predictions differ (inconsistent); only one is correct.
+    # Pair 2: both predict 0 (consistent but both wrong).
+    preds = [1, 1, 2, 3, 0, 0]
+    targets = [1, 1, 2, 2, 5, 5]
+    metadata = [
+        {"pair_id": 0},
+        {"pair_id": 0},
+        {"pair_id": 1},
+        {"pair_id": 1},
+        {"pair_id": 2},
+        {"pair_id": 2},
+    ]
+    score = _compute_consistency_under_pairing(preds, targets, metadata=metadata)
+    # consistency = 2 / 3 (pairs 0 and 2 agree). accuracy = 3 / 6.
+    expected = (2 / 3) * (3 / 6)
+    assert abs(score - expected) < 1e-9
+
+
+def test_metric_consistency_under_pairing_falls_back_when_no_pairs() -> None:
+    from core.evaluation import _compute_consistency_under_pairing
+
+    score = _compute_consistency_under_pairing(
+        [1, 1, 2], [1, 2, 2], metadata=None
+    )
+    # exact-match accuracy = 2 / 3.
+    assert abs(score - (2 / 3)) < 1e-9
+
+
+def test_evaluator_passes_metadata_to_metric_path() -> None:
+    """The Evaluator should forward per-sample metadata to metrics that
+    accept it, but drop the kwarg for metrics that don't (backwards
+    compatibility with the existing accuracy registry entry)."""
+    import torch.nn as nn
+    from core.evaluation import Evaluator, register_metric
+
+    seen: dict[str, object] = {}
+
+    def fake_metric(predictions, targets, metadata=None):
+        seen["predictions"] = predictions
+        seen["targets"] = targets
+        seen["metadata"] = metadata
+        return 1.0
+
+    register_metric("fake_metadata_metric", fake_metric)
+
+    spec = {
+        "id": "test.node",
+        "version": "0.0.0",
+        "evaluation": {"metric": "fake_metadata_metric", "threshold": 0.5},
+    }
+    adapter = _build_adapter(
+        MinimumEvidenceAdapter, ("resource", "minimum_evidence.v1.json")
+    )
+    # Reuse the synthetic adapter's dataloader, but evaluate against the
+    # custom metric stub above.
+    loader = adapter.get_dataloader("val", batch_size=8)
+
+    class DummyModel(nn.Module):
+        def forward(self, x):
+            return torch.zeros(x.shape[0], 16)
+
+    Evaluator(spec).evaluate(DummyModel(), loader)
+    # metadata should be a list of dicts (one per sample) with the
+    # adapter-supplied keys.
+    assert isinstance(seen["metadata"], list)
+    assert len(seen["metadata"]) > 0
+    assert "changepoint" in seen["metadata"][0]
+
+
 _ENGINE_SMOKE_NODES = [
     ("quantity.compare_counts.v1", 2 * 16, 3),
     ("quantity.estimate_count.v1", 16, 5),
@@ -616,6 +953,10 @@ _ENGINE_SMOKE_NODES = [
     ("temporal.next_event_prediction.v1", 16 * 5, 4),
     ("analogy.copycat.v1", 3 * 16, 16),
     ("analogy.induction_rule_from_examples.v1", 8 * 12, 6),
+    ("resource.minimum_evidence.v1", 16, 16),
+    ("resource.budget_aware_classification.v1", 19, 16),
+    ("recovery.flag_inconsistent_examples.v1", 9 * 12, 4),
+    ("commitment.consistency_under_permutation.v1", 16, 4),
 ]
 
 

@@ -369,6 +369,89 @@ def _compute_tool_use_reward(predictions, targets) -> float:
     return sum(rewards) / len(rewards)
 
 
+def _compute_accuracy_in_valid_set(predictions, targets, metadata=None) -> float:
+    """Accuracy under a per-sample valid-prediction set.
+
+    Each sample's metadata entry must contain ``valid_set`` — a list of
+    integer class indices that count as correct for that sample. Useful for
+    budget-aware nodes where the tolerance for near-miss predictions is set
+    by the budget channel.
+
+    If no per-sample metadata is supplied, falls back to exact-match
+    accuracy so the metric stays well-defined in tests that bypass the
+    Evaluator.
+    """
+    if not predictions:
+        return 0.0
+    if not metadata:
+        return _compute_accuracy(predictions, targets)
+    n = min(len(predictions), len(metadata))
+    if n == 0:
+        return 0.0
+    hits = 0
+    for i in range(n):
+        entry = metadata[i] if isinstance(metadata[i], dict) else {}
+        valid = entry.get("valid_set")
+        if not valid:
+            valid = [int(targets[i])]
+        if int(predictions[i]) in {int(v) for v in valid}:
+            hits += 1
+    return hits / n
+
+
+def _compute_consistency_under_pairing(predictions, targets, metadata=None) -> float:
+    """Pair-grouped score: ``consistency_rate × accuracy_rate``.
+
+    Each sample's metadata entry must include ``pair_id``. Predictions are
+    grouped by pair_id; only pairs with exactly two members contribute. The
+    final score is the fraction of pairs whose two predictions agree
+    multiplied by the per-sample accuracy across the same set of samples.
+
+    The product penalises both inconsistent predictions (consistency_rate
+    < 1) and degenerate constant predictions (accuracy_rate ≪ 1).
+
+    Falls back to plain accuracy if metadata is missing or no pairs are
+    well-formed, so tests that bypass the Evaluator stay sensible.
+    """
+    if not predictions:
+        return 0.0
+    if not metadata:
+        return _compute_accuracy(predictions, targets)
+    n = min(len(predictions), len(targets), len(metadata))
+    if n == 0:
+        return 0.0
+
+    pairs: dict[int, list[tuple[int, int]]] = {}
+    for i in range(n):
+        entry = metadata[i] if isinstance(metadata[i], dict) else {}
+        pair_id = entry.get("pair_id")
+        if pair_id is None:
+            continue
+        pairs.setdefault(int(pair_id), []).append(
+            (int(predictions[i]), int(targets[i]))
+        )
+
+    valid_pairs = [items for items in pairs.values() if len(items) == 2]
+    if not valid_pairs:
+        return _compute_accuracy(predictions, targets)
+
+    consistent = 0
+    correct = 0
+    for items in valid_pairs:
+        p0, t0 = items[0]
+        p1, t1 = items[1]
+        if p0 == p1:
+            consistent += 1
+        if p0 == t0:
+            correct += 1
+        if p1 == t1:
+            correct += 1
+    total_samples = 2 * len(valid_pairs)
+    consistency_rate = consistent / len(valid_pairs)
+    accuracy_rate = correct / total_samples
+    return consistency_rate * accuracy_rate
+
+
 METRIC_REGISTRY: dict[str, Callable] = {
     "accuracy": _compute_accuracy,
     "top_k_accuracy": _compute_top_k_accuracy,
@@ -382,6 +465,8 @@ METRIC_REGISTRY: dict[str, Callable] = {
     "iou": _compute_iou,
     "caption_token_overlap": _compute_caption_token_overlap,
     "tool_use_reward": _compute_tool_use_reward,
+    "accuracy_in_valid_set": _compute_accuracy_in_valid_set,
+    "consistency_under_pairing": _compute_consistency_under_pairing,
 }
 
 
@@ -436,6 +521,7 @@ class Evaluator:
         model.eval()
         predictions: list = []
         targets: list = []
+        metadatas: list = []
 
         with torch.no_grad():
             for batch in dataloader:
@@ -456,9 +542,22 @@ class Evaluator:
 
                 predictions.extend(_to_list(batch_predictions))
                 targets.extend(_to_list(batch["target"]))
+                # ``metadata`` is collated as a list of per-sample dicts (see
+                # adapters.synthetic_adapter._collate_samples). Adapters that
+                # don't supply metadata simply skip this — empty per-sample
+                # dicts arrive here and the metric receives an empty list,
+                # which metadata-aware metrics know to treat as a no-op.
+                batch_metadata = batch.get("metadata") if isinstance(batch, dict) else None
+                if batch_metadata is not None:
+                    metadatas.extend(batch_metadata)
 
-        call_kwargs = _filter_kwargs(metric_fn, metric_kwargs)
-        score = float(metric_fn(predictions, targets, **call_kwargs))
+        # ``metadata`` is always offered; ``_filter_kwargs`` drops it for
+        # metrics whose signature does not accept the kwarg, so existing
+        # metrics keep their old contract.
+        call_kwargs = dict(metric_kwargs)
+        call_kwargs["metadata"] = metadatas
+        filtered_kwargs = _filter_kwargs(metric_fn, call_kwargs)
+        score = float(metric_fn(predictions, targets, **filtered_kwargs))
         threshold = float(evaluation_cfg["threshold"])
         return EvaluationResult(
             node_id=self.node_spec["id"],

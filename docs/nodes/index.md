@@ -6,6 +6,7 @@
 | [analogy.copycat.v1](analogy/copycat.v1.md) | 1.0.0 | analogy | classification | 0.4 |
 | [analogy.induction_rule_from_examples.v1](analogy/induction_rule_from_examples.v1.md) | 1.0.0 | analogy | classification | 0.5 |
 | [audio.classification.speechcommands.v2](audio/classification.speechcommands.v2.md) | 1.0.0 | audio | classification | 0.45 |
+| [commitment.consistency_under_permutation.v1](commitment/consistency_under_permutation.v1.md) | 1.0.0 | commitment | classification | 0.45 |
 | [memory.delayed_recall.v1](memory/delayed_recall.v1.md) | 1.0.0 | memory | sequence_recall | 0.4 |
 | [memory.nback.v1](memory/nback.v1.md) | 1.0.0 | memory | sequence_recall | 0.35 |
 | [memory.source_monitoring.v1](memory/source_monitoring.v1.md) | 1.0.0 | memory | interactive | 0.55 |
@@ -14,6 +15,9 @@
 | [multimodal.caption.flickr30k.v1](multimodal/caption.flickr30k.v1.md) | 1.0.0 | multimodal | alignment | 0.6 |
 | [quantity.compare_counts.v1](quantity/compare_counts.v1.md) | 1.0.0 | quantity | classification | 0.25 |
 | [quantity.estimate_count.v1](quantity/estimate_count.v1.md) | 1.0.0 | quantity | classification | 0.3 |
+| [recovery.flag_inconsistent_examples.v1](recovery/flag_inconsistent_examples.v1.md) | 1.0.0 | recovery | classification | 0.5 |
+| [resource.budget_aware_classification.v1](resource/budget_aware_classification.v1.md) | 1.0.0 | resource | classification | 0.5 |
+| [resource.minimum_evidence.v1](resource/minimum_evidence.v1.md) | 1.0.0 | resource | classification | 0.45 |
 | [self.calibration.batch_accuracy_prediction.v1](self/calibration.batch_accuracy_prediction.v1.md) | 1.0.0 | meta | interactive | 0.4 |
 | [structural.novelty.cifar10_holdout.v1](structural/novelty.cifar10_holdout.v1.md) | 1.0.0 | structural | classification | 0.7 |
 | [symbolic.arithmetic.basic](symbolic/arithmetic.basic.md) | 1.0.0 | symbolic | classification | 0.3 |

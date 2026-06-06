@@ -1202,6 +1202,371 @@ class InductionRuleAdapter(_BaseSyntheticAdapter):
         return obs, int(rule_idx), metadata
 
 
+# ---------------------------------------------------------------------------
+# MinimumEvidenceAdapter
+# ---------------------------------------------------------------------------
+
+
+class MinimumEvidenceAdapter(_BaseSyntheticAdapter):
+    """Predict the changepoint index in a noisy bit sequence.
+
+    The sequence has a hidden binary class ``c``. Bits before the changepoint
+    ``k`` are uniform; bits at and after ``k`` are biased toward ``c`` with
+    probability ``signal_strength``. The model must locate ``k`` from the
+    sequence alone — neither ``c`` nor ``k`` appear in the observation.
+
+    Observation: float tensor of shape ``[sequence_length]`` with entries in
+    ``{0.0, 1.0}``.
+
+    Target: integer in ``[1, sequence_length)`` — the changepoint index.
+    Index 0 is excluded so every sample has at least one pre-change bit.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("sequence_length", 16)
+        cfg.setdefault("signal_strength", 0.85)
+        L = int(cfg["sequence_length"])
+        if L < 4:
+            raise ValueError("generator.sequence_length must be at least 4")
+        ss = float(cfg["signal_strength"])
+        if not 0.5 < ss <= 1.0:
+            raise ValueError("generator.signal_strength must be in (0.5, 1.0]")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        L = int(cfg["sequence_length"])
+        ss = float(cfg["signal_strength"])
+
+        c = _randint(rng, 0, 2)
+        # k in [1, L) so there is always at least one pre-change bit.
+        k = _randint(rng, 1, L)
+
+        bits = torch.zeros(L, dtype=torch.float32)
+        for i in range(k):
+            bits[i] = float(_randint(rng, 0, 2))
+        for i in range(k, L):
+            u = _randint(rng, 0, 1 << 20) / float(1 << 20)
+            target_bit = c if u < ss else 1 - c
+            bits[i] = float(target_bit)
+
+        metadata = {
+            "true_class": int(c),
+            "changepoint": int(k),
+            "sequence_length": L,
+            "signal_strength": ss,
+        }
+        return bits, int(k), metadata
+
+
+# ---------------------------------------------------------------------------
+# FlagInconsistentExamplesAdapter
+# ---------------------------------------------------------------------------
+
+
+class FlagInconsistentExamplesAdapter(_BaseSyntheticAdapter):
+    """Identify which (x, y) pair in a sequence violates the stated rule.
+
+    The model receives a rule indicator plus ``num_examples`` (x, y) pairs.
+    All pairs except one are consistent with the rule; that one has a
+    corrupted ``y`` chosen uniformly from the alphabet minus the correct
+    answer. The task is to point at the corrupted index.
+
+    Observation: float tensor of shape ``[1 + 2 * num_examples, alphabet_size]``.
+    Row 0 one-hot encodes the rule index (in the first ``len(RULES)``
+    positions of the alphabet axis; the rest are zeros). Subsequent rows
+    alternate one-hot ``x`` and one-hot ``y``.
+
+    Target: integer in ``[0, num_examples)`` — the index of the corrupted
+    pair.
+
+    Rule family (identical structure to InductionRuleAdapter so the two
+    nodes can share notation; the ``shift_by_k`` slot here is fixed to
+    ``k = 3`` so the rule is fully specified by the rule index alone):
+
+    0. identity        f(x) = x
+    1. successor       f(x) = (x + 1) mod N
+    2. predecessor     f(x) = (x - 1) mod N
+    3. double_mod      f(x) = (2 * x) mod N
+    4. flip            f(x) = (N - 1 - x) mod N
+    5. shift_by_3      f(x) = (x + 3) mod N
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+    RULES = (
+        "identity",
+        "successor",
+        "predecessor",
+        "double_mod",
+        "flip",
+        "shift_by_3",
+    )
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_examples", 4)
+        cfg.setdefault("alphabet_size", 12)
+        num_ex = int(cfg["num_examples"])
+        N = int(cfg["alphabet_size"])
+        if num_ex < 2:
+            raise ValueError("generator.num_examples must be at least 2")
+        if N < len(self.RULES):
+            raise ValueError(
+                f"generator.alphabet_size must be at least {len(self.RULES)} so the "
+                "rule one-hot fits in the alphabet axis"
+            )
+        return cfg
+
+    @staticmethod
+    def _apply_rule(rule_idx: int, x: int, N: int) -> int:
+        if rule_idx == 0:
+            return x
+        if rule_idx == 1:
+            return (x + 1) % N
+        if rule_idx == 2:
+            return (x - 1) % N
+        if rule_idx == 3:
+            return (2 * x) % N
+        if rule_idx == 4:
+            return (N - 1 - x) % N
+        if rule_idx == 5:
+            return (x + 3) % N
+        raise ValueError(f"unknown rule index {rule_idx}")
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        num_ex = int(cfg["num_examples"])
+        N = int(cfg["alphabet_size"])
+        num_rules = len(self.RULES)
+
+        rule_idx = _randint(rng, 0, num_rules)
+        corrupt_idx = _randint(rng, 0, num_ex)
+
+        rule_row = torch.zeros(N, dtype=torch.float32)
+        rule_row[rule_idx] = 1.0
+        rows = [rule_row]
+        examples: list[dict] = []
+        for i in range(num_ex):
+            x = _randint(rng, 0, N)
+            y_correct = self._apply_rule(rule_idx, x, N)
+            if i == corrupt_idx:
+                # Draw a y_corrupted != y_correct. With N >= num_rules >= 6
+                # the rejection loop is bounded by N tries in the worst case.
+                while True:
+                    y = _randint(rng, 0, N)
+                    if y != y_correct:
+                        break
+            else:
+                y = y_correct
+            x_row = torch.zeros(N, dtype=torch.float32)
+            x_row[x] = 1.0
+            y_row = torch.zeros(N, dtype=torch.float32)
+            y_row[y] = 1.0
+            rows.append(x_row)
+            rows.append(y_row)
+            examples.append(
+                {"x": int(x), "y": int(y), "y_correct": int(y_correct)}
+            )
+
+        obs = torch.stack(rows, dim=0)
+        metadata = {
+            "rule_idx": int(rule_idx),
+            "rule": self.RULES[rule_idx],
+            "corrupt_idx": int(corrupt_idx),
+            "examples": examples,
+            "num_examples": num_ex,
+            "alphabet_size": N,
+        }
+        return obs, int(corrupt_idx), metadata
+
+
+# ---------------------------------------------------------------------------
+# BudgetAwareClassificationAdapter
+# ---------------------------------------------------------------------------
+
+
+class BudgetAwareClassificationAdapter(_BaseSyntheticAdapter):
+    """Classify a noisy class signal where the per-sample noise level (and
+    the allowed tolerance for credit) is determined by an explicit budget
+    channel.
+
+    Generator:
+
+    1. Draw budget ``b`` uniformly from ``[0, len(noise_levels))``.
+    2. Draw true class ``c`` uniformly from ``[0, num_classes)``.
+    3. Build features = ``one_hot(c) + Normal(0, noise_levels[b])``.
+    4. Append a one-hot encoding of ``b`` so the model can read the budget.
+
+    The training target is ``c`` exactly; the score is graded by the
+    ``accuracy_in_valid_set`` metric using the budget-dependent
+    ``valid_set`` recorded in metadata: predictions within ``tolerances[b]``
+    of ``c`` (modulo ``num_classes``) count as correct.
+
+    Observation: float tensor of shape ``[num_classes + len(noise_levels)]``.
+
+    Target: integer in ``[0, num_classes)``.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_classes", 16)
+        cfg.setdefault("noise_levels", [1.0, 0.3, 0.05])
+        cfg.setdefault("tolerances", [2, 1, 0])
+        K = int(cfg["num_classes"])
+        nl = [float(v) for v in cfg["noise_levels"]]
+        tols = [int(v) for v in cfg["tolerances"]]
+        if K < 4:
+            raise ValueError("generator.num_classes must be at least 4")
+        if len(nl) != len(tols):
+            raise ValueError(
+                "generator.noise_levels and generator.tolerances must have the same length"
+            )
+        if any(v < 0 for v in nl):
+            raise ValueError("generator.noise_levels entries must be non-negative")
+        if any(v < 0 for v in tols):
+            raise ValueError("generator.tolerances entries must be non-negative")
+        if any(2 * t + 1 > K for t in tols):
+            raise ValueError(
+                "each tolerance must satisfy 2 * tolerance + 1 <= num_classes so "
+                "the valid_set is a proper subset"
+            )
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        K = int(cfg["num_classes"])
+        nl = [float(v) for v in cfg["noise_levels"]]
+        tols = [int(v) for v in cfg["tolerances"]]
+        num_budgets = len(nl)
+
+        b = _randint(rng, 0, num_budgets)
+        c = _randint(rng, 0, K)
+
+        features = torch.zeros(K, dtype=torch.float32)
+        features[c] = 1.0
+        noise = torch.randn(K, generator=rng) * nl[b]
+        features = features + noise
+
+        budget_channel = torch.zeros(num_budgets, dtype=torch.float32)
+        budget_channel[b] = 1.0
+        observation = torch.cat([features, budget_channel], dim=0)
+
+        tol = tols[b]
+        valid_set = sorted({(c + d) % K for d in range(-tol, tol + 1)})
+        metadata = {
+            "true_class": int(c),
+            "budget": int(b),
+            "noise_std": nl[b],
+            "tolerance": tol,
+            "valid_set": [int(v) for v in valid_set],
+        }
+        return observation, int(c), metadata
+
+
+# ---------------------------------------------------------------------------
+# ConsistencyUnderPermutationAdapter
+# ---------------------------------------------------------------------------
+
+
+class ConsistencyUnderPermutationAdapter(_BaseSyntheticAdapter):
+    """Predict a permutation-invariant class; pairs are scored on
+    ``consistency × accuracy``.
+
+    Each *pair* of consecutive sample indices shares a hidden class ``c``
+    and a permutation index ``p``. Even-indexed samples encode the
+    "canonical" view of ``c``; odd-indexed samples encode the same class
+    after applying permutation ``p`` to the feature layout. Both samples
+    carry the same target ``c``, so a model that has learned the
+    permutation invariance produces identical predictions for both pair
+    members.
+
+    Observation: float tensor of shape ``[feature_dim]``. The feature axis
+    is partitioned into ``num_classes`` blocks of ``slots_per_class`` slots.
+    The canonical view activates slot 0 of class ``c``'s block; the
+    permuted view activates slot ``p`` of the same block, plus a small
+    Gaussian noise everywhere.
+
+    Target: integer in ``[0, num_classes)``.
+
+    Pair structure is exposed via ``metadata["pair_id"]`` and is consumed
+    by the ``consistency_under_pairing`` metric. The synthetic adapter
+    emits pairs at consecutive indices ``2k`` and ``2k + 1``; combined
+    with the evaluator's ``shuffle=False`` val/test path, this keeps pair
+    members in the same batch order so the metric can group them.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_classes", 4)
+        cfg.setdefault("slots_per_class", 4)
+        cfg.setdefault("noise_std", 0.1)
+        K = int(cfg["num_classes"])
+        P = int(cfg["slots_per_class"])
+        if K < 2 or P < 2:
+            raise ValueError(
+                "generator.num_classes and generator.slots_per_class must both be >= 2"
+            )
+        if float(cfg["noise_std"]) < 0:
+            raise ValueError("generator.noise_std must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        K = int(cfg["num_classes"])
+        P = int(cfg["slots_per_class"])
+        noise_std = float(cfg["noise_std"])
+        feature_dim = K * P
+
+        pair_id = index // 2
+        role_idx = index % 2  # 0 = canonical, 1 = permuted
+
+        # Pair RNG seeded by the pair's anchor index so both members share
+        # the same class and permutation draw.
+        pair_rng = _sample_rng(self.seed, split, pair_id * 2)
+        c = _randint(pair_rng, 0, K)
+        # Permutation index in [1, P): zero would make the permuted view
+        # identical to the canonical view, which would let a degenerate
+        # "always predict from slot 0" model look consistent for free.
+        p_idx = _randint(pair_rng, 1, P)
+
+        base = torch.zeros(feature_dim, dtype=torch.float32)
+        if role_idx == 0:
+            slot = c * P + 0
+            role = "canonical"
+        else:
+            slot = c * P + p_idx
+            role = "permuted"
+        base[slot] = 1.0
+
+        noise = torch.randn(feature_dim, generator=rng) * noise_std
+        observation = base + noise
+
+        metadata = {
+            "pair_id": int(pair_id),
+            "role": role,
+            "true_class": int(c),
+            "perm_idx": int(p_idx),
+            "slots_per_class": P,
+            "feature_dim": feature_dim,
+        }
+        return observation, int(c), metadata
+
+
 __all__ = [
     "SyntheticArithmeticAdapter",
     "BooleanLogicAdapter",
@@ -1214,4 +1579,8 @@ __all__ = [
     "NextEventPredictionAdapter",
     "CopycatAnalogyAdapter",
     "InductionRuleAdapter",
+    "MinimumEvidenceAdapter",
+    "FlagInconsistentExamplesAdapter",
+    "BudgetAwareClassificationAdapter",
+    "ConsistencyUnderPermutationAdapter",
 ]

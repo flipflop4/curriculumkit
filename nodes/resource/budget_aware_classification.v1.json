@@ -1,0 +1,36 @@
+{
+  "id": "resource.budget_aware_classification.v1",
+  "version": "1.0.0",
+  "modality": "resource",
+  "dataset_adapter": "synthetic.budget_aware_classification",
+  "transforms": [],
+  "input_schema": {
+    "shape": [19],
+    "dtype": "float32",
+    "range": [-3, 4]
+  },
+  "target_schema": {
+    "classes": 16
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy_in_valid_set",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:budget_aware_classification",
+  "requires_competencies": [],
+  "grants_competencies": ["resource.budget_aware.tolerant_accuracy"],
+  "generator": {
+    "num_classes": 16,
+    "noise_levels": [1.0, 0.3, 0.05],
+    "tolerances": [2, 1, 0],
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

@@ -1,0 +1,36 @@
+{
+  "id": "commitment.consistency_under_permutation.v1",
+  "version": "1.0.0",
+  "modality": "commitment",
+  "dataset_adapter": "synthetic.consistency_under_permutation",
+  "transforms": [],
+  "input_schema": {
+    "shape": [16],
+    "dtype": "float32",
+    "range": [-1, 2]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "consistency_under_pairing",
+    "threshold": 0.5
+  },
+  "prerequisites": [],
+  "difficulty": 0.45,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:consistency_under_permutation",
+  "requires_competencies": [],
+  "grants_competencies": ["commitment.permutation_invariance"],
+  "generator": {
+    "num_classes": 4,
+    "slots_per_class": 4,
+    "noise_std": 0.1,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

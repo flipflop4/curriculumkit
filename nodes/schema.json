@@ -59,7 +59,10 @@
         "social",
         "quantity",
         "temporal",
-        "analogy"
+        "analogy",
+        "resource",
+        "commitment",
+        "recovery"
       ]
     },
     "dataset_adapter": {

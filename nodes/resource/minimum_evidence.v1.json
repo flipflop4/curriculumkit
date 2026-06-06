@@ -1,0 +1,35 @@
+{
+  "id": "resource.minimum_evidence.v1",
+  "version": "1.0.0",
+  "modality": "resource",
+  "dataset_adapter": "synthetic.minimum_evidence",
+  "transforms": [],
+  "input_schema": {
+    "shape": [16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 16
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.3
+  },
+  "prerequisites": [],
+  "difficulty": 0.45,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:minimum_evidence",
+  "requires_competencies": [],
+  "grants_competencies": ["resource.changepoint.bit_sequence"],
+  "generator": {
+    "sequence_length": 16,
+    "signal_strength": 0.85,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}
