@@ -63,6 +63,21 @@ python -m pip install -e ".[agent]"
 python -m pip install -e ".[multimodal]"
 ```
 
+### Storage location
+
+Datasets and checkpoints default to `~/.curriculum/data` and
+`~/.curriculum/checkpoints`. If your home volume is small, redirect them:
+
+```bash
+curriculumkit-sdk config set data_root /path/to/datasets
+curriculumkit-sdk config set checkpoint_dir /path/to/checkpoints
+```
+
+The config file lives at `~/.curriculum/config.json`. Environment variables
+(`CURRICULUMKIT_DATA_ROOT`, `CURRICULUMKIT_CHECKPOINT_DIR`) override the file.
+See [Memory and cleanup](docs/concepts/memory-and-cleanup.md) for the
+`cache_data_root` option, which keeps large datasets out of scratch space.
+
 ## Quick Proof
 
 Run a no-download proof across three shipped node families: symbolic reasoning,
