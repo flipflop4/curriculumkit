@@ -6,12 +6,16 @@ All contributions require the [Contributor License Agreement](CLA.md). The CLA b
 
 Curriculumkit welcomes focused contributions to capability nodes, adapters, documentation, and tests.
 
-AI agents or other cold-start collaborators should read [AGENTS.md](AGENTS.md)
-before editing or running dataset-backed commands.
-
 ## CLA
 
 Please read and sign the [CLA](CLA.md) before opening a pull request. The CLA is a licence grant, not a copyright transfer.
+
+## License
+
+Curriculumkit is licensed under the Apache License 2.0. Capability nodes may
+reference third-party datasets, but those datasets remain under their original
+licenses and terms. Include `dataset_source` and `dataset_license` in node specs
+so users can review upstream requirements before downloading data.
 
 When you open your first PR, a bot will ask you to sign the CLA. Click the link in the bot comment and sign via GitHub OAuth.
 

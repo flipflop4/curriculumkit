@@ -141,3 +141,13 @@ The same example is available as:
 - [Getting Started](docs/getting-started.md)
 - [Node Registry](docs/nodes/index.md)
 - [Contributing](CONTRIBUTING.md)
+
+## License
+
+Curriculumkit source code, documentation, examples, and node metadata are
+licensed under the [Apache License 2.0](LICENSE).
+
+This repository does not redistribute third-party datasets. Capability nodes may
+reference external datasets; those datasets remain under their original
+licenses and terms. Each node records its upstream `dataset_source` and
+`dataset_license` where available.
