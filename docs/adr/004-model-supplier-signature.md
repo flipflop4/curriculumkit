@@ -13,7 +13,7 @@ let the engine instantiate the model before loading the saved checkpoint.
 ## Decision
 
 `model=` accepts either a model instance or a callable factory. Model instances
-keep existing behavior. Callable factories are invoked lazily at the first stage
+keep existing behaviour. Callable factories are invoked lazily at the first stage
 that needs a model, and the returned instance is reused for all stages in the
 current single-model engine.
 

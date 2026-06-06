@@ -59,4 +59,4 @@ mkdocs serve -f docs/mkdocs.yml
 
 ## Submitting a PR
 
-Use the pull request template, describe the behavioral change, confirm tests pass, confirm node schema validation where relevant, and make sure the CLA check is green.
+Use the pull request template, describe the behavioural change, confirm tests pass, confirm node schema validation where relevant, and make sure the CLA check is green.

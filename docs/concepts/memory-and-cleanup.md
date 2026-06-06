@@ -15,7 +15,7 @@ curriculum.run(
 
 ## Checkpoints
 
-`save_checkpoints=True` keeps the default behavior: one checkpoint per completed
+`save_checkpoints=True` keeps the default behaviour: one checkpoint per completed
 stage under `~/.curriculum/checkpoints/<run_id>/`.
 
 `save_checkpoints=False` skips checkpoint writes and leaves

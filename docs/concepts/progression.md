@@ -52,7 +52,7 @@ Stage 2/2 — vision.handwriting.fashion
 ```
 
 In this example, Fashion-MNIST starts from the weights learned on MNIST. That is
-the core curriculum behavior.
+the core curriculum behaviour.
 
 ## Interleaving and spirals
 

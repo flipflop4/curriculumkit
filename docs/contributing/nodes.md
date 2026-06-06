@@ -89,7 +89,7 @@ mkdocs build --strict -f docs/mkdocs.yml
 ## Open A Pull Request
 
 Include the node spec, tests, and generated docs if the node registry changed.
-Mention any new dataset license or adapter behavior in the PR description.
+Mention any new dataset license or adapter behaviour in the PR description.
 
 ## See also
 
