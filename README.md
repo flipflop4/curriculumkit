@@ -7,6 +7,27 @@ Curriculumkit is a curriculum layer for AI training. It defines capability
 nodes, dataset adapters, progression, metrics, callbacks, traces, and SDK
 tooling. It is not a model framework, dataset repository, or benchmark suite.
 
+## Why this exists
+
+The usual AI training stack splits cleanly into a few layers: dataset hubs
+(Hugging Face, torchvision), training frameworks (PyTorch, JAX), and benchmark
+suites. There isn't an obvious shared layer for *how a model moves between
+tasks* — the sequencing, threshold checks, weight carry-forward, and per-stage
+hooks that turn a list of tasks into one training run.
+
+Curriculumkit tries to be that layer and not much more. A capability node is a
+small JSON manifest describing a task: where the data comes from, how to
+normalize it, what the input and target schemas look like, and what counts as
+"mastery". The engine reads a sequence of nodes, trains a user-supplied model
+through each, checks the threshold, and hands control back to user code at
+stage boundaries. Node adapters fetch datasets from upstream sources; the repo
+does not redistribute them. Model architecture, optimizer choice, and anything
+that happens inside the callback stay with the user.
+
+Node families shipped today cover symbolic reasoning, working memory, sandboxed
+tool use, vision, text, audio, and agent and multimodal starter tasks. See
+`docs/nodes/` for the full registry.
+
 ## Install
 
 From a checkout:
