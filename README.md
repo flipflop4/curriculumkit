@@ -1,45 +1,143 @@
-```python
-import curriculum
-
-def my_callback(model, stage, metrics):
-    if stage == "vision.handwriting.fashion":
-        model.add_expert_head()
-        model.prune(threshold=0.01)
-    return model
-
-curriculum.run(
-    [
-        "vision.handwriting.mnist",
-        "vision.handwriting.fashion",
-        "vision.classification.cifar10",
-        curriculum.mix("vision.handwriting.mnist", "vision.handwriting.fashion")
-    ],
-    model=my_model,
-    train_ratio=0.8,
-    progression_threshold=0.92,
-    max_epochs=50,
-    on_stage_complete=my_callback
-)
-```
+# curriculumkit
 
 [![CI](https://github.com/flipflop4/curriculumkit/actions/workflows/ci.yml/badge.svg)](https://github.com/flipflop4/curriculumkit/actions/workflows/ci.yml)
 [![Docs](https://github.com/flipflop4/curriculumkit/actions/workflows/docs.yml/badge.svg)](https://flipflop4.github.io/curriculumkit/)
 
-Curriculumkit is a curriculum layer for AI training: it defines standardized learning interfaces and progression across capability nodes, not a framework, dataset repository, or benchmark suite.
+Curriculumkit is a curriculum layer for AI training. It defines capability
+nodes, dataset adapters, progression, metrics, callbacks, traces, and SDK
+tooling. It is not a model framework, dataset repository, or benchmark suite.
 
-- [Getting Started](docs/getting-started.md)
-- [Node Registry](docs/nodes/index.md)
-- [Contributing](CONTRIBUTING.md)
-- [Agent Orientation](AGENTS.md)
+## Install
 
-## Local proof of concept
+From a checkout:
 
-Run a no-download, multi-node proof across symbolic reasoning, working memory,
-and sandboxed tool use:
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+For a minimal runtime install from a checkout:
+
+```bash
+python -m pip install -e .
+```
+
+Optional modality extras are installed only when needed:
+
+```bash
+python -m pip install -e ".[text]"
+python -m pip install -e ".[audio]"
+python -m pip install -e ".[agent]"
+python -m pip install -e ".[multimodal]"
+```
+
+## Quick Proof
+
+Run a no-download proof across three shipped node families: symbolic reasoning,
+working memory, and sandboxed tool use.
 
 ```bash
 .venv/bin/python examples/local_multimodal_poc.py --device cpu
 ```
 
-For the heavier Wave A byte-world-model research path, start with
-`PLANNING/wave_a_phase2_plan_review.md` and `TASKS/48-phase2-training-run.md`.
+Expected shape of the run:
+
+```text
+Stage 1/3 - symbolic.logic.boolean
+Stage 2/3 - memory.nback.v1
+Stage 3/3 - tooluse.shell.v1
+
+--- Local multi-node proof complete ---
+```
+
+This is the fastest way to check that the engine can carry one model through
+multiple curriculum stages without downloading data.
+
+## Vision Example
+
+This example downloads MNIST and Fashion-MNIST through `torchvision` on first
+run. It trains one CNN through two vision nodes, then adds a mixed review stage
+that interleaves both datasets.
+
+```python
+import torch
+import torch.nn as nn
+
+import curriculumkit as curriculum
+
+
+class SimpleCNN(nn.Module):
+    """Small model compatible with the MNIST and Fashion-MNIST node schemas."""
+
+    def __init__(self, num_classes: int = 10):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(1, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Flatten(),
+            nn.Linear(64 * 7 * 7, 128),
+            nn.ReLU(),
+            nn.Linear(128, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+
+def on_stage_complete(model, stage_id, metrics):
+    # Callbacks are where user-owned model changes can happen between stages.
+    # The engine passes the current model back in and expects the model back out.
+    print(f"{stage_id}: {metrics['primary_score']:.3f}")
+    return model
+
+
+model = SimpleCNN()
+
+results = curriculum.run(
+    [
+        # Stage 1: learn a first capability node.
+        "vision.handwriting.mnist",
+
+        # Stage 2: continue training the same model on a related node.
+        "vision.handwriting.fashion",
+
+        # Stage 3: revisit both nodes through an interleaved runtime mix.
+        curriculum.mix(
+            "vision.handwriting.mnist",
+            "vision.handwriting.fashion",
+        ),
+    ],
+    model=model,
+    train_ratio=0.8,
+    progression_threshold=None,  # use each node's own threshold
+    max_epochs=30,
+    batch_size=32,
+    device="cpu",
+    on_stage_complete=on_stage_complete,
+)
+
+for result in results:
+    print(
+        result.node_id,
+        result.evaluation.primary_metric,
+        f"{result.evaluation.primary_score:.3f}",
+        f"epochs={result.epochs_run}",
+    )
+```
+
+The same example is available as:
+
+```bash
+.venv/bin/python examples/mnist_to_fashion.py
+```
+
+## Documentation
+
+- [Getting Started](docs/getting-started.md)
+- [Node Registry](docs/nodes/index.md)
+- [Contributing](CONTRIBUTING.md)
