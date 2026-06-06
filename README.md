@@ -12,8 +12,10 @@ tooling. It is not a model framework, dataset repository, or benchmark suite.
 The usual AI training stack splits cleanly into a few layers: dataset hubs
 (Hugging Face, torchvision), training frameworks (PyTorch, JAX), and benchmark
 suites. There isn't an obvious shared layer for *how a model moves between
-tasks* — the sequencing, threshold checks, weight carry-forward, and per-stage
-hooks that turn a list of tasks into one training run.
+tasks* or for finding compatible starter datasets without hand-assembling the
+same wiring each time. Curriculum work needs sequencing, threshold checks,
+weight carry-forward, per-stage hooks, and adapters that know where upstream
+datasets live and how to normalize them.
 
 Curriculumkit tries to be that layer and not much more. A capability node is a
 small JSON manifest describing a task: where the data comes from, how to
@@ -27,6 +29,12 @@ that happens inside the callback stay with the user.
 Node families shipped today cover symbolic reasoning, working memory, sandboxed
 tool use, vision, text, audio, and agent and multimodal starter tasks. See
 `docs/nodes/` for the full registry.
+
+The `models/` directory contains experimental research models used while
+developing the developmental-harness branch. They are included as working
+experiments and probe targets, not as the main public API. The stable surface is
+the curriculum engine, node format, adapters, metrics, callbacks, traces, and
+SDK.
 
 ## Install
 
