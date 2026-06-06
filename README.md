@@ -38,15 +38,17 @@ SDK.
 
 ## Install
 
-From a checkout:
+Clone the repository and install it in editable mode:
 
 ```bash
+git clone https://github.com/flipflop4/curriculumkit.git
+cd curriculumkit
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-For a minimal runtime install from a checkout:
+For a minimal runtime install, use:
 
 ```bash
 python -m pip install -e .
