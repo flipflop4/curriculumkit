@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -80,7 +81,7 @@ def validate_node_report(path: Path, check_url: bool = True) -> tuple[int, list[
         url_warning = _check_dataset_source(node["dataset_source"])
         if url_warning is None:
             passed += 1
-            lines.append("  ✓ dataset_source URL reachable")
+            lines.append("  ✓ dataset_source valid")
         else:
             warnings += 1
             lines.append(f"  ⚠ {url_warning}")
@@ -176,6 +177,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _check_dataset_source(url: str) -> str | None:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == "urn":
+        if not url.startswith("urn:curriculumkit:"):
+            return "dataset_source URN should use the urn:curriculumkit namespace"
+        return None
+    if parsed.scheme not in {"http", "https"}:
+        return "dataset_source must be an http(s) URL or urn:curriculumkit internal source"
+
     request = urllib.request.Request(url, method="HEAD")
     try:
         with urllib.request.urlopen(request, timeout=5) as response:

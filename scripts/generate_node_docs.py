@@ -56,7 +56,7 @@ def render_index(nodes: list[dict]) -> str:
 
 
 def render_node_page(node: dict) -> str:
-    source_label = node["dataset_source"].replace("https://", "").replace("http://", "").rstrip("/")
+    source = _format_source(node["dataset_source"])
     prereqs = ", ".join(node["prerequisites"]) if node["prerequisites"] else "None"
     requires = ", ".join(node.get("requires_competencies", [])) or "(none)"
     grants = ", ".join(node.get("grants_competencies", [])) or "(none)"
@@ -73,7 +73,7 @@ def render_node_page(node: dict) -> str:
 |-------|-------|
 | Adapter | `{node['dataset_adapter']}` |
 | License | {node['dataset_license']} |
-| Source | [{source_label}]({node['dataset_source']}) |
+| Source | {source} |
 
 ## Input Schema
 
@@ -115,7 +115,15 @@ curriculum.run(["{node['id']}"], model=my_model, max_epochs=50)
 
 
 def _node_doc_path(node: dict) -> str:
-    return f"{node['modality']}/{node['id'].split('.', 1)[1]}.md"
+    namespace, remainder = node["id"].split(".", 1)
+    return f"{namespace}/{remainder}.md"
+
+
+def _format_source(source: str) -> str:
+    if source.startswith(("http://", "https://")):
+        source_label = source.replace("https://", "").replace("http://", "").rstrip("/")
+        return f"[{source_label}]({source})"
+    return f"`{source}`"
 
 
 if __name__ == "__main__":

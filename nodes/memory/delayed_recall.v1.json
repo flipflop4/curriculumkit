@@ -19,8 +19,8 @@
   },
   "prerequisites": [],
   "difficulty": 0.4,
-  "dataset_license": "CC0-1.0",
-  "dataset_source": "https://github.com/flipflop4/curriculumkit",
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:delayed_recall",
   "requires_competencies": [],
   "grants_competencies": ["memory.delayed.recall"],
   "generator": {

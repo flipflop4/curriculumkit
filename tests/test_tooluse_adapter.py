@@ -59,8 +59,8 @@ def _calc_node_spec() -> dict:
         "evaluation": {"metric": "accuracy", "threshold": 0.6},
         "prerequisites": [],
         "difficulty": 0.3,
-        "dataset_license": "CC0-1.0",
-        "dataset_source": "https://github.com/flipflop4/curriculumkit",
+        "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+        "dataset_source": "urn:curriculumkit:tooluse:calculator",
         "generator": {"samples": 32},
         "train_ratio": 0.8,
     }

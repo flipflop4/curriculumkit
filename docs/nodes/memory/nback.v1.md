@@ -10,8 +10,8 @@
 | Field | Value |
 |-------|-------|
 | Adapter | `synthetic.nback` |
-| License | CC0-1.0 |
-| Source | [github.com/flipflop4/curriculumkit](https://github.com/flipflop4/curriculumkit) |
+| License | Apache-2.0 (curriculumkit procedural generator) |
+| Source | `urn:curriculumkit:synthetic:nback` |
 
 ## Input Schema
 

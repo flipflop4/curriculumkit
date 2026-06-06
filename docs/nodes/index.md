@@ -6,9 +6,11 @@
 | [audio.classification.speechcommands.v2](audio/classification.speechcommands.v2.md) | 1.0.0 | audio | classification | 0.45 |
 | [memory.delayed_recall.v1](memory/delayed_recall.v1.md) | 1.0.0 | memory | sequence_recall | 0.4 |
 | [memory.nback.v1](memory/nback.v1.md) | 1.0.0 | memory | sequence_recall | 0.35 |
+| [memory.source_monitoring.v1](memory/source_monitoring.v1.md) | 1.0.0 | memory | interactive | 0.55 |
 | [meta.fewshot.omniglot.v1](meta/fewshot.omniglot.v1.md) | 1.0.0 | meta | few_shot | 0.65 |
 | [multimodal.av_sync.ucf101.v1](multimodal/av_sync.ucf101.v1.md) | 1.0.0 | multimodal | alignment | 0.65 |
 | [multimodal.caption.flickr30k.v1](multimodal/caption.flickr30k.v1.md) | 1.0.0 | multimodal | alignment | 0.6 |
+| [self.calibration.batch_accuracy_prediction.v1](self/calibration.batch_accuracy_prediction.v1.md) | 1.0.0 | meta | interactive | 0.4 |
 | [structural.novelty.cifar10_holdout.v1](structural/novelty.cifar10_holdout.v1.md) | 1.0.0 | structural | classification | 0.7 |
 | [symbolic.arithmetic.basic](symbolic/arithmetic.basic.md) | 1.0.0 | symbolic | classification | 0.3 |
 | [symbolic.logic.boolean](symbolic/logic.boolean.md) | 1.0.0 | symbolic | classification | 0.25 |
@@ -36,6 +38,7 @@
 | [vision.handwriting.semeion](vision/handwriting.semeion.md) | 1.0.0 | vision | classification | 0.22 |
 | [vision.handwriting.usps](vision/handwriting.usps.md) | 1.0.0 | vision | classification | 0.2 |
 | [vision.recognition.omniglot](vision/recognition.omniglot.md) | 1.0.0 | vision | classification | 0.55 |
+| [world.violation_expectation.v1](world/violation_expectation.v1.md) | 1.0.0 | vision | interactive | 0.5 |
 
 ## See also
 

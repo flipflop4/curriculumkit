@@ -10,8 +10,8 @@
 | Field | Value |
 |-------|-------|
 | Adapter | `synthetic.boolean_logic` |
-| License | CC0-1.0 |
-| Source | [github.com/flipflop4/curriculumkit](https://github.com/flipflop4/curriculumkit) |
+| License | Apache-2.0 (curriculumkit procedural generator) |
+| Source | `urn:curriculumkit:synthetic:boolean_logic` |
 
 ## Input Schema
 

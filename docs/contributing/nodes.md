@@ -42,14 +42,20 @@ and `--force`. See [SDK CLI](sdk-cli.md) for the full command reference.
 `input_schema` must match the tensors returned by the adapter. `evaluation`
 defines the metric and stage threshold.
 
+For external datasets, `dataset_source` must point to the upstream dataset page
+or dataset card. For procedural nodes generated inside curriculumkit, use an
+internal source such as `urn:curriculumkit:synthetic:your_generator`. Do not use
+the curriculumkit repository URL as a placeholder for generated data.
+
 ## Validate The Spec
 
 ```bash
 curriculumkit-sdk validate nodes/vision/your.node.json
 ```
 
-Validation checks the JSON schema, registered adapter, and dataset source URL
-reachability when the network is available.
+Validation checks the JSON schema, registered adapter, and dataset source. HTTP
+sources are checked for reachability when the network is available; internal
+`urn:curriculumkit:...` sources are validated as local provenance identifiers.
 
 ## Check The Adapter
 
