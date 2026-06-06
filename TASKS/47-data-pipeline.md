@@ -14,7 +14,7 @@ data/
   lang/        ~3 GB   FineWeb-Edu score ≥ 4 slice, raw UTF-8 bytes
   vision/      ~500 MB synthetic child-perspective frames, raw 8-bit pixel bytes
   math/        ~500 MB synthetic arithmetic/algebra, raw UTF-8 bytes
-  code/        ~1 GB   The Stack v2 Python first shard, raw UTF-8 bytes
+  code/        ~1 GB   CodeParrot Python slice, raw UTF-8 bytes
 ```
 
 Total: ~5 GB. All files are raw byte streams — no JPEG/PNG headers, no tokenisation, no padding. The training script treats them as opaque bytes.
@@ -70,15 +70,15 @@ Generate arithmetic and algebra problems with answers as plain-text strings, enc
 
 Write in 100 MB shards until `--target-bytes` is reached.
 
-### `code` — The Stack v2 Python
+### `code` — CodeParrot Python
 
 ```
 python scripts/prepare_code.py --out data/code --target-bytes 1_000_000_000
 ```
 
-Stream `bigcode/the-stack-v2` from HuggingFace, filtering to `lang == "Python"`. Take the first shard only (`data/train-00000-*`). For each file: take the `content` field, encode as UTF-8, write raw bytes. Shard at 100 MB.
+Stream `codeparrot/codeparrot-clean` from HuggingFace. For each file: take the `content` field, encode as UTF-8, write raw bytes. Shard at 100 MB.
 
-If HuggingFace access requires authentication, note this in the script's `--help` output and document the required `HF_TOKEN` environment variable.
+Do not use `bigcode/the-stack-v2` here unless Software Heritage S3 credentials are available. Stack v2's HuggingFace rows contain file identifiers/provenance, not inline source content, so an `HF_TOKEN` alone is not sufficient to build the code byte shard.
 
 ---
 

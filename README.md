@@ -31,3 +31,15 @@ Curriculumkit is a curriculum layer for AI training: it defines standardized lea
 - [Node Registry](docs/nodes/index.md)
 - [Contributing](CONTRIBUTING.md)
 - [Agent Orientation](AGENTS.md)
+
+## Local proof of concept
+
+Run a no-download, multi-node proof across symbolic reasoning, working memory,
+and sandboxed tool use:
+
+```bash
+.venv/bin/python examples/local_multimodal_poc.py --device cpu
+```
+
+For the heavier Wave A byte-world-model research path, start with
+`PLANNING/wave_a_phase2_plan_review.md` and `TASKS/48-phase2-training-run.md`.

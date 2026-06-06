@@ -44,7 +44,7 @@ Estimated wall time for 5B bytes at MICRO scale on a 2080 Max-Q is longer than a
 [ ] python scripts/prepare_vision.py --out data/vision --target-bytes 500_000_000
 [ ] python scripts/prepare_math.py  --out data/math  --target-bytes 500_000_000
 [ ] python scripts/prepare_code.py  --out data/code  --target-bytes 1_000_000_000
-      (requires HF_TOKEN env var for The Stack v2)
+      (streams codeparrot/codeparrot-clean; no HF_TOKEN or AWS key required)
 [ ] python scripts/validate_data.py --data-dir data/  → exit 0
 ```
 
@@ -53,7 +53,7 @@ Estimated wall time for 5B bytes at MICRO scale on a 2080 Max-Q is longer than a
 ```
 [ ] python scripts/prepare_lewm.py \
       --visual-data data/vision/ \
-      --out checkpoints/lewm_frozen.pt \
+      --out /mnt/e/checkpoints/lewm_frozen.pt \
       --steps 1000 \
       --batch-size 16 \
       --frame-size 64
@@ -65,13 +65,13 @@ Estimated wall time for 5B bytes at MICRO scale on a 2080 Max-Q is longer than a
 ```
 python scripts/train_wave_a.py \
   --scale micro \
-  --data-dir data/ \
-  --out-dir checkpoints/ \
+  --data-dir /mnt/e/wave_a_data/ \
+  --out-dir /mnt/e/checkpoints/ \
   --total-bytes 5_000_000_000 \
   --checkpoint-every-bytes 500_000_000 \
   --effective-batch-bytes 262_144 \
   --micro-batch 1 \
-  --lewm-checkpoint checkpoints/lewm_frozen.pt \
+  --lewm-checkpoint /mnt/e/checkpoints/lewm_frozen.pt \
   --probe-after-checkpoint \
   --dtype fp16
 ```

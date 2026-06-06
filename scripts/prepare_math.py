@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import random
-import sys
 from pathlib import Path
 
 SHARD_BYTES = 100_000_000  # 100 MB per shard
@@ -44,36 +43,52 @@ def _arithmetic_problem(rng: random.Random) -> str:
 
 
 def _algebra_problems(n: int, rng: random.Random) -> list[str]:
-    try:
-        import sympy  # type: ignore[import-not-found]
-    except ImportError:
-        print("WARNING: sympy not installed; algebra problems will be skipped.", file=sys.stderr)
-        return []
-
-    x = sympy.Symbol("x")
     problems = []
     for _ in range(n):
         kind = rng.randint(0, 1)
         if kind == 0:
-            # Linear: a*x + b = c
+            # Linear: a*x + b = c  →  x = (c - b) / a
             a = rng.randint(1, 20)
             b = rng.randint(-50, 50)
             c = rng.randint(-50, 50)
-            eq = sympy.Eq(a * x + b, c)
-            sol = sympy.solve(eq, x)
-            sol_str = ", ".join(f"x = {s}" for s in sol) if sol else "no solution"
+            # Compute exact rational solution without sympy
+            num = c - b
+            if num % a == 0:
+                sol_str = f"x = {num // a}"
+            else:
+                from math import gcd
+                g = gcd(abs(num), a)
+                sol_str = f"x = {num // g}/{a // g}"
             problems.append(f"Solve {a}*x + {b} = {c}: {sol_str}\n")
         else:
-            # Quadratic: x^2 + bx + c = 0
+            # Quadratic: x^2 + bx + c = 0  →  discriminant approach
             b_val = rng.randint(-10, 10)
             c_val = rng.randint(-20, 20)
-            eq = sympy.Eq(x**2 + b_val * x + c_val, 0)
-            sol = sympy.solve(eq, x)
-            if not sol:
+            disc = b_val * b_val - 4 * c_val
+            if disc < 0:
                 problems.append(f"Solve x^2 + {b_val}*x + {c_val} = 0: no real solution\n")
+            elif disc == 0:
+                # x = -b/2; keep integer if possible
+                num = -b_val
+                if num % 2 == 0:
+                    problems.append(f"Solve x^2 + {b_val}*x + {c_val} = 0: x = {num // 2}\n")
+                else:
+                    problems.append(f"Solve x^2 + {b_val}*x + {c_val} = 0: x = {num}/2\n")
             else:
-                sol_str = ", ".join(f"x = {s}" for s in sol)
-                problems.append(f"Solve x^2 + {b_val}*x + {c_val} = 0: {sol_str}\n")
+                import math
+                sqrt_disc = math.isqrt(disc)
+                if sqrt_disc * sqrt_disc == disc:
+                    x1 = (-b_val + sqrt_disc)
+                    x2 = (-b_val - sqrt_disc)
+                    def _fmt(n: int) -> str:
+                        return str(n // 2) if n % 2 == 0 else f"{n}/2"
+                    problems.append(
+                        f"Solve x^2 + {b_val}*x + {c_val} = 0: x = {_fmt(x1)}, x = {_fmt(x2)}\n"
+                    )
+                else:
+                    problems.append(
+                        f"Solve x^2 + {b_val}*x + {c_val} = 0: x = (-{b_val} ± sqrt({disc})) / 2\n"
+                    )
     return problems
 
 

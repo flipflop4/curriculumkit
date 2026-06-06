@@ -322,8 +322,10 @@ def main() -> None:
 
     seq_len = cfg.patch_size * cfg.max_patches
 
-    # Optimizer — INT8 Adam if bitsandbytes is available, else standard AdamW
-    if _HAS_BNB:
+    # Optimizer — INT8 Adam only on CUDA. bitsandbytes can import on CPU-only
+    # runs, but its 8-bit optimizer state must live on GPU tensors.
+    use_bnb = _HAS_BNB and device_type == "cuda"
+    if use_bnb:
         optimizer: torch.optim.Optimizer = bnb.optim.AdamW8bit(
             model.parameters(), lr=args.lr, weight_decay=0.1, betas=(0.9, 0.95)
         )
@@ -378,7 +380,7 @@ def main() -> None:
 
     print(
         f"scale={args.scale}  device={device}  dtype={args.dtype}  "
-        f"optimizer={'AdamW8bit' if _HAS_BNB else 'AdamW'}  "
+        f"optimizer={'AdamW8bit' if use_bnb else 'AdamW'}  "
         f"grad_ckpt={not args.no_gradient_checkpointing}",
         flush=True,
     )

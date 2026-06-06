@@ -44,8 +44,11 @@ def main() -> None:
         streaming=True,
     )
 
+    TICK_BYTES = 10_000_000  # print a dot every 10 MB
+
     shard_idx = 0
     bytes_written = 0
+    last_tick = 0
     buf: list[bytes] = []
     buf_size = 0
 
@@ -66,12 +69,15 @@ def main() -> None:
         buf_size += len(raw)
         bytes_written += len(raw)
 
+        if bytes_written - last_tick >= TICK_BYTES:
+            print(f"  {bytes_written / 1e6:.0f} MB / {args.target_bytes / 1e6:.0f} MB", flush=True)
+            last_tick = bytes_written
+
         if buf_size >= SHARD_BYTES:
             _flush(shard_idx, b"".join(buf))
             shard_idx += 1
             buf = []
             buf_size = 0
-            print(f"progress: {bytes_written:,} / {args.target_bytes:,} bytes", flush=True)
 
         if bytes_written >= args.target_bytes:
             break
