@@ -68,6 +68,9 @@ nav:
     - vision/classification.cifar10: nodes/vision/classification.cifar10.md
     - vision/handwriting.mnist: nodes/vision/handwriting.mnist.md
     - vision/handwriting.fashion: nodes/vision/handwriting.fashion.md
+    - quantity/compare_counts.v1: nodes/quantity/compare_counts.v1.md
+    - temporal/periodicity_detection.v1: nodes/temporal/periodicity_detection.v1.md
+    - analogy/copycat.v1: nodes/analogy/copycat.v1.md
   - Contributing:
     - Publishing a Node: contributing/nodes.md
     - SDK CLI: contributing/sdk-cli.md

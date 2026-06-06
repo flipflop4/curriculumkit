@@ -1,11 +1,14 @@
 """No-download local proof of concept across several node modalities.
 
-This trains one small routed PyTorch model through three shipped curriculum
-nodes:
+This trains one small routed PyTorch model through six shipped curriculum
+nodes spanning six families:
 
   1. symbolic.logic.boolean
   2. memory.nback.v1
   3. tooluse.shell.v1
+  4. quantity.compare_counts.v1
+  5. temporal.periodicity_detection.v1
+  6. analogy.copycat.v1
 
 The point is not benchmark quality. It is a fast sanity check that the engine
 can carry one model through heterogeneous curriculum stages without downloading
@@ -19,8 +22,6 @@ Run from the repo root:
 from __future__ import annotations
 
 import argparse
-from functools import reduce
-from operator import mul
 from pathlib import Path
 from typing import Literal
 
@@ -31,7 +32,14 @@ import curriculumkit as curriculum
 from adapters.tooluse_adapter import TOOLUSE_VOCAB_SIZE
 
 
-Route = Literal["symbolic_logic", "memory_nback", "tooluse_shell"]
+Route = Literal[
+    "symbolic_logic",
+    "memory_nback",
+    "tooluse_shell",
+    "quantity_compare",
+    "temporal_periodicity",
+    "analogy_copycat",
+]
 
 
 class RoutedProofModel(nn.Module):
@@ -41,7 +49,21 @@ class RoutedProofModel(nn.Module):
     This example therefore uses a model that knows how to consume the input
     shapes used by the chosen nodes and keeps separate heads where the target
     spaces differ.
+
+    Routing is by the per-sample observation shape (the leading batch
+    dimension is stripped first). The shapes were chosen so they do not
+    collide across families; in particular ``memory.nback.v1`` (``[6, 8]``)
+    and ``analogy.copycat.v1`` (``[3, 16]``) both flatten to 48 elements, so
+    we cannot route by flat dimension alone.
     """
+
+    SHAPE_ROUTES: dict[tuple[int, ...], Route] = {
+        (7,): "symbolic_logic",
+        (6, 8): "memory_nback",
+        (2, 16): "quantity_compare",
+        (64,): "temporal_periodicity",
+        (3, 16): "analogy_copycat",
+    }
 
     def __init__(self, hidden_dim: int = 64):
         super().__init__()
@@ -51,6 +73,18 @@ class RoutedProofModel(nn.Module):
         )
         self.nback_projector = nn.Sequential(
             nn.Linear(6 * 8, hidden_dim),
+            nn.ReLU(),
+        )
+        self.quantity_projector = nn.Sequential(
+            nn.Linear(2 * 16, hidden_dim),
+            nn.ReLU(),
+        )
+        self.temporal_projector = nn.Sequential(
+            nn.Linear(64, hidden_dim),
+            nn.ReLU(),
+        )
+        self.analogy_projector = nn.Sequential(
+            nn.Linear(3 * 16, hidden_dim),
             nn.ReLU(),
         )
         self.tool_embedding = nn.Embedding(TOOLUSE_VOCAB_SIZE, 32)
@@ -68,6 +102,9 @@ class RoutedProofModel(nn.Module):
                 "symbolic_logic": nn.Linear(hidden_dim, 2),
                 "memory_nback": nn.Linear(hidden_dim, 2),
                 "tooluse_shell": nn.Linear(hidden_dim, 20),
+                "quantity_compare": nn.Linear(hidden_dim, 3),
+                "temporal_periodicity": nn.Linear(hidden_dim, 5),
+                "analogy_copycat": nn.Linear(hidden_dim, 16),
             }
         )
 
@@ -81,12 +118,20 @@ class RoutedProofModel(nn.Module):
             flat = observation.float().reshape(observation.shape[0], -1)
             if route == "symbolic_logic":
                 features = self.logic_projector(flat)
-            else:
+            elif route == "memory_nback":
                 features = self.nback_projector(flat)
+            elif route == "quantity_compare":
+                features = self.quantity_projector(flat)
+            elif route == "temporal_periodicity":
+                features = self.temporal_projector(flat)
+            elif route == "analogy_copycat":
+                features = self.analogy_projector(flat)
+            else:
+                raise ValueError(f"Unhandled non-tool route: {route}")
         return self.heads[route](self.shared(features))
 
-    @staticmethod
-    def _route(observation: torch.Tensor) -> Route:
+    @classmethod
+    def _route(cls, observation: torch.Tensor) -> Route:
         if observation.dtype in {
             torch.int8,
             torch.int16,
@@ -95,13 +140,11 @@ class RoutedProofModel(nn.Module):
             torch.uint8,
         }:
             return "tooluse_shell"
-
-        flat_dim = reduce(mul, observation.shape[1:], 1)
-        if flat_dim == 7:
-            return "symbolic_logic"
-        if flat_dim == 48:
-            return "memory_nback"
-        raise ValueError(f"Unsupported observation shape: {tuple(observation.shape)}")
+        sample_shape = tuple(observation.shape[1:])
+        route = cls.SHAPE_ROUTES.get(sample_shape)
+        if route is None:
+            raise ValueError(f"Unsupported observation shape: {tuple(observation.shape)}")
+        return route
 
 
 def parse_args() -> argparse.Namespace:
@@ -130,6 +173,9 @@ def main() -> None:
             "symbolic.logic.boolean",
             "memory.nback.v1",
             "tooluse.shell.v1",
+            "quantity.compare_counts.v1",
+            "temporal.periodicity_detection.v1",
+            "analogy.copycat.v1",
         ],
         model=model,
         max_epochs=args.epochs,
@@ -145,7 +191,7 @@ def main() -> None:
     print("\n--- Local multi-node proof complete ---")
     for result in results:
         print(
-            f"{result.node_id:28s} "
+            f"{result.node_id:40s} "
             f"{result.evaluation.primary_metric}={result.evaluation.primary_score:.3f} "
             f"threshold_met={result.evaluation.threshold_met} "
             f"epochs={result.epochs_run}"

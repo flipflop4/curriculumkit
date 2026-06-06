@@ -3,6 +3,8 @@
 | ID | Version | Modality | Task | Difficulty |
 |----|---------|----------|------|------------|
 | [agent.gym.cartpole.v1](agent/gym.cartpole.v1.md) | 1.0.0 | agent | rl | 0.3 |
+| [analogy.copycat.v1](analogy/copycat.v1.md) | 1.0.0 | analogy | classification | 0.4 |
+| [analogy.induction_rule_from_examples.v1](analogy/induction_rule_from_examples.v1.md) | 1.0.0 | analogy | classification | 0.5 |
 | [audio.classification.speechcommands.v2](audio/classification.speechcommands.v2.md) | 1.0.0 | audio | classification | 0.45 |
 | [memory.delayed_recall.v1](memory/delayed_recall.v1.md) | 1.0.0 | memory | sequence_recall | 0.4 |
 | [memory.nback.v1](memory/nback.v1.md) | 1.0.0 | memory | sequence_recall | 0.35 |
@@ -10,10 +12,14 @@
 | [meta.fewshot.omniglot.v1](meta/fewshot.omniglot.v1.md) | 1.0.0 | meta | few_shot | 0.65 |
 | [multimodal.av_sync.ucf101.v1](multimodal/av_sync.ucf101.v1.md) | 1.0.0 | multimodal | alignment | 0.65 |
 | [multimodal.caption.flickr30k.v1](multimodal/caption.flickr30k.v1.md) | 1.0.0 | multimodal | alignment | 0.6 |
+| [quantity.compare_counts.v1](quantity/compare_counts.v1.md) | 1.0.0 | quantity | classification | 0.25 |
+| [quantity.estimate_count.v1](quantity/estimate_count.v1.md) | 1.0.0 | quantity | classification | 0.3 |
 | [self.calibration.batch_accuracy_prediction.v1](self/calibration.batch_accuracy_prediction.v1.md) | 1.0.0 | meta | interactive | 0.4 |
 | [structural.novelty.cifar10_holdout.v1](structural/novelty.cifar10_holdout.v1.md) | 1.0.0 | structural | classification | 0.7 |
 | [symbolic.arithmetic.basic](symbolic/arithmetic.basic.md) | 1.0.0 | symbolic | classification | 0.3 |
 | [symbolic.logic.boolean](symbolic/logic.boolean.md) | 1.0.0 | symbolic | classification | 0.25 |
+| [temporal.next_event_prediction.v1](temporal/next_event_prediction.v1.md) | 1.0.0 | temporal | classification | 0.45 |
+| [temporal.periodicity_detection.v1](temporal/periodicity_detection.v1.md) | 1.0.0 | temporal | classification | 0.4 |
 | [text.classification.agnews](text/classification.agnews.md) | 1.0.0 | text | classification | 0.35 |
 | [text.classification.imdb](text/classification.imdb.md) | 1.0.0 | text | classification | 0.45 |
 | [tooluse.calculator.v1](tooluse/calculator.v1.md) | 1.0.0 | tooluse | tool_use | 0.3 |

@@ -56,7 +56,10 @@
         "tooluse",
         "meta",
         "structural",
-        "social"
+        "social",
+        "quantity",
+        "temporal",
+        "analogy"
       ]
     },
     "dataset_adapter": {

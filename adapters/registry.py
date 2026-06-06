@@ -9,9 +9,15 @@ from adapters.hf_text_adapter import HFTextAdapter
 from adapters.multimodal_caption_adapter import MultimodalCaptionAdapter
 from adapters.synthetic_adapter import (
     BooleanLogicAdapter,
+    CompareCountsAdapter,
+    CopycatAnalogyAdapter,
     DelayedRecallAdapter,
+    EstimateCountAdapter,
     FewShotEpisodeAdapter,
+    InductionRuleAdapter,
     NBackAdapter,
+    NextEventPredictionAdapter,
+    PeriodicityDetectionAdapter,
     SyntheticArithmeticAdapter,
 )
 from adapters.tooluse_adapter import (
@@ -52,6 +58,12 @@ ADAPTER_REGISTRY = {
     "synthetic.nback": NBackAdapter,
     "synthetic.delayed_recall": DelayedRecallAdapter,
     "synthetic.fewshot_omniglot": FewShotEpisodeAdapter,
+    "synthetic.compare_counts": CompareCountsAdapter,
+    "synthetic.estimate_count": EstimateCountAdapter,
+    "synthetic.periodicity_detection": PeriodicityDetectionAdapter,
+    "synthetic.next_event_prediction": NextEventPredictionAdapter,
+    "synthetic.copycat_analogy": CopycatAnalogyAdapter,
+    "synthetic.induction_rule": InductionRuleAdapter,
     "hf.flickr30k": MultimodalCaptionAdapter,
     "torchvision.ucf101": AudioVideoSyncAdapter,
     "tool.calculator": CalculatorToolAdapter,

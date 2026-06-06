@@ -1,0 +1,35 @@
+{
+  "id": "analogy.induction_rule_from_examples.v1",
+  "version": "1.0.0",
+  "modality": "analogy",
+  "dataset_adapter": "synthetic.induction_rule",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 12],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 6
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.55
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:induction_rule",
+  "requires_competencies": [],
+  "grants_competencies": ["analogy.induction.rule_classification"],
+  "generator": {
+    "num_examples": 4,
+    "alphabet_size": 12,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

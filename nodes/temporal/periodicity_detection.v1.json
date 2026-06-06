@@ -1,0 +1,36 @@
+{
+  "id": "temporal.periodicity_detection.v1",
+  "version": "1.0.0",
+  "modality": "temporal",
+  "dataset_adapter": "synthetic.periodicity_detection",
+  "transforms": [],
+  "input_schema": {
+    "shape": [64],
+    "dtype": "float32",
+    "range": [-1, 1]
+  },
+  "target_schema": {
+    "classes": 5
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:periodicity_detection",
+  "requires_competencies": [],
+  "grants_competencies": ["temporal.periodicity.discrimination"],
+  "generator": {
+    "sequence_length": 64,
+    "periods": [4, 6, 8, 12, 16],
+    "noise_std": 0.3,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

@@ -80,8 +80,9 @@ See [Memory and cleanup](docs/concepts/memory-and-cleanup.md) for the
 
 ## Quick Proof
 
-Run a no-download proof across three shipped node families: symbolic reasoning,
-working memory, and sandboxed tool use.
+Run a no-download proof across six shipped node families: symbolic reasoning,
+working memory, sandboxed tool use, quantity discrimination, temporal
+periodicity, and abstract analogy.
 
 ```bash
 .venv/bin/python examples/local_multimodal_poc.py --device cpu
@@ -90,15 +91,20 @@ working memory, and sandboxed tool use.
 Expected shape of the run:
 
 ```text
-Stage 1/3 - symbolic.logic.boolean
-Stage 2/3 - memory.nback.v1
-Stage 3/3 - tooluse.shell.v1
+Stage 1/6 - symbolic.logic.boolean
+Stage 2/6 - memory.nback.v1
+Stage 3/6 - tooluse.shell.v1
+Stage 4/6 - quantity.compare_counts.v1
+Stage 5/6 - temporal.periodicity_detection.v1
+Stage 6/6 - analogy.copycat.v1
 
 --- Local multi-node proof complete ---
 ```
 
 This is the fastest way to check that the engine can carry one model through
-multiple curriculum stages without downloading data.
+multiple curriculum stages without downloading data. Per-stage val accuracy
+varies — some nodes hit threshold in one epoch, others train past the default
+budget.
 
 ## Vision Example
 

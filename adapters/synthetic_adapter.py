@@ -25,6 +25,7 @@ stable hash. This guarantees:
 from __future__ import annotations
 
 import hashlib
+import math
 from typing import Any
 
 import torch
@@ -699,10 +700,518 @@ class FewShotEpisodeAdapter(_BaseSyntheticAdapter):
         return flat_obs, int(query_y[0]), metadata
 
 
+# ---------------------------------------------------------------------------
+# CompareCountsAdapter
+# ---------------------------------------------------------------------------
+
+
+class CompareCountsAdapter(_BaseSyntheticAdapter):
+    """Predict which of two bit vectors has the larger sum.
+
+    Observation: float tensor of shape ``[2, vector_length]`` — two stacked
+    binary vectors with entries in ``{0.0, 1.0}``.
+
+    Target: integer in ``{0, 1, 2}`` for ``left > right``, ``right > left``,
+    and ``left == right`` respectively. The ``equal`` class is boosted by a
+    Bernoulli at ``equal_rate`` so it does not collapse to its incidental
+    rate (which is small for the default ``vector_length=16``).
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("vector_length", 16)
+        cfg.setdefault("equal_rate", 0.15)
+        if int(cfg["vector_length"]) < 2:
+            raise ValueError("generator.vector_length must be at least 2")
+        if not 0.0 <= float(cfg["equal_rate"]) <= 1.0:
+            raise ValueError("generator.equal_rate must be in [0, 1]")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        L = int(cfg["vector_length"])
+        equal_rate = float(cfg["equal_rate"])
+
+        draw = _randint(rng, 0, 1 << 24) / float(1 << 24)
+        force_equal = draw < equal_rate
+
+        left = torch.randint(0, 2, (L,), generator=rng, dtype=torch.float32)
+        if force_equal:
+            # Build right by permuting left so the sums are equal but the
+            # bit patterns may differ.
+            perm = torch.randperm(L, generator=rng)
+            right = left[perm].clone()
+        else:
+            right = torch.randint(0, 2, (L,), generator=rng, dtype=torch.float32)
+
+        left_sum = int(left.sum().item())
+        right_sum = int(right.sum().item())
+        if left_sum > right_sum:
+            target = 0
+        elif right_sum > left_sum:
+            target = 1
+        else:
+            target = 2
+
+        observation = torch.stack([left, right], dim=0)
+        metadata = {
+            "left_count": left_sum,
+            "right_count": right_sum,
+            "vector_length": L,
+            "forced_equal": bool(force_equal),
+        }
+        return observation, int(target), metadata
+
+
+# ---------------------------------------------------------------------------
+# EstimateCountAdapter
+# ---------------------------------------------------------------------------
+
+
+class EstimateCountAdapter(_BaseSyntheticAdapter):
+    """Estimate the bucket containing the number of 1s in a bit vector.
+
+    Observation: float tensor of shape ``[vector_length]`` — a binary vector.
+
+    Target: bucket index in ``[0, num_buckets)``. The generator first chooses
+    a bucket uniformly at random, then samples a count uniformly inside that
+    bucket, then scatters that many 1s into the vector. This forces a
+    balanced target distribution rather than the binomial peak at
+    ``vector_length / 2`` that i.i.d. sampling would produce.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("vector_length", 16)
+        cfg.setdefault("num_buckets", 5)
+        L = int(cfg["vector_length"])
+        B = int(cfg["num_buckets"])
+        if L + 1 < B:
+            raise ValueError(
+                "generator.vector_length + 1 must be at least num_buckets so each "
+                "bucket has at least one valid count"
+            )
+        if B < 2:
+            raise ValueError("generator.num_buckets must be at least 2")
+        return cfg
+
+    @staticmethod
+    def _bucket_edges(vector_length: int, num_buckets: int) -> list[tuple[int, int]]:
+        """Partition the inclusive range [0, vector_length] into num_buckets
+        contiguous integer bands. Earlier buckets absorb the remainder so the
+        partition is deterministic."""
+        total = vector_length + 1
+        base = total // num_buckets
+        rem = total % num_buckets
+        edges: list[tuple[int, int]] = []
+        start = 0
+        for i in range(num_buckets):
+            width = base + (1 if i < rem else 0)
+            end = start + width - 1
+            edges.append((start, end))
+            start = end + 1
+        return edges
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        L = int(cfg["vector_length"])
+        B = int(cfg["num_buckets"])
+
+        edges = self._bucket_edges(L, B)
+        bucket = _randint(rng, 0, B)
+        lo, hi = edges[bucket]
+        count = _randint(rng, lo, hi + 1)
+
+        perm = torch.randperm(L, generator=rng)
+        observation = torch.zeros(L, dtype=torch.float32)
+        if count > 0:
+            observation[perm[:count]] = 1.0
+
+        metadata = {
+            "count": int(count),
+            "bucket": int(bucket),
+            "vector_length": L,
+            "num_buckets": B,
+            "bucket_range": [int(lo), int(hi)],
+        }
+        return observation, int(bucket), metadata
+
+
+# ---------------------------------------------------------------------------
+# PeriodicityDetectionAdapter
+# ---------------------------------------------------------------------------
+
+
+class PeriodicityDetectionAdapter(_BaseSyntheticAdapter):
+    """Classify the dominant period of a noisy 1D sinusoid.
+
+    Observation: float tensor of shape ``[sequence_length]`` — the
+    normalised signal ``sin(2π t / period + phase) + noise_std * ε`` rescaled
+    so the peak magnitude is 1.
+
+    Target: integer index of the chosen period within ``periods``.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("sequence_length", 64)
+        cfg.setdefault("periods", [4, 6, 8, 12, 16])
+        cfg.setdefault("noise_std", 0.3)
+        L = int(cfg["sequence_length"])
+        periods = list(cfg["periods"])
+        if len(periods) < 2:
+            raise ValueError("generator.periods must contain at least 2 values")
+        for p in periods:
+            if int(p) < 2:
+                raise ValueError("each period must be >= 2")
+            if int(p) * 2 > L:
+                raise ValueError(
+                    f"period {p} too large for sequence_length {L}; "
+                    f"need 2 * period <= sequence_length"
+                )
+        if float(cfg["noise_std"]) < 0:
+            raise ValueError("generator.noise_std must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        L = int(cfg["sequence_length"])
+        periods = [int(p) for p in cfg["periods"]]
+        noise_std = float(cfg["noise_std"])
+
+        idx = _randint(rng, 0, len(periods))
+        period = float(periods[idx])
+        phase_unit = float(_randint(rng, 0, 1 << 24)) / float(1 << 24)
+        phase = phase_unit * 2.0 * math.pi
+
+        t = torch.arange(L, dtype=torch.float32)
+        signal = torch.sin(2.0 * math.pi * t / period + phase)
+        if noise_std > 0:
+            noise = torch.randn(L, generator=rng) * noise_std
+            signal = signal + noise
+        peak = signal.abs().max().clamp(min=1e-6)
+        signal = signal / peak
+
+        metadata = {
+            "period": periods[idx],
+            "period_index": int(idx),
+            "phase": float(phase),
+            "sequence_length": L,
+            "noise_std": noise_std,
+        }
+        return signal, int(idx), metadata
+
+
+# ---------------------------------------------------------------------------
+# NextEventPredictionAdapter
+# ---------------------------------------------------------------------------
+
+
+class NextEventPredictionAdapter(_BaseSyntheticAdapter):
+    """Predict the next event class in an interleaved discrete event stream.
+
+    Each sample simulates ``num_generators`` periodic event sources. Each
+    source has its own period (drawn from ``period_range``) and emits events
+    of a fixed class equal to its index mod ``vocab_size``. Inter-event
+    intervals are jittered by ``±jitter``.
+
+    Observation: float tensor of shape ``[history_length, vocab_size + 1]``.
+    Channels ``[0, vocab_size)`` are a one-hot of the historical event
+    class; channel ``vocab_size`` is the inter-event interval since the
+    previous event, divided by ``period_range[1] + jitter`` so it lies in
+    ``[0, 1]``.
+
+    Target: integer in ``[0, vocab_size)`` — the class of the next event.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("history_length", 16)
+        cfg.setdefault("vocab_size", 4)
+        cfg.setdefault("num_generators", 3)
+        cfg.setdefault("period_range", [3, 8])
+        cfg.setdefault("jitter", 1)
+        if int(cfg["history_length"]) < 2:
+            raise ValueError("generator.history_length must be at least 2")
+        if int(cfg["vocab_size"]) < 2:
+            raise ValueError("generator.vocab_size must be at least 2")
+        if int(cfg["num_generators"]) < 1:
+            raise ValueError("generator.num_generators must be at least 1")
+        pr = list(cfg["period_range"])
+        if len(pr) != 2 or int(pr[0]) < 2 or int(pr[1]) < int(pr[0]):
+            raise ValueError(
+                "generator.period_range must be [min, max] with 2 <= min <= max"
+            )
+        if int(cfg["jitter"]) < 0:
+            raise ValueError("generator.jitter must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        H = int(cfg["history_length"])
+        V = int(cfg["vocab_size"])
+        G = int(cfg["num_generators"])
+        pmin = int(cfg["period_range"][0])
+        pmax = int(cfg["period_range"][1])
+        jitter = int(cfg["jitter"])
+
+        gen_periods = [_randint(rng, pmin, pmax + 1) for _ in range(G)]
+        gen_classes = [g % V for g in range(G)]
+        # Stagger each generator's first event so the streams desynchronise.
+        next_times = [_randint(rng, 0, gen_periods[g] + 1) for g in range(G)]
+
+        # Need H + 1 events plus a real predecessor for the first observation
+        # row's interval, so simulate at least H + 2 events.
+        target_count = H + 1
+        buffer_size = target_count + 1
+        events: list[tuple[int, int]] = []
+        while len(events) < buffer_size + 4:
+            g_min = min(range(G), key=lambda g: next_times[g])
+            t = next_times[g_min]
+            events.append((int(t), int(gen_classes[g_min])))
+            interval = gen_periods[g_min]
+            if jitter > 0:
+                interval += _randint(rng, -jitter, jitter + 1)
+            interval = max(1, interval)
+            next_times[g_min] = t + interval
+
+        kept = events[-buffer_size:]
+        intervals = [kept[i][0] - kept[i - 1][0] for i in range(1, len(kept))]
+        # kept[1:] are the observation+target events; intervals[i] is the gap
+        # between kept[i] and kept[i-1], so intervals aligns 1-to-1 with
+        # observation/target events.
+        observation_events = kept[1:]
+
+        max_interval = float(pmax + jitter)
+        if max_interval <= 0:
+            max_interval = 1.0
+
+        obs = torch.zeros(H, V + 1, dtype=torch.float32)
+        for i in range(H):
+            class_id = observation_events[i][1]
+            obs[i, class_id] = 1.0
+            obs[i, V] = min(intervals[i], int(max_interval)) / max_interval
+
+        target_class = observation_events[-1][1]
+
+        metadata = {
+            "history_length": H,
+            "vocab_size": V,
+            "num_generators": G,
+            "gen_periods": gen_periods,
+            "gen_classes": gen_classes,
+            "target_class": int(target_class),
+            "max_interval": float(max_interval),
+        }
+        return obs, int(target_class), metadata
+
+
+# ---------------------------------------------------------------------------
+# CopycatAnalogyAdapter
+# ---------------------------------------------------------------------------
+
+
+class CopycatAnalogyAdapter(_BaseSyntheticAdapter):
+    """Single-token Copycat-style analogy: a → b :: c → ?
+
+    Each sample draws a rule from a fixed family, then samples ``a`` and
+    ``c`` independently. The right-hand sides are ``b = rule(a)`` and
+    ``d = rule(c)``. The model sees ``(a, b, c)`` and must predict ``d``.
+
+    Because ``b = rule(a)`` is in the input, the rule is fully recoverable
+    from the observation. This is what makes the node *solvable* rather
+    than a wishful "discover an unstated rule" task.
+
+    Observation: float tensor of shape ``[3, alphabet_size]`` — one-hot
+    encodings of ``a``, ``b``, ``c``.
+
+    Target: integer in ``[0, alphabet_size)`` — the letter ``d``.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+    RULES = ("identity", "successor", "predecessor", "shift_by_k")
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("alphabet_size", 16)
+        cfg.setdefault("shift_k", 2)
+        N = int(cfg["alphabet_size"])
+        if N < 4:
+            raise ValueError("generator.alphabet_size must be at least 4")
+        k = int(cfg["shift_k"])
+        if not 1 <= k < N:
+            raise ValueError("generator.shift_k must be in [1, alphabet_size)")
+        return cfg
+
+    @staticmethod
+    def _apply_rule(rule_idx: int, x: int, N: int, k: int) -> int:
+        if rule_idx == 0:
+            return x
+        if rule_idx == 1:
+            return (x + 1) % N
+        if rule_idx == 2:
+            return (x - 1) % N
+        if rule_idx == 3:
+            return (x + k) % N
+        raise ValueError(f"unknown rule index {rule_idx}")
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        N = int(cfg["alphabet_size"])
+        k = int(cfg["shift_k"])
+        rule_idx = _randint(rng, 0, len(self.RULES))
+
+        a = _randint(rng, 0, N)
+        b = self._apply_rule(rule_idx, a, N, k)
+        c = _randint(rng, 0, N)
+        d = self._apply_rule(rule_idx, c, N, k)
+
+        obs = torch.zeros(3, N, dtype=torch.float32)
+        obs[0, a] = 1.0
+        obs[1, b] = 1.0
+        obs[2, c] = 1.0
+
+        metadata = {
+            "a": int(a),
+            "b": int(b),
+            "c": int(c),
+            "d": int(d),
+            "rule": self.RULES[rule_idx],
+            "rule_idx": int(rule_idx),
+            "alphabet_size": N,
+            "shift_k": k,
+        }
+        return obs, int(d), metadata
+
+
+# ---------------------------------------------------------------------------
+# InductionRuleAdapter
+# ---------------------------------------------------------------------------
+
+
+class InductionRuleAdapter(_BaseSyntheticAdapter):
+    """Classify which built-in rule produced a small set of (x, f(x)) pairs.
+
+    Six rules over an integer alphabet of size ``alphabet_size``:
+
+    0. identity        f(x) = x
+    1. successor       f(x) = (x + 1) mod N
+    2. predecessor     f(x) = (x - 1) mod N
+    3. double_mod      f(x) = (2 * x) mod N
+    4. flip            f(x) = (N - 1 - x) mod N
+    5. shift_by_k      f(x) = (x + k) mod N, k drawn from {3, 4, 5}
+
+    Observation: float tensor of shape ``[num_examples * 2, alphabet_size]``.
+    Each example contributes two rows: a one-hot of ``x`` followed by a
+    one-hot of ``f(x)``.
+
+    Target: integer in ``[0, 6)`` — the rule index.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+    RULES = (
+        "identity",
+        "successor",
+        "predecessor",
+        "double_mod",
+        "flip",
+        "shift_by_k",
+    )
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_examples", 4)
+        cfg.setdefault("alphabet_size", 12)
+        if int(cfg["num_examples"]) < 1:
+            raise ValueError("generator.num_examples must be at least 1")
+        if int(cfg["alphabet_size"]) < 4:
+            raise ValueError("generator.alphabet_size must be at least 4")
+        return cfg
+
+    @staticmethod
+    def _apply_rule(rule_idx: int, x: int, N: int, k: int) -> int:
+        if rule_idx == 0:
+            return x
+        if rule_idx == 1:
+            return (x + 1) % N
+        if rule_idx == 2:
+            return (x - 1) % N
+        if rule_idx == 3:
+            return (2 * x) % N
+        if rule_idx == 4:
+            return (N - 1 - x) % N
+        if rule_idx == 5:
+            return (x + k) % N
+        raise ValueError(f"unknown rule index {rule_idx}")
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        num_ex = int(cfg["num_examples"])
+        N = int(cfg["alphabet_size"])
+        num_rules = len(self.RULES)
+
+        rule_idx = _randint(rng, 0, num_rules)
+        k_options = [opt for opt in (3, 4, 5) if opt < N]
+        if not k_options:
+            k_options = [1]
+        k = k_options[_randint(rng, 0, len(k_options))]
+
+        rows: list[torch.Tensor] = []
+        examples: list[tuple[int, int]] = []
+        for _ in range(num_ex):
+            x = _randint(rng, 0, N)
+            y = self._apply_rule(rule_idx, x, N, k)
+            input_row = torch.zeros(N, dtype=torch.float32)
+            input_row[x] = 1.0
+            output_row = torch.zeros(N, dtype=torch.float32)
+            output_row[y] = 1.0
+            rows.append(input_row)
+            rows.append(output_row)
+            examples.append((int(x), int(y)))
+
+        obs = torch.stack(rows, dim=0)
+
+        metadata = {
+            "num_examples": num_ex,
+            "alphabet_size": N,
+            "rule": self.RULES[rule_idx],
+            "rule_idx": int(rule_idx),
+            "shift_k": int(k) if rule_idx == 5 else None,
+            "examples": examples,
+        }
+        return obs, int(rule_idx), metadata
+
+
 __all__ = [
     "SyntheticArithmeticAdapter",
     "BooleanLogicAdapter",
     "NBackAdapter",
     "DelayedRecallAdapter",
     "FewShotEpisodeAdapter",
+    "CompareCountsAdapter",
+    "EstimateCountAdapter",
+    "PeriodicityDetectionAdapter",
+    "NextEventPredictionAdapter",
+    "CopycatAnalogyAdapter",
+    "InductionRuleAdapter",
 ]

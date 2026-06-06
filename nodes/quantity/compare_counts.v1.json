@@ -1,0 +1,35 @@
+{
+  "id": "quantity.compare_counts.v1",
+  "version": "1.0.0",
+  "modality": "quantity",
+  "dataset_adapter": "synthetic.compare_counts",
+  "transforms": [],
+  "input_schema": {
+    "shape": [2, 16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 3
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.85
+  },
+  "prerequisites": [],
+  "difficulty": 0.25,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:compare_counts",
+  "requires_competencies": [],
+  "grants_competencies": ["quantity.compare.binary_counts"],
+  "generator": {
+    "vector_length": 16,
+    "equal_rate": 0.15,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

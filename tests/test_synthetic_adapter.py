@@ -10,6 +10,7 @@ synthetic dataset that mirrors the Omniglot return contract
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,9 +22,15 @@ import curriculumkit
 from adapters.registry import get_adapter
 from adapters.synthetic_adapter import (
     BooleanLogicAdapter,
+    CompareCountsAdapter,
+    CopycatAnalogyAdapter,
     DelayedRecallAdapter,
+    EstimateCountAdapter,
     FewShotEpisodeAdapter,
+    InductionRuleAdapter,
     NBackAdapter,
+    NextEventPredictionAdapter,
+    PeriodicityDetectionAdapter,
     SyntheticArithmeticAdapter,
 )
 
@@ -101,6 +108,16 @@ def _build_adapter(cls, node_filename_modality: tuple[str, str], **overrides):
     return cls(node, seed=123)
 
 
+NEW_NODE_CASES = [
+    (CompareCountsAdapter, ("quantity", "compare_counts.v1.json")),
+    (EstimateCountAdapter, ("quantity", "estimate_count.v1.json")),
+    (PeriodicityDetectionAdapter, ("temporal", "periodicity_detection.v1.json")),
+    (NextEventPredictionAdapter, ("temporal", "next_event_prediction.v1.json")),
+    (CopycatAnalogyAdapter, ("analogy", "copycat.v1.json")),
+    (InductionRuleAdapter, ("analogy", "induction_rule_from_examples.v1.json")),
+]
+
+
 @pytest.mark.parametrize(
     "cls,locator",
     [
@@ -108,6 +125,7 @@ def _build_adapter(cls, node_filename_modality: tuple[str, str], **overrides):
         (BooleanLogicAdapter, ("symbolic", "logic.boolean.json")),
         (NBackAdapter, ("memory", "nback.v1.json")),
         (DelayedRecallAdapter, ("memory", "delayed_recall.v1.json")),
+        *NEW_NODE_CASES,
     ],
 )
 def test_reproducibility_same_seed_same_first_sample(cls, locator) -> None:
@@ -146,6 +164,7 @@ def test_different_seeds_diverge() -> None:
         (BooleanLogicAdapter, ("symbolic", "logic.boolean.json")),
         (NBackAdapter, ("memory", "nback.v1.json")),
         (DelayedRecallAdapter, ("memory", "delayed_recall.v1.json")),
+        *NEW_NODE_CASES,
     ],
 )
 def test_split_streams_do_not_overlap(cls, locator) -> None:
@@ -326,8 +345,317 @@ def test_get_adapter_resolves_all_synthetic_keys() -> None:
         ("synthetic.nback", NBackAdapter),
         ("synthetic.delayed_recall", DelayedRecallAdapter),
         ("synthetic.fewshot_omniglot", FewShotEpisodeAdapter),
+        ("synthetic.compare_counts", CompareCountsAdapter),
+        ("synthetic.estimate_count", EstimateCountAdapter),
+        ("synthetic.periodicity_detection", PeriodicityDetectionAdapter),
+        ("synthetic.next_event_prediction", NextEventPredictionAdapter),
+        ("synthetic.copycat_analogy", CopycatAnalogyAdapter),
+        ("synthetic.induction_rule", InductionRuleAdapter),
     ]
     for key, expected_cls in cases:
         spec = {"id": "test.node", "version": "0.0.0", "dataset_adapter": key}
         adapter = get_adapter(spec, seed=0)
         assert isinstance(adapter, expected_cls)
+
+
+# ---------------------------------------------------------------------------
+# Per-node behaviour tests for the quantity / temporal / analogy families
+# ---------------------------------------------------------------------------
+
+
+def _sample_targets(adapter, count: int = 1024) -> list[int]:
+    return [int(adapter.get_sample("train", i).target) for i in range(count)]
+
+
+def _max_class_share(targets: list[int]) -> float:
+    counts: dict[int, int] = {}
+    for t in targets:
+        counts[t] = counts.get(t, 0) + 1
+    return max(counts.values()) / len(targets)
+
+
+# ---- quantity.compare_counts ---------------------------------------------
+
+
+def test_compare_counts_shape_and_targets() -> None:
+    adapter = _build_adapter(
+        CompareCountsAdapter, ("quantity", "compare_counts.v1.json")
+    )
+    loader = adapter.get_dataloader("train", batch_size=8, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (8, 2, 16)
+    assert batch["target"].shape == (8,)
+    assert batch["target"].dtype in (torch.int64, torch.int32)
+    targets = _sample_targets(adapter, 256)
+    assert all(t in {0, 1, 2} for t in targets)
+
+
+def test_compare_counts_class_balance() -> None:
+    adapter = _build_adapter(
+        CompareCountsAdapter, ("quantity", "compare_counts.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    # All three classes must appear; no class dominates more than 60%.
+    assert set(targets) == {0, 1, 2}
+    assert _max_class_share(targets) < 0.60
+
+
+def test_compare_counts_targets_match_counts() -> None:
+    # Correctness: for 128 train samples, the target must agree with the
+    # left/right sums in metadata.
+    adapter = _build_adapter(
+        CompareCountsAdapter, ("quantity", "compare_counts.v1.json")
+    )
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        meta = sample.metadata
+        left, right = meta["left_count"], meta["right_count"]
+        expected = 0 if left > right else 1 if right > left else 2
+        assert int(sample.target) == expected
+
+
+# ---- quantity.estimate_count ---------------------------------------------
+
+
+def test_estimate_count_shape_and_targets() -> None:
+    adapter = _build_adapter(
+        EstimateCountAdapter, ("quantity", "estimate_count.v1.json")
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 16)
+    assert batch["target"].shape == (4,)
+
+
+def test_estimate_count_observation_matches_bucket() -> None:
+    adapter = _build_adapter(
+        EstimateCountAdapter, ("quantity", "estimate_count.v1.json")
+    )
+    # The number of 1s in the vector must land inside the bucket range
+    # stored in metadata, and the target must equal the bucket index.
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        ones = int(sample.observation.sum().item())
+        lo, hi = sample.metadata["bucket_range"]
+        assert lo <= ones <= hi, (lo, ones, hi)
+        assert int(sample.target) == sample.metadata["bucket"]
+
+
+def test_estimate_count_full_bucket_coverage() -> None:
+    adapter = _build_adapter(
+        EstimateCountAdapter, ("quantity", "estimate_count.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1, 2, 3, 4}
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- temporal.periodicity_detection --------------------------------------
+
+
+def test_periodicity_detection_shape_and_signal_bound() -> None:
+    adapter = _build_adapter(
+        PeriodicityDetectionAdapter,
+        ("temporal", "periodicity_detection.v1.json"),
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 64)
+    # Signal is rescaled into [-1, 1] before being returned.
+    assert batch["observation"].abs().max().item() <= 1.0 + 1e-5
+
+
+def test_periodicity_detection_full_period_coverage() -> None:
+    adapter = _build_adapter(
+        PeriodicityDetectionAdapter,
+        ("temporal", "periodicity_detection.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    expected_classes = set(range(5))
+    assert set(targets) == expected_classes
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- temporal.next_event_prediction --------------------------------------
+
+
+def test_next_event_prediction_shape_and_interval_channel() -> None:
+    adapter = _build_adapter(
+        NextEventPredictionAdapter,
+        ("temporal", "next_event_prediction.v1.json"),
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 16, 5)
+    # The one-hot block (first vocab_size channels) sums to 1 per row.
+    one_hots = batch["observation"][..., :4]
+    assert torch.allclose(one_hots.sum(dim=-1), torch.ones(4, 16))
+    # The interval channel must take more than one distinct value across
+    # the batch — a constant interval channel is a known generator bug.
+    intervals = batch["observation"][..., 4]
+    assert intervals.std().item() > 1e-3
+
+
+def test_next_event_prediction_interval_channel_is_non_degenerate() -> None:
+    # Across 1024 samples, the interval channel should vary; std > 0.01
+    # rules out the failure mode where every interval clamps to 0.
+    adapter = _build_adapter(
+        NextEventPredictionAdapter,
+        ("temporal", "next_event_prediction.v1.json"),
+    )
+    vals: list[float] = []
+    for i in range(256):
+        sample = adapter.get_sample("train", i)
+        vals.extend(sample.observation[..., 4].flatten().tolist())
+    intervals = torch.tensor(vals)
+    assert intervals.std().item() > 0.01
+
+
+def test_next_event_prediction_full_class_coverage() -> None:
+    adapter = _build_adapter(
+        NextEventPredictionAdapter,
+        ("temporal", "next_event_prediction.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1, 2, 3}
+
+
+# ---- analogy.copycat -----------------------------------------------------
+
+
+def test_copycat_shape_and_rule_correctness() -> None:
+    adapter = _build_adapter(
+        CopycatAnalogyAdapter, ("analogy", "copycat.v1.json")
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 3, 16)
+
+    # Each row in the observation is a one-hot over the alphabet.
+    rows_sum = batch["observation"].sum(dim=-1)
+    assert torch.allclose(rows_sum, torch.ones(4, 3))
+
+    # Correctness: recompute d = rule(c) using metadata and assert it
+    # matches the target. This catches off-by-one / modulo bugs in the
+    # rule table that pass shape tests but produce mislabelled samples.
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        meta = sample.metadata
+        N = meta["alphabet_size"]
+        k = meta["shift_k"]
+        rule_idx = meta["rule_idx"]
+        c = meta["c"]
+        expected = CopycatAnalogyAdapter._apply_rule(rule_idx, c, N, k)
+        assert int(sample.target) == expected
+
+
+def test_copycat_full_alphabet_coverage() -> None:
+    adapter = _build_adapter(
+        CopycatAnalogyAdapter, ("analogy", "copycat.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    # All 16 alphabet positions should appear as a target at least once.
+    assert set(targets) == set(range(16))
+
+
+# ---- analogy.induction_rule_from_examples --------------------------------
+
+
+def test_induction_rule_shape_and_target_validity() -> None:
+    adapter = _build_adapter(
+        InductionRuleAdapter,
+        ("analogy", "induction_rule_from_examples.v1.json"),
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 8, 12)
+    # Each row is a one-hot over the alphabet.
+    rows_sum = batch["observation"].sum(dim=-1)
+    assert torch.allclose(rows_sum, torch.ones(4, 8))
+    targets = _sample_targets(adapter, 256)
+    assert all(0 <= t < 6 for t in targets)
+
+
+def test_induction_rule_full_rule_coverage() -> None:
+    adapter = _build_adapter(
+        InductionRuleAdapter,
+        ("analogy", "induction_rule_from_examples.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    # All six rule indices must appear at least once; this catches the
+    # generator silently biasing against a rule.
+    assert set(targets) == set(range(6))
+    assert _max_class_share(targets) < 0.60
+
+
+def test_induction_rule_examples_satisfy_rule() -> None:
+    # For 64 samples, every (x, f(x)) pair in metadata must satisfy the
+    # rule indicated by rule_idx. Guards against rule/label mismatch.
+    adapter = _build_adapter(
+        InductionRuleAdapter,
+        ("analogy", "induction_rule_from_examples.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        meta = sample.metadata
+        N = meta["alphabet_size"]
+        rule_idx = meta["rule_idx"]
+        k = meta.get("shift_k") or 1
+        for x, y in meta["examples"]:
+            expected_y = InductionRuleAdapter._apply_rule(rule_idx, x, N, k)
+            assert y == expected_y
+
+
+# ---- End-to-end engine smoke for each new node ---------------------------
+
+
+_ENGINE_SMOKE_NODES = [
+    ("quantity.compare_counts.v1", 2 * 16, 3),
+    ("quantity.estimate_count.v1", 16, 5),
+    ("temporal.periodicity_detection.v1", 64, 5),
+    ("temporal.next_event_prediction.v1", 16 * 5, 4),
+    ("analogy.copycat.v1", 3 * 16, 16),
+    ("analogy.induction_rule_from_examples.v1", 8 * 12, 6),
+]
+
+
+@pytest.mark.parametrize("node_id,in_features,num_classes", _ENGINE_SMOKE_NODES)
+def test_engine_runs_one_epoch_on_new_node(
+    monkeypatch, tmp_path, node_id, in_features, num_classes
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    # Shrink the generator sizes so the smoke test stays snappy.
+    from core import node_loader as _loader
+
+    real_load_node = _loader.load_node
+
+    def small_load_node(stage_id: str) -> dict:
+        node = real_load_node(stage_id)
+        if node["id"] == node_id:
+            node = dict(node)
+            gen = dict(node.get("generator") or {})
+            gen["train_size"] = 64
+            gen["val_size"] = 32
+            gen["test_size"] = 32
+            node["generator"] = gen
+        return node
+
+    monkeypatch.setattr("core.engine.load_node", small_load_node)
+
+    model = _TinyMLP(in_features=in_features, num_classes=num_classes)
+    results = curriculumkit.run(
+        [node_id],
+        model=model,
+        max_epochs=1,
+        batch_size=8,
+        device="cpu",
+        save_checkpoints=False,
+        trace_dir=False,
+    )
+
+    assert len(results) == 1
+    assert results[0].node_id == node_id
+    assert results[0].epochs_run == 1
+    history = results[0].metrics_history
+    assert history and history[0]["train_loss"] >= 0.0
+    assert math.isfinite(history[0]["train_loss"])

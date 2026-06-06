@@ -1,0 +1,35 @@
+{
+  "id": "analogy.copycat.v1",
+  "version": "1.0.0",
+  "modality": "analogy",
+  "dataset_adapter": "synthetic.copycat_analogy",
+  "transforms": [],
+  "input_schema": {
+    "shape": [3, 16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 16
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:copycat_analogy",
+  "requires_competencies": [],
+  "grants_competencies": ["analogy.copycat.single_token"],
+  "generator": {
+    "alphabet_size": 16,
+    "shift_k": 2,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

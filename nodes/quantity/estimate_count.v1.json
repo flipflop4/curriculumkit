@@ -1,0 +1,35 @@
+{
+  "id": "quantity.estimate_count.v1",
+  "version": "1.0.0",
+  "modality": "quantity",
+  "dataset_adapter": "synthetic.estimate_count",
+  "transforms": [],
+  "input_schema": {
+    "shape": [16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 5
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.75
+  },
+  "prerequisites": [],
+  "difficulty": 0.3,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:estimate_count",
+  "requires_competencies": [],
+  "grants_competencies": ["quantity.estimate.bucketed_count"],
+  "generator": {
+    "vector_length": 16,
+    "num_buckets": 5,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

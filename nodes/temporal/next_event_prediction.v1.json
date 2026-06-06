@@ -1,0 +1,38 @@
+{
+  "id": "temporal.next_event_prediction.v1",
+  "version": "1.0.0",
+  "modality": "temporal",
+  "dataset_adapter": "synthetic.next_event_prediction",
+  "transforms": [],
+  "input_schema": {
+    "shape": [16, 5],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.45,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:next_event_prediction",
+  "requires_competencies": [],
+  "grants_competencies": ["temporal.next_event.interleaved_streams"],
+  "generator": {
+    "history_length": 16,
+    "vocab_size": 4,
+    "num_generators": 4,
+    "period_range": [3, 8],
+    "jitter": 1,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}
