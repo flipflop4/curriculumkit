@@ -1,0 +1,36 @@
+{
+  "id": "quantity.ordinal_vs_cardinal.v1",
+  "version": "1.0.0",
+  "modality": "quantity",
+  "dataset_adapter": "synthetic.ordinal_vs_cardinal",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 8],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 8
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.5
+  },
+  "prerequisites": [],
+  "difficulty": 0.45,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:ordinal_vs_cardinal",
+  "requires_competencies": [],
+  "grants_competencies": ["quantity.ordinal_vs_cardinal.mode_routing"],
+  "generator": {
+    "sequence_length": 6,
+    "vocab_size": 8,
+    "max_count": 6,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

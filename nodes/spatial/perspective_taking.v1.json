@@ -1,0 +1,39 @@
+{
+  "id": "spatial.perspective_taking.v1",
+  "version": "1.0.0",
+  "modality": "spatial",
+  "dataset_adapter": "synthetic.perspective_taking",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 8, 5],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.75
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:perspective_taking",
+  "requires_competencies": [],
+  "grants_competencies": ["spatial.perspective_taking.level1_visibility"],
+  "generator": {
+    "grid_h": 8,
+    "grid_w": 8,
+    "num_objects": 4,
+    "num_object_types": 3,
+    "frustum_depth": 3,
+    "frustum_width": 1,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

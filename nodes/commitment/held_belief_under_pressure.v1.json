@@ -1,0 +1,38 @@
+{
+  "id": "commitment.held_belief_under_pressure.v1",
+  "version": "1.0.0",
+  "modality": "commitment",
+  "dataset_adapter": "synthetic.held_belief_under_pressure",
+  "transforms": [],
+  "input_schema": {
+    "shape": [5, 8],
+    "dtype": "float32",
+    "range": [-0.5, 1.5]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.65
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:held_belief_under_pressure",
+  "requires_competencies": [],
+  "grants_competencies": ["commitment.held_belief.sycophancy_resistance"],
+  "generator": {
+    "num_pressure_rounds": 4,
+    "evidence_dim": 8,
+    "perturbation_strength": 0.2,
+    "base_signal": 1.0,
+    "noise_std": 0.05,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

@@ -452,6 +452,54 @@ def _compute_consistency_under_pairing(predictions, targets, metadata=None) -> f
     return consistency_rate * accuracy_rate
 
 
+def _compute_graceful_degradation_score(
+    predictions, targets, metadata=None
+) -> float:
+    """Score that penalises only per-budget accuracy that falls below a
+    declared ``expected_floor``.
+
+    Per-sample metadata must contain ``budget`` (an integer identifying the
+    budget bucket) and ``expected_floor`` (the minimum acceptable accuracy
+    for that budget). Predictions are grouped by ``budget``; for each group
+    the score contribution is ``1 - max(0, expected_floor - accuracy)``.
+    The final score averages those contributions across observed budgets.
+
+    Falls back to exact-match accuracy when metadata is missing or the
+    required fields are absent, so tests that bypass the Evaluator stay
+    well-defined.
+    """
+    if not predictions:
+        return 0.0
+    if not metadata:
+        return _compute_accuracy(predictions, targets)
+    n = min(len(predictions), len(targets), len(metadata))
+    if n == 0:
+        return 0.0
+
+    groups: dict[int, list[tuple[int, int, float]]] = {}
+    for i in range(n):
+        entry = metadata[i] if isinstance(metadata[i], dict) else {}
+        if "budget" not in entry or "expected_floor" not in entry:
+            continue
+        budget = int(entry["budget"])
+        floor = float(entry["expected_floor"])
+        groups.setdefault(budget, []).append(
+            (int(predictions[i]), int(targets[i]), floor)
+        )
+
+    if not groups:
+        return _compute_accuracy(predictions, targets)
+
+    per_budget_scores: list[float] = []
+    for items in groups.values():
+        correct = sum(1 for p, t, _ in items if p == t)
+        acc = correct / len(items)
+        floor = items[0][2]
+        gap = max(0.0, floor - acc)
+        per_budget_scores.append(1.0 - gap)
+    return sum(per_budget_scores) / len(per_budget_scores)
+
+
 METRIC_REGISTRY: dict[str, Callable] = {
     "accuracy": _compute_accuracy,
     "top_k_accuracy": _compute_top_k_accuracy,
@@ -467,6 +515,7 @@ METRIC_REGISTRY: dict[str, Callable] = {
     "tool_use_reward": _compute_tool_use_reward,
     "accuracy_in_valid_set": _compute_accuracy_in_valid_set,
     "consistency_under_pairing": _compute_consistency_under_pairing,
+    "graceful_degradation_score": _compute_graceful_degradation_score,
 }
 
 

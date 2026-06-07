@@ -2,13 +2,22 @@ from __future__ import annotations
 
 from adapters.av_sync_adapter import AudioVideoSyncAdapter
 from adapters.base import BaseAdapter
+from adapters.causal_adapter import (
+    CausalConfounderAdapter,
+    CausalCounterfactualAdapter,
+    CausalExperimentDesignAdapter,
+    CausalInterventionAdapter,
+    CausalSpuriousCorrelationAdapter,
+)
 from adapters.cohort_adapter import CohortAdapter
 from adapters.environment_adapter import EnvironmentAdapter
 from adapters.gym_adapter import GymCartPoleAdapter
 from adapters.hf_text_adapter import HFTextAdapter
 from adapters.multimodal_caption_adapter import MultimodalCaptionAdapter
 from adapters.synthetic_adapter import (
+    BongardAnalogyAdapter,
     BooleanLogicAdapter,
+    BoundaryDetectionAdapter,
     BudgetAwareClassificationAdapter,
     CompareCountsAdapter,
     ConsistencyUnderPermutationAdapter,
@@ -17,12 +26,25 @@ from adapters.synthetic_adapter import (
     EstimateCountAdapter,
     FewShotEpisodeAdapter,
     FlagInconsistentExamplesAdapter,
+    GracefulDegradationAdapter,
+    HeldBeliefUnderPressureAdapter,
     InductionRuleAdapter,
+    MagnitudeEstimationAdapter,
+    MentalRotationAdapter,
     MinimumEvidenceAdapter,
     NBackAdapter,
     NextEventPredictionAdapter,
+    OrdinalVsCardinalAdapter,
+    PerspectiveTakingAdapter,
     PeriodicityDetectionAdapter,
+    PolyrhythmAdapter,
+    ProportionAdapter,
+    RavenAnalogyAdapter,
+    RollbackAdapter,
+    ScanAnalogyAdapter,
+    SubitizingAdapter,
     SyntheticArithmeticAdapter,
+    TempoInvarianceAdapter,
 )
 from adapters.tooluse_adapter import (
     CalculatorToolAdapter,
@@ -72,6 +94,26 @@ ADAPTER_REGISTRY = {
     "synthetic.flag_inconsistent_examples": FlagInconsistentExamplesAdapter,
     "synthetic.budget_aware_classification": BudgetAwareClassificationAdapter,
     "synthetic.consistency_under_permutation": ConsistencyUnderPermutationAdapter,
+    "synthetic.subitizing": SubitizingAdapter,
+    "synthetic.ordinal_vs_cardinal": OrdinalVsCardinalAdapter,
+    "synthetic.magnitude_estimation": MagnitudeEstimationAdapter,
+    "synthetic.proportion": ProportionAdapter,
+    "synthetic.mental_rotation": MentalRotationAdapter,
+    "synthetic.perspective_taking": PerspectiveTakingAdapter,
+    "synthetic.bongard_analogy": BongardAnalogyAdapter,
+    "synthetic.raven_analogy": RavenAnalogyAdapter,
+    "synthetic.scan_analogy": ScanAnalogyAdapter,
+    "synthetic.polyrhythm": PolyrhythmAdapter,
+    "synthetic.tempo_invariance": TempoInvarianceAdapter,
+    "synthetic.boundary_detection": BoundaryDetectionAdapter,
+    "synthetic.graceful_degradation": GracefulDegradationAdapter,
+    "synthetic.rollback": RollbackAdapter,
+    "synthetic.held_belief_under_pressure": HeldBeliefUnderPressureAdapter,
+    "synthetic.causal_intervention": CausalInterventionAdapter,
+    "synthetic.causal_confounder": CausalConfounderAdapter,
+    "synthetic.causal_counterfactual": CausalCounterfactualAdapter,
+    "synthetic.causal_experiment_design": CausalExperimentDesignAdapter,
+    "synthetic.causal_spurious_correlation": CausalSpuriousCorrelationAdapter,
     "hf.flickr30k": MultimodalCaptionAdapter,
     "torchvision.ucf101": AudioVideoSyncAdapter,
     "tool.calculator": CalculatorToolAdapter,

@@ -1,0 +1,35 @@
+{
+  "id": "quantity.proportion.v1",
+  "version": "1.0.0",
+  "modality": "quantity",
+  "dataset_adapter": "synthetic.proportion",
+  "transforms": [],
+  "input_schema": {
+    "shape": [2, 16],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 5
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.6
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:proportion",
+  "requires_competencies": [],
+  "grants_competencies": ["quantity.proportion.part_whole_ratio"],
+  "generator": {
+    "vector_length": 16,
+    "num_buckets": 5,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

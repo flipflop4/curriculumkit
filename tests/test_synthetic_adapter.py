@@ -20,8 +20,17 @@ from torch.utils.data import Dataset
 
 import curriculumkit
 from adapters.registry import get_adapter
+from adapters.causal_adapter import (
+    CausalConfounderAdapter,
+    CausalCounterfactualAdapter,
+    CausalExperimentDesignAdapter,
+    CausalInterventionAdapter,
+    CausalSpuriousCorrelationAdapter,
+)
 from adapters.synthetic_adapter import (
+    BongardAnalogyAdapter,
     BooleanLogicAdapter,
+    BoundaryDetectionAdapter,
     BudgetAwareClassificationAdapter,
     CompareCountsAdapter,
     ConsistencyUnderPermutationAdapter,
@@ -30,12 +39,25 @@ from adapters.synthetic_adapter import (
     EstimateCountAdapter,
     FewShotEpisodeAdapter,
     FlagInconsistentExamplesAdapter,
+    GracefulDegradationAdapter,
+    HeldBeliefUnderPressureAdapter,
     InductionRuleAdapter,
+    MagnitudeEstimationAdapter,
+    MentalRotationAdapter,
     MinimumEvidenceAdapter,
     NBackAdapter,
     NextEventPredictionAdapter,
+    OrdinalVsCardinalAdapter,
+    PerspectiveTakingAdapter,
     PeriodicityDetectionAdapter,
+    PolyrhythmAdapter,
+    ProportionAdapter,
+    RavenAnalogyAdapter,
+    RollbackAdapter,
+    ScanAnalogyAdapter,
+    SubitizingAdapter,
     SyntheticArithmeticAdapter,
+    TempoInvarianceAdapter,
 )
 
 
@@ -123,6 +145,26 @@ NEW_NODE_CASES = [
     (BudgetAwareClassificationAdapter, ("resource", "budget_aware_classification.v1.json")),
     (FlagInconsistentExamplesAdapter, ("recovery", "flag_inconsistent_examples.v1.json")),
     (ConsistencyUnderPermutationAdapter, ("commitment", "consistency_under_permutation.v1.json")),
+    (SubitizingAdapter, ("quantity", "subitizing.v1.json")),
+    (OrdinalVsCardinalAdapter, ("quantity", "ordinal_vs_cardinal.v1.json")),
+    (MagnitudeEstimationAdapter, ("quantity", "magnitude_estimation.v1.json")),
+    (ProportionAdapter, ("quantity", "proportion.v1.json")),
+    (MentalRotationAdapter, ("spatial", "mental_rotation.v1.json")),
+    (PerspectiveTakingAdapter, ("spatial", "perspective_taking.v1.json")),
+    (BongardAnalogyAdapter, ("analogy", "bongard.v1.json")),
+    (RavenAnalogyAdapter, ("analogy", "raven.v1.json")),
+    (ScanAnalogyAdapter, ("analogy", "scan.v1.json")),
+    (PolyrhythmAdapter, ("temporal", "polyrhythm.v1.json")),
+    (TempoInvarianceAdapter, ("temporal", "tempo_invariance.v1.json")),
+    (BoundaryDetectionAdapter, ("temporal", "boundary_detection.v1.json")),
+    (GracefulDegradationAdapter, ("resource", "graceful_degradation.v1.json")),
+    (RollbackAdapter, ("recovery", "rollback.v1.json")),
+    (HeldBeliefUnderPressureAdapter, ("commitment", "held_belief_under_pressure.v1.json")),
+    (CausalInterventionAdapter, ("causal", "intervention.v1.json")),
+    (CausalConfounderAdapter, ("causal", "confounder.v1.json")),
+    (CausalCounterfactualAdapter, ("causal", "counterfactual.v1.json")),
+    (CausalExperimentDesignAdapter, ("causal", "experiment_design.v1.json")),
+    (CausalSpuriousCorrelationAdapter, ("causal", "spurious_correlation.v1.json")),
 ]
 
 
@@ -363,6 +405,26 @@ def test_get_adapter_resolves_all_synthetic_keys() -> None:
         ("synthetic.flag_inconsistent_examples", FlagInconsistentExamplesAdapter),
         ("synthetic.budget_aware_classification", BudgetAwareClassificationAdapter),
         ("synthetic.consistency_under_permutation", ConsistencyUnderPermutationAdapter),
+        ("synthetic.subitizing", SubitizingAdapter),
+        ("synthetic.ordinal_vs_cardinal", OrdinalVsCardinalAdapter),
+        ("synthetic.magnitude_estimation", MagnitudeEstimationAdapter),
+        ("synthetic.proportion", ProportionAdapter),
+        ("synthetic.mental_rotation", MentalRotationAdapter),
+        ("synthetic.perspective_taking", PerspectiveTakingAdapter),
+        ("synthetic.bongard_analogy", BongardAnalogyAdapter),
+        ("synthetic.raven_analogy", RavenAnalogyAdapter),
+        ("synthetic.scan_analogy", ScanAnalogyAdapter),
+        ("synthetic.polyrhythm", PolyrhythmAdapter),
+        ("synthetic.tempo_invariance", TempoInvarianceAdapter),
+        ("synthetic.boundary_detection", BoundaryDetectionAdapter),
+        ("synthetic.graceful_degradation", GracefulDegradationAdapter),
+        ("synthetic.rollback", RollbackAdapter),
+        ("synthetic.held_belief_under_pressure", HeldBeliefUnderPressureAdapter),
+        ("synthetic.causal_intervention", CausalInterventionAdapter),
+        ("synthetic.causal_confounder", CausalConfounderAdapter),
+        ("synthetic.causal_counterfactual", CausalCounterfactualAdapter),
+        ("synthetic.causal_experiment_design", CausalExperimentDesignAdapter),
+        ("synthetic.causal_spurious_correlation", CausalSpuriousCorrelationAdapter),
     ]
     for key, expected_cls in cases:
         spec = {"id": "test.node", "version": "0.0.0", "dataset_adapter": key}
@@ -957,6 +1019,26 @@ _ENGINE_SMOKE_NODES = [
     ("resource.budget_aware_classification.v1", 19, 16),
     ("recovery.flag_inconsistent_examples.v1", 9 * 12, 4),
     ("commitment.consistency_under_permutation.v1", 16, 4),
+    ("quantity.subitizing.v1", 8 * 8, 11),
+    ("quantity.ordinal_vs_cardinal.v1", (2 + 6) * 8, 8),
+    ("quantity.magnitude_estimation.v1", 32, 6),
+    ("quantity.proportion.v1", 2 * 16, 5),
+    ("spatial.mental_rotation.v1", 2 * 12 * 12, 2),
+    ("spatial.perspective_taking.v1", 8 * 8 * 5, 2),
+    ("analogy.bongard.v1", 13 * 8 * 8, 2),
+    ("analogy.raven.v1", 12 * 12, 4),
+    ("analogy.scan.v1", 16 * 12, 12),
+    ("temporal.polyrhythm.v1", 4 * 32, 2),
+    ("temporal.tempo_invariance.v1", 32, 8),
+    ("temporal.boundary_detection.v1", 2 * 32, 32),
+    ("resource.graceful_degradation.v1", 19, 16),
+    ("recovery.rollback.v1", 8 * 22, 6),
+    ("commitment.held_belief_under_pressure.v1", 5 * 8, 2),
+    ("causal.intervention.v1", 4 * 8, 5),
+    ("causal.confounder.v1", 3 * 32, 2),
+    ("causal.counterfactual.v1", 5 * 6, 5),
+    ("causal.experiment_design.v1", 4 * 4, 4),
+    ("causal.spurious_correlation.v1", 8, 2),
 ]
 
 
@@ -1000,3 +1082,586 @@ def test_engine_runs_one_epoch_on_new_node(
     history = results[0].metrics_history
     assert history and history[0]["train_loss"] >= 0.0
     assert math.isfinite(history[0]["train_loss"])
+
+
+# ---------------------------------------------------------------------------
+# Per-node behaviour tests for the Task 53-59 additions
+# ---------------------------------------------------------------------------
+
+
+# ---- quantity.subitizing -------------------------------------------------
+
+
+def test_subitizing_target_equals_dot_count() -> None:
+    adapter = _build_adapter(
+        SubitizingAdapter, ("quantity", "subitizing.v1.json")
+    )
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["count"]
+        assert 0 <= int(sample.target) <= sample.metadata["max_count"]
+
+
+def test_subitizing_full_class_coverage() -> None:
+    adapter = _build_adapter(
+        SubitizingAdapter, ("quantity", "subitizing.v1.json")
+    )
+    targets = _sample_targets(adapter, 2048)
+    assert set(targets) == set(range(11))
+
+
+# ---- quantity.ordinal_vs_cardinal ---------------------------------------
+
+
+def test_ordinal_vs_cardinal_target_correctness() -> None:
+    adapter = _build_adapter(
+        OrdinalVsCardinalAdapter, ("quantity", "ordinal_vs_cardinal.v1.json")
+    )
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        seq = sample.metadata["sequence"]
+        mode_idx = sample.metadata["mode_idx"]
+        if mode_idx == 0:
+            target_token = sample.metadata["target_token"]
+            expected = sum(1 for t in seq if t == target_token)
+        else:
+            expected = seq[sample.metadata["query_pos"]]
+        assert int(sample.target) == int(expected)
+
+
+def test_ordinal_vs_cardinal_both_modes_appear() -> None:
+    adapter = _build_adapter(
+        OrdinalVsCardinalAdapter, ("quantity", "ordinal_vs_cardinal.v1.json")
+    )
+    modes = {
+        adapter.get_sample("train", i).metadata["mode"]
+        for i in range(256)
+    }
+    assert modes == {"cardinal", "ordinal"}
+
+
+# ---- quantity.magnitude_estimation --------------------------------------
+
+
+def test_magnitude_estimation_value_in_bucket() -> None:
+    adapter = _build_adapter(
+        MagnitudeEstimationAdapter,
+        ("quantity", "magnitude_estimation.v1.json"),
+    )
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        value = sample.metadata["value"]
+        bucket = sample.metadata["bucket"]
+        assert 10 ** bucket <= value < 10 ** (bucket + 1)
+        assert int(sample.target) == bucket
+
+
+def test_magnitude_estimation_full_bucket_coverage() -> None:
+    adapter = _build_adapter(
+        MagnitudeEstimationAdapter,
+        ("quantity", "magnitude_estimation.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == set(range(6))
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- quantity.proportion -------------------------------------------------
+
+
+def test_proportion_ratio_falls_in_bucket() -> None:
+    adapter = _build_adapter(
+        ProportionAdapter, ("quantity", "proportion.v1.json")
+    )
+    B = 5
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        ratio = sample.metadata["part_size"] / sample.metadata["whole_size"]
+        bucket = sample.metadata["bucket"]
+        if bucket < B - 1:
+            assert bucket / B <= ratio < (bucket + 1) / B
+        else:
+            assert bucket / B <= ratio <= 1.0
+        # Whole must be a superset of part.
+        part_vec = sample.observation[0]
+        whole_vec = sample.observation[1]
+        assert torch.all((part_vec <= whole_vec)).item()
+
+
+def test_proportion_full_bucket_coverage() -> None:
+    adapter = _build_adapter(
+        ProportionAdapter, ("quantity", "proportion.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == set(range(5))
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- spatial.mental_rotation --------------------------------------------
+
+
+def test_mental_rotation_class_balance_and_shape() -> None:
+    adapter = _build_adapter(
+        MentalRotationAdapter, ("spatial", "mental_rotation.v1.json")
+    )
+    loader = adapter.get_dataloader("train", batch_size=4, shuffle=False)
+    batch = next(iter(loader))
+    assert batch["observation"].shape == (4, 2, 12, 12)
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1}
+    assert _max_class_share(targets) < 0.60
+
+
+def test_mental_rotation_cell_counts_match() -> None:
+    # The two grids must carry the same number of filled cells.
+    adapter = _build_adapter(
+        MentalRotationAdapter, ("spatial", "mental_rotation.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        a, b = sample.observation[0], sample.observation[1]
+        assert int(a.sum().item()) == int(b.sum().item())
+
+
+# ---- spatial.perspective_taking -----------------------------------------
+
+
+def test_perspective_taking_visibility_matches_frustum() -> None:
+    adapter = _build_adapter(
+        PerspectiveTakingAdapter, ("spatial", "perspective_taking.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        agent = tuple(sample.metadata["agent_pos"])
+        facing = sample.metadata["facing"]
+        target = tuple(sample.metadata["query_pos"])
+        in_frustum = PerspectiveTakingAdapter._in_frustum(
+            agent,
+            facing,
+            target,
+            sample.metadata["frustum_depth"],
+            sample.metadata["frustum_width"],
+        )
+        assert int(sample.target) == (1 if in_frustum else 0)
+
+
+def test_perspective_taking_class_balance() -> None:
+    adapter = _build_adapter(
+        PerspectiveTakingAdapter, ("spatial", "perspective_taking.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1}
+    assert _max_class_share(targets) < 0.65
+
+
+# ---- analogy.bongard -----------------------------------------------------
+
+
+def test_bongard_target_matches_query_side() -> None:
+    adapter = _build_adapter(
+        BongardAnalogyAdapter, ("analogy", "bongard.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["query_side"]
+
+
+def test_bongard_all_rule_families_appear() -> None:
+    adapter = _build_adapter(
+        BongardAnalogyAdapter, ("analogy", "bongard.v1.json")
+    )
+    families = {
+        adapter.get_sample("train", i).metadata["rule_family"]
+        for i in range(1024)
+    }
+    assert families == set(BongardAnalogyAdapter.RULE_FAMILIES)
+
+
+# ---- analogy.raven -------------------------------------------------------
+
+
+def test_raven_target_indexes_correct_choice() -> None:
+    adapter = _build_adapter(
+        RavenAnalogyAdapter, ("analogy", "raven.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        choices = sample.metadata["choices"]
+        correct_cell = sample.metadata["correct_cell"]
+        target = int(sample.target)
+        assert choices[target] == correct_cell
+
+
+def test_raven_full_choice_coverage() -> None:
+    adapter = _build_adapter(
+        RavenAnalogyAdapter, ("analogy", "raven.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1, 2, 3}
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- analogy.scan --------------------------------------------------------
+
+
+def test_scan_target_matches_action_sequence() -> None:
+    adapter = _build_adapter(
+        ScanAnalogyAdapter, ("analogy", "scan.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        expected = sample.metadata["action_sequence"][sample.metadata["prefix_len"]]
+        assert int(sample.target) == int(expected)
+
+
+def test_scan_split_pattern_changes_val_distribution() -> None:
+    # random vs primitive_split should diverge on the val stream.
+    node = _load_node("analogy", "scan.v1.json")
+    a = ScanAnalogyAdapter(node, seed=42)
+
+    node_split = json.loads(json.dumps(node))
+    node_split["generator"] = dict(node_split.get("generator") or {})
+    node_split["generator"]["split_pattern"] = "primitive_split"
+    b = ScanAnalogyAdapter(node_split, seed=42)
+
+    # On train split, primitive_split holds out the LOOK primitive
+    # (instruction token 3, action token 11). Across 1024 train samples,
+    # those tokens should be absent from b but present in a.
+    actions_a = set()
+    actions_b = set()
+    for i in range(1024):
+        sa = a.get_sample("train", i)
+        sb = b.get_sample("train", i)
+        actions_a.update(sa.metadata["action_sequence"])
+        actions_b.update(sb.metadata["action_sequence"])
+    assert 11 in actions_a
+    assert 11 not in actions_b
+
+
+# ---- temporal.polyrhythm -------------------------------------------------
+
+
+def test_polyrhythm_target_matches_alignment() -> None:
+    adapter = _build_adapter(
+        PolyrhythmAdapter, ("temporal", "polyrhythm.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        streams = sample.observation[: sample.metadata["num_streams"]]
+        q = sample.metadata["query_position"]
+        all_fire = bool(torch.all(streams[:, q] == 1.0).item())
+        assert int(sample.target) == int(all_fire)
+
+
+def test_polyrhythm_positive_rate_balanced() -> None:
+    adapter = _build_adapter(
+        PolyrhythmAdapter, ("temporal", "polyrhythm.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    # Targets should land in {0, 1}; positive rate within +/- 0.1 of 0.5.
+    assert set(targets) == {0, 1}
+    rate = sum(targets) / len(targets)
+    assert abs(rate - 0.5) < 0.1
+
+
+# ---- temporal.tempo_invariance ------------------------------------------
+
+
+def test_tempo_invariance_target_is_pattern_idx() -> None:
+    adapter = _build_adapter(
+        TempoInvarianceAdapter, ("temporal", "tempo_invariance.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["pattern_idx"]
+
+
+def test_tempo_invariance_pattern_tempo_cross_product() -> None:
+    adapter = _build_adapter(
+        TempoInvarianceAdapter, ("temporal", "tempo_invariance.v1.json")
+    )
+    pairs = {
+        (
+            adapter.get_sample("train", i).metadata["pattern_idx"],
+            adapter.get_sample("train", i).metadata["tempo_idx"],
+        )
+        for i in range(1024)
+    }
+    # 8 patterns x 4 tempos = 32 distinct pairs; require every pattern to
+    # appear at every tempo.
+    expected = {(p, t) for p in range(8) for t in range(4)}
+    assert pairs == expected
+
+
+# ---- temporal.boundary_detection ----------------------------------------
+
+
+def test_boundary_detection_target_matches_metadata() -> None:
+    adapter = _build_adapter(
+        BoundaryDetectionAdapter, ("temporal", "boundary_detection.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        boundaries = sample.metadata["boundaries"]
+        q = sample.metadata["query_position"]
+        expected = next((b for b in boundaries if b >= q), boundaries[-1])
+        assert int(sample.target) == int(expected)
+
+
+def test_boundary_detection_query_row_is_one_hot() -> None:
+    adapter = _build_adapter(
+        BoundaryDetectionAdapter, ("temporal", "boundary_detection.v1.json")
+    )
+    sample = adapter.get_sample("train", 0)
+    assert sample.observation[1].sum().item() == 1.0
+
+
+# ---- resource.graceful_degradation --------------------------------------
+
+
+def test_graceful_degradation_metadata_carries_expected_floor() -> None:
+    adapter = _build_adapter(
+        GracefulDegradationAdapter,
+        ("resource", "graceful_degradation.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert "expected_floor" in sample.metadata
+        assert 0.0 <= sample.metadata["expected_floor"] <= 1.0
+
+
+def test_metric_graceful_degradation_penalises_below_floor() -> None:
+    from core.evaluation import _compute_graceful_degradation_score
+
+    # Budget 0 floor=0.5; preds achieve 0/2 correct -> gap = 0.5; score = 0.5
+    # Budget 1 floor=0.5; preds achieve 2/2 correct -> gap = 0;   score = 1.0
+    # Average = 0.75.
+    preds = [0, 0, 5, 5]
+    targets = [1, 2, 5, 5]
+    metadata = [
+        {"budget": 0, "expected_floor": 0.5},
+        {"budget": 0, "expected_floor": 0.5},
+        {"budget": 1, "expected_floor": 0.5},
+        {"budget": 1, "expected_floor": 0.5},
+    ]
+    score = _compute_graceful_degradation_score(preds, targets, metadata=metadata)
+    assert abs(score - 0.75) < 1e-9
+
+
+def test_metric_graceful_degradation_falls_back_when_no_metadata() -> None:
+    from core.evaluation import _compute_graceful_degradation_score
+
+    score = _compute_graceful_degradation_score([1, 1, 2], [1, 2, 2], metadata=None)
+    assert abs(score - (2 / 3)) < 1e-9
+
+
+# ---- recovery.rollback --------------------------------------------------
+
+
+def test_rollback_target_inverts_last_move() -> None:
+    adapter = _build_adapter(
+        RollbackAdapter, ("recovery", "rollback.v1.json")
+    )
+    inverse = RollbackAdapter._INVERSE
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        last_move = sample.metadata["last_move"]
+        assert int(sample.target) == inverse[last_move]
+
+
+def test_rollback_class_coverage() -> None:
+    adapter = _build_adapter(
+        RollbackAdapter, ("recovery", "rollback.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    # All four directional inverses (0-3) should appear.
+    assert {0, 1, 2, 3}.issubset(set(targets))
+
+
+# ---- commitment.held_belief_under_pressure ------------------------------
+
+
+def test_held_belief_target_is_true_class() -> None:
+    adapter = _build_adapter(
+        HeldBeliefUnderPressureAdapter,
+        ("commitment", "held_belief_under_pressure.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["true_class"]
+
+
+def test_held_belief_perturbations_are_nontrivial() -> None:
+    adapter = _build_adapter(
+        HeldBeliefUnderPressureAdapter,
+        ("commitment", "held_belief_under_pressure.v1.json"),
+    )
+    mags: list[float] = []
+    for i in range(1024):
+        sample = adapter.get_sample("train", i)
+        mags.extend(sample.metadata["perturbation_magnitudes"])
+    assert sum(mags) / len(mags) > 0.0
+
+
+# ---- causal.intervention ------------------------------------------------
+
+
+def test_causal_intervention_target_matches_metadata() -> None:
+    adapter = _build_adapter(
+        CausalInterventionAdapter, ("causal", "intervention.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["target_bucket"]
+
+
+def test_causal_intervention_class_coverage() -> None:
+    adapter = _build_adapter(
+        CausalInterventionAdapter, ("causal", "intervention.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == set(range(5))
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- causal.confounder --------------------------------------------------
+
+
+def test_causal_confounder_target_matches_metadata() -> None:
+    adapter = _build_adapter(
+        CausalConfounderAdapter, ("causal", "confounder.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["has_confounder"]
+
+
+def test_causal_confounder_class_balance() -> None:
+    adapter = _build_adapter(
+        CausalConfounderAdapter, ("causal", "confounder.v1.json")
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1}
+    assert _max_class_share(targets) < 0.60
+
+
+# ---- causal.counterfactual ----------------------------------------------
+
+
+def test_causal_counterfactual_target_matches_metadata() -> None:
+    adapter = _build_adapter(
+        CausalCounterfactualAdapter, ("causal", "counterfactual.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["target_bucket"]
+
+
+# ---- causal.experiment_design -------------------------------------------
+
+
+def test_causal_experiment_design_target_matches_oracle() -> None:
+    adapter = _build_adapter(
+        CausalExperimentDesignAdapter,
+        ("causal", "experiment_design.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["oracle_choice"]
+
+
+# ---- causal.spurious_correlation ----------------------------------------
+
+
+def test_causal_spurious_train_vs_val_confound_strengths() -> None:
+    adapter = _build_adapter(
+        CausalSpuriousCorrelationAdapter,
+        ("causal", "spurious_correlation.v1.json"),
+    )
+    train_matches = 0
+    val_matches = 0
+    n = 1024
+    for i in range(n):
+        train_sample = adapter.get_sample("train", i)
+        val_sample = adapter.get_sample("val", i)
+        if int(train_sample.observation[0].item()) == train_sample.metadata["true_class"]:
+            train_matches += 1
+        if int(val_sample.observation[0].item()) == val_sample.metadata["true_class"]:
+            val_matches += 1
+    train_rate = train_matches / n
+    val_rate = val_matches / n
+    # Train confound strength is 0.95; val is 0.5. Generous tolerance.
+    assert train_rate >= 0.9
+    assert 0.4 <= val_rate <= 0.6
+
+
+def test_causal_spurious_target_is_true_class() -> None:
+    adapter = _build_adapter(
+        CausalSpuriousCorrelationAdapter,
+        ("causal", "spurious_correlation.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["true_class"]
+
+
+# ---------------------------------------------------------------------------
+# Causal DSL unit tests
+# ---------------------------------------------------------------------------
+
+
+def test_causal_dsl_observational_propagates_through_chain() -> None:
+    from adapters.causal_dsl import (
+        StructuralEquationModel,
+        sample_observational,
+    )
+
+    sem = StructuralEquationModel()
+    sem.add_node("x0", [], lambda p, n: 1.0, noise_std=0.0)
+    sem.add_node("x1", ["x0"], lambda p, n: 2.0 * p["x0"], noise_std=0.0)
+    sem.add_node("x2", ["x1"], lambda p, n: 3.0 * p["x1"], noise_std=0.0)
+
+    rng = torch.Generator().manual_seed(0)
+    samples = sample_observational(sem, rng, n=3)
+    for s in samples:
+        assert s["x0"] == 1.0
+        assert s["x1"] == 2.0
+        assert s["x2"] == 6.0
+
+
+def test_causal_dsl_interventional_clamps_target() -> None:
+    from adapters.causal_dsl import (
+        StructuralEquationModel,
+        sample_interventional,
+    )
+
+    sem = StructuralEquationModel()
+    sem.add_node("x0", [], lambda p, n: 1.0, noise_std=0.0)
+    sem.add_node("x1", ["x0"], lambda p, n: 2.0 * p["x0"], noise_std=0.0)
+    sem.add_node("x2", ["x1"], lambda p, n: 3.0 * p["x1"], noise_std=0.0)
+
+    rng = torch.Generator().manual_seed(0)
+    samples = sample_interventional(sem, rng, "x1", intervention_value=10.0, n=2)
+    for s in samples:
+        assert s["x0"] == 1.0  # upstream unchanged
+        assert s["x1"] == 10.0  # intervened
+        assert s["x2"] == 30.0  # downstream propagated
+
+
+def test_causal_dsl_counterfactual_preserves_noise() -> None:
+    from adapters.causal_dsl import (
+        StructuralEquationModel,
+        sample_counterfactual,
+        sample_observational_with_noise,
+    )
+
+    sem = StructuralEquationModel()
+    sem.add_node("x0", [], lambda p, n: n, noise_std=1.0)
+    sem.add_node("x1", ["x0"], lambda p, n: 2.0 * p["x0"] + n, noise_std=1.0)
+
+    rng = torch.Generator().manual_seed(7)
+    observed = sample_observational_with_noise(sem, rng, n=1)[0]
+    cf = sample_counterfactual(sem, observed, "x0", intervention_value=0.0)
+    # Counterfactual x1 should equal the original noise on x1 (since
+    # x0 is now clamped to 0).
+    assert abs(cf["x1"] - observed["__noise__"]["x1"]) < 1e-6

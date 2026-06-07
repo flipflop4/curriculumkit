@@ -1,0 +1,36 @@
+{
+  "id": "resource.graceful_degradation.v1",
+  "version": "1.0.0",
+  "modality": "resource",
+  "dataset_adapter": "synthetic.graceful_degradation",
+  "transforms": [],
+  "input_schema": {
+    "shape": [19],
+    "dtype": "float32",
+    "range": [-3, 4]
+  },
+  "target_schema": {
+    "classes": 16
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "graceful_degradation_score",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:graceful_degradation",
+  "requires_competencies": [],
+  "grants_competencies": ["resource.graceful_degradation.smooth_floor"],
+  "generator": {
+    "num_classes": 16,
+    "noise_levels": [1.0, 0.3, 0.05],
+    "expected_floors": [0.4, 0.7, 0.9],
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

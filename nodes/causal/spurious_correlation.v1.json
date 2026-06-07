@@ -1,0 +1,38 @@
+{
+  "id": "causal.spurious_correlation.v1",
+  "version": "1.0.0",
+  "modality": "causal",
+  "dataset_adapter": "synthetic.causal_spurious_correlation",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8],
+    "dtype": "float32",
+    "range": [-3, 3]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.65
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:causal_spurious_correlation",
+  "requires_competencies": [],
+  "grants_competencies": ["causal.spurious_correlation.shortcut_resistance"],
+  "generator": {
+    "feature_dim": 8,
+    "train_confound_strength": 0.95,
+    "val_confound_strength": 0.5,
+    "signal_strength": 0.5,
+    "noise_std": 0.5,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

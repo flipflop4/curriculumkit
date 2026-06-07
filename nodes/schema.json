@@ -62,7 +62,9 @@
         "analogy",
         "resource",
         "commitment",
-        "recovery"
+        "recovery",
+        "spatial",
+        "causal"
       ]
     },
     "dataset_adapter": {

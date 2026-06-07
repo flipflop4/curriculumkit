@@ -1,0 +1,37 @@
+{
+  "id": "quantity.magnitude_estimation.v1",
+  "version": "1.0.0",
+  "modality": "quantity",
+  "dataset_adapter": "synthetic.magnitude_estimation",
+  "transforms": [],
+  "input_schema": {
+    "shape": [32],
+    "dtype": "float32",
+    "range": [-0.3, 1.3]
+  },
+  "target_schema": {
+    "classes": 6
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.5
+  },
+  "prerequisites": [],
+  "difficulty": 0.4,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:magnitude_estimation",
+  "requires_competencies": [],
+  "grants_competencies": ["quantity.magnitude.order_of_magnitude"],
+  "generator": {
+    "num_buckets": 6,
+    "encoding_dim": 32,
+    "encoding_base": 7,
+    "noise_std": 0.05,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

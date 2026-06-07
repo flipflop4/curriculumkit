@@ -1,0 +1,39 @@
+{
+  "id": "recovery.rollback.v1",
+  "version": "1.0.0",
+  "modality": "recovery",
+  "dataset_adapter": "synthetic.rollback",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 22],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 6
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.4
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:rollback",
+  "requires_competencies": [],
+  "grants_competencies": ["recovery.rollback.inverse_move"],
+  "generator": {
+    "history_length": 8,
+    "state_dim": 16,
+    "num_moves": 6,
+    "grid_h": 4,
+    "grid_w": 4,
+    "puzzle_family": "grid_walk",
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

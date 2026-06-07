@@ -1,0 +1,37 @@
+{
+  "id": "temporal.boundary_detection.v1",
+  "version": "1.0.0",
+  "modality": "temporal",
+  "dataset_adapter": "synthetic.boundary_detection",
+  "transforms": [],
+  "input_schema": {
+    "shape": [2, 32],
+    "dtype": "float32",
+    "range": [-0.5, 1.5]
+  },
+  "target_schema": {
+    "classes": 32
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.4
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:boundary_detection",
+  "requires_competencies": [],
+  "grants_competencies": ["temporal.boundary_detection.next_boundary"],
+  "generator": {
+    "sequence_length": 32,
+    "max_segments": 5,
+    "noise_std": 0.1,
+    "min_segment_length": 2,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

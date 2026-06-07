@@ -1,0 +1,39 @@
+{
+  "id": "analogy.raven.v1",
+  "version": "1.0.0",
+  "modality": "analogy",
+  "dataset_adapter": "synthetic.raven_analogy",
+  "transforms": [],
+  "input_schema": {
+    "shape": [12, 12],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.55
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:raven_analogy",
+  "requires_competencies": [],
+  "grants_competencies": ["analogy.raven.matrix_completion"],
+  "generator": {
+    "num_choices": 4,
+    "cell_channels": 12,
+    "num_shape_values": 4,
+    "num_colour_values": 4,
+    "num_count_values": 4,
+    "rule_types": ["row_constant", "column_progression", "xor_of_features", "count_increment"],
+    "train_size": 2048,
+    "val_size": 512,
+    "test_size": 512
+  },
+  "category": "cognitive",
+  "phase": 5
+}

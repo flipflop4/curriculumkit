@@ -1,0 +1,37 @@
+{
+  "id": "spatial.mental_rotation.v1",
+  "version": "1.0.0",
+  "modality": "spatial",
+  "dataset_adapter": "synthetic.mental_rotation",
+  "transforms": [],
+  "input_schema": {
+    "shape": [2, 12, 12],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:mental_rotation",
+  "requires_competencies": [],
+  "grants_competencies": ["spatial.mental_rotation.rotation_vs_mirror"],
+  "generator": {
+    "grid_h": 12,
+    "grid_w": 12,
+    "num_cubes": 4,
+    "angles": [90, 180, 270],
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 4
+}

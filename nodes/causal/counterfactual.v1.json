@@ -1,0 +1,38 @@
+{
+  "id": "causal.counterfactual.v1",
+  "version": "1.0.0",
+  "modality": "causal",
+  "dataset_adapter": "synthetic.causal_counterfactual",
+  "transforms": [],
+  "input_schema": {
+    "shape": [5, 6],
+    "dtype": "float32",
+    "range": [-8, 8]
+  },
+  "target_schema": {
+    "classes": 5
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.5
+  },
+  "prerequisites": [],
+  "difficulty": 0.6,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:causal_counterfactual",
+  "requires_competencies": [],
+  "grants_competencies": ["causal.counterfactual.bucket"],
+  "generator": {
+    "num_nodes": 4,
+    "num_buckets": 5,
+    "noise_std": 0.5,
+    "bucket_lo": -8.0,
+    "bucket_hi": 8.0,
+    "train_size": 2048,
+    "val_size": 512,
+    "test_size": 512
+  },
+  "category": "cognitive",
+  "phase": 5
+}

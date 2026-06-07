@@ -1,0 +1,37 @@
+{
+  "id": "causal.confounder.v1",
+  "version": "1.0.0",
+  "modality": "causal",
+  "dataset_adapter": "synthetic.causal_confounder",
+  "transforms": [],
+  "input_schema": {
+    "shape": [3, 32],
+    "dtype": "float32",
+    "range": [-8, 8]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.5,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:causal_confounder",
+  "requires_competencies": [],
+  "grants_competencies": ["causal.confounder.binary"],
+  "generator": {
+    "num_features": 3,
+    "num_obs_samples": 32,
+    "noise_std": 1.0,
+    "coeff": 1.5,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

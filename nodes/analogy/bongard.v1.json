@@ -1,0 +1,38 @@
+{
+  "id": "analogy.bongard.v1",
+  "version": "1.0.0",
+  "modality": "analogy",
+  "dataset_adapter": "synthetic.bongard_analogy",
+  "transforms": [],
+  "input_schema": {
+    "shape": [13, 8, 8],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:bongard_analogy",
+  "requires_competencies": [],
+  "grants_competencies": ["analogy.bongard.rule_classification"],
+  "generator": {
+    "grid_h": 8,
+    "grid_w": 8,
+    "rule_families": ["parity", "count", "topology", "spatial"],
+    "min_cells": 2,
+    "max_cells": 10,
+    "train_size": 2048,
+    "val_size": 512,
+    "test_size": 512
+  },
+  "category": "cognitive",
+  "phase": 5
+}
