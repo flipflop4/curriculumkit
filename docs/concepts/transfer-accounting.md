@@ -192,6 +192,46 @@ The headline is: it is the *controlled* gap, not the naive one, that
 distinguishes the three regimes — and the same one-line protocol gets you
 to the right column for each pair.
 
+## Third confound: scaffold *content*
+
+Compute and capacity controls are necessary but still not sufficient. The
+analogy positive-transfer cell above was framed as "the related scaffold
+helps", but does the *content* of the scaffold actually matter, or would
+any single pre-training stage of equal compute do the same thing?
+
+Same target (`analogy.copycat.v1`), same target compute (`× 2`), same
+seeds. The only thing that varies is which one upstream stage the model
+sees first:
+
+| `hidden_dim` | `cold_double` | analogy scaffold | quantity scaffold | memory scaffold |
+|--------------|---------------|------------------|-------------------|-----------------|
+| 96  | 0.547 | 0.679 (+0.132) | 0.640 (+0.093) | 0.631 (+0.084) |
+| 384 | 0.750 | 0.845 (+0.095) | 0.806 (+0.057) | **0.862 (+0.112)** |
+
+(`analogy = analogy.induction_rule_from_examples.v1`, `quantity =
+quantity.subitizing.v1`, `memory = memory.delayed_recall.v1`.)
+
+All three scaffolds beat the compute-matched cold control by roughly
++0.1, regardless of conceptual relatedness to the target. At hd=384 the
+*memory* scaffold actually edges out the analogy one. The earlier
+"+0.095 positive transfer for the analogy ladder" reading is not about
+content — it is a generic warmup gain: the shared trunk arrives at the
+hard target with non-random weights, and any single moderately-difficult
+synthetic pre-training stage of equal compute delivers similar lift.
+
+**Control to add to the protocol:** pair each scaffold against a
+matched-budget unrelated-content scaffold (a single stage from a
+different modality, picked for similar input dimensionality and target
+class count). If the related scaffold does not beat the unrelated one,
+the curriculum-content claim has not cleared its third confound — what
+you measured was warmup, not transfer.
+
+The three-regime table above should therefore be read with this caveat:
+the analogy "positive transfer" cell, once the unrelated-scaffold control
+is added, is best described as *warmup-class positive*, not
+*content-driven positive*. The protocol can in principle separate them;
+on this battery, no pair has cleared the higher bar yet.
+
 ## Practical protocol
 
 When you want to claim positive (or negative) transfer for a curriculum
