@@ -113,6 +113,40 @@ neutral with capacity" (true only at matched-trunk *unmatched* compute),
 but: *at every honest control point, the scaffold-trained model finishes
 behind a compute-matched cold run.*
 
+## Cross-target check: is the cost task-specific?
+
+The same controlled comparison on two other synthetic pairs
+(`my_experiments/cross_target_transfer_probe.py`, three seeds, four epochs
+per stage, `DenseQuantityModel`):
+
+**Memory pair.** `scaffold = memory.delayed_recall.v1`, target =
+`memory.nback.v1`. The target trains to ceiling under every condition at
+both widths (0.974 → 1.000), so the test bottoms out. No measurable cost
+*or* benefit at controlled comparison points.
+
+**Temporal pair.** `scaffolds = temporal.periodicity_detection.v1 +
+temporal.tempo_invariance.v1`, target = `temporal.next_event_prediction.v1`.
+The target sits around 0.62 and never saturates, so the test has headroom.
+
+| `hidden_dim` | `cold` | `cold_double` | `scaffold` | `scaffold_double_target` |
+|--------------|--------|---------------|------------|--------------------------|
+| 96  | 0.617 | 0.629 | 0.617 | 0.624 |
+| 384 | 0.622 | 0.615 | 0.609 | 0.620 |
+
+At matched compute and matched capacity the gaps are within 1σ in every
+direction. Under controls, the temporal scaffolds neither help nor hurt
+the target.
+
+Two takeaways tighten the protocol:
+
+1. The quantity result is real but task-specific, not a universal rule.
+   Always run the controls on the new pair before assuming any direction
+   of transfer.
+2. Pick targets that have *headroom* under the cold control. A
+   target that trains to ceiling (memory.nback in this setup) makes the
+   transfer test uninformative — neither positive nor negative effects
+   can be measured against a saturated baseline.
+
 ## Practical protocol
 
 When you want to claim positive (or negative) transfer for a curriculum
