@@ -53,6 +53,7 @@ nav:
     - Training State: concepts/training-state.md
     - Trace Logging: concepts/trace-logging.md
     - module.mix: concepts/mix.md
+    - Transfer Accounting: concepts/transfer-accounting.md
     - Transforms: concepts/transforms.md
     - Metrics: concepts/metrics.md
     - Versioning: concepts/versioning.md

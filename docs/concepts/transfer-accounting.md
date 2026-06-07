@@ -1,0 +1,113 @@
+# Transfer accounting
+
+Curriculum experiments routinely compare a *scaffolded* run (one or more
+upstream stages followed by a target) against a *cold* run (target only).
+The natural metric is the score on the target after each run.
+
+This page describes two confounds the curriculum layer cannot remove for you
+and the controls that make a transfer claim honest. The empirical anchor is a
+quantity-modality probe run from `my_experiments/` — the details are below.
+
+## Two confounds you must control
+
+### 1. Target compute
+
+Scaffolded runs spend training cycles on upstream stages before they ever see
+the target. With `max_epochs` held constant per stage, a `[A, B, C, target]`
+ladder gives the target one allotment of gradient steps; a `[target]` run
+gives it the same allotment. They are not compute-matched on *the target*,
+only on the target *budget*.
+
+If the target benefits from additional training — which is almost always true
+when the cold run sits below threshold — then any apparent transfer effect
+mixes "scaffolds helped" with "the target stage finished sooner because the
+scaffold did not consume target compute".
+
+**Control:** report the score for each scaffold condition alongside a
+**compute-matched cold** run. The simplest construction is to repeat the
+target stage so its total epochs equal the scaffolded run's target epochs.
+With `curriculumkit.spiral` or by listing the target twice you can match the
+target-side compute directly:
+
+```python
+curriculum.run([target, target], model=cold_model, max_epochs=4)
+# ...vs...
+curriculum.run([*scaffolds, target, target], model=scaffolded_model, max_epochs=4)
+```
+
+If the matched-cold run beats the scaffold, the curriculum has cost you
+target compute. If they tie, the scaffolds were neutral. Only when the
+scaffolded run beats the matched cold does the curriculum carry positive
+transfer signal.
+
+### 2. Learner capacity
+
+Shared-trunk architectures with too few parameters cannot hold both the
+scaffold's representation and the target's representation. Negative-transfer
+results from a starved trunk are not curriculum signal — they are a model
+specification.
+
+**Control:** sweep the trunk width on the same conditions. If the gap between
+cold and scaffolded shrinks toward zero as the trunk grows, the prior
+"negative transfer" was capacity-bound. The curriculum did not break the
+representation; the representation never had room for both objectives.
+
+## Worked example: quantity scaffolds
+
+The runs below come from `my_experiments/quantity_consolidation_bridge.py`
+and `my_experiments/quantity_capacity_scan.py`, both on
+`quantity.ordinal_vs_cardinal.v1`. The model is the shared-trunk
+`DenseQuantityModel` from `my_experiments/quantity_architecture_probe.py`.
+Three seeds, four epochs per stage, CUDA.
+
+**Compute control** (`hidden_dim=96`):
+
+| Condition | Stages | Target epochs | Mean accuracy | Threshold met (≥ 0.5) |
+|-----------|--------|---------------|---------------|-----------------------|
+| `cold`                       | target               | 4 | 0.468 | 0/3 |
+| `cold_double`                | target × 2           | 8 | **0.522** | **3/3** |
+| `mode_broad`                 | 6 scaffolds + target | 4 | 0.313 | 0/3 |
+| `mode_broad_double_target`   | 6 scaffolds + target × 2 | 8 | 0.492 | 2/3 |
+| `mode_broad_revisit`         | 5 scaffolds + spiral(mode, target, revisits=1) | 8 | 0.475 | 1/3 |
+
+A naive read of `cold` vs `mode_broad` says the scaffolds destroy transfer
+(-0.155 absolute, -0.33 relative). The compute-matched read — `cold_double`
+vs `mode_broad_double_target` — says the scaffolds cost about 0.03 absolute
+at matched target compute. The curriculum-layer revisit pattern
+(`mode_broad_revisit`) does not improve over `mode_broad_double_target`.
+
+**Capacity control** (`mode_broad`, 4 target epochs):
+
+| `hidden_dim` | `cold` | `mode_broad` | Gap |
+|--------------|--------|--------------|-----|
+| 96  | 0.468 | 0.313 | 0.155 |
+| 192 | 0.565 | 0.426 | 0.139 |
+| 384 | 0.593 | 0.561 | **0.032** |
+
+At `hidden_dim=384` the negative-transfer gap is within 1σ of zero. The
+shared trunk had been too small to hold both representations at the original
+width.
+
+## Practical protocol
+
+When you want to claim positive (or negative) transfer for a curriculum
+condition, report at minimum:
+
+1. The cold condition at the same target-epoch count as the scaffolded run.
+2. The scaffolded condition with a matched-cold compute control listed
+   next to it.
+3. At least one capacity sweep point above the smallest trunk that
+   exhibits the effect.
+4. Mean and spread across at least three seeds for every reported cell.
+
+A transfer claim that does not beat its compute-matched cold control and
+does not survive a capacity sweep is a claim about the budget, not the
+curriculum.
+
+## See also
+
+- [Curriculum Engine](engine.md) — how `curriculum.run` orchestrates stages.
+- [Consolidation Callbacks](consolidation.md) — runtime mechanisms (replay,
+  sleep, freeze) that may yet move the needle when the controls hold.
+- [module.mix](mix.md), [`spiral`](engine.md) — curriculum-layer primitives
+  for compute-matched comparisons.
