@@ -9,11 +9,18 @@ and prints a compact mean ± std table:
   scaffold_double_target  : upstream scaffold(s), then target twice
                             (compute-matched scaffold).
 
-Two pairs ship by default and illustrate two of the regimes in the docs:
+Three pairs ship by default and illustrate the regimes in the docs:
 
   --pair temporal          : neutral transfer (cold and scaffold within 1 σ).
-  --pair analogy_copycat   : positive transfer (scaffold_double_target beats
-                             cold_double by ~+0.1 at three seeds).
+  --pair analogy_copycat   : warmup-class positive (scaffold_double_target beats
+                             cold_double by ~+0.1, but unrelated scaffolds match
+                             — see ``--ablate-content``).
+  --pair analogy_scan      : content-driven positive at hd=96 (related scaffold
+                             beats unrelated ones — pass ``--ablate-content``).
+
+Add ``--ablate-content`` to also run two unrelated-modality scaffolds
+(memory.delayed_recall, quantity.subitizing) at the same compute budget,
+so the third confound from the docs page is checkable in one command.
 
 The model is a tiny shared-trunk MLP with per-input-shape projectors and
 per-node heads so it can absorb the heterogeneous schemas of the chosen
@@ -41,6 +48,11 @@ import torch.nn as nn
 import curriculumkit as curriculum
 
 
+UNRELATED_SCAFFOLDS = {
+    "unrelated_memory": "memory.delayed_recall.v1",
+    "unrelated_quantity": "quantity.subitizing.v1",
+}
+
 PAIRS = {
     "temporal": {
         "scaffolds": [
@@ -53,7 +65,12 @@ PAIRS = {
     "analogy_copycat": {
         "scaffolds": ["analogy.induction_rule_from_examples.v1"],
         "target": "analogy.copycat.v1",
-        "expected_regime": "positive",
+        "expected_regime": "warmup-class positive",
+    },
+    "analogy_scan": {
+        "scaffolds": ["analogy.induction_rule_from_examples.v1"],
+        "target": "analogy.scan.v1",
+        "expected_regime": "content-driven positive (at hd=96)",
     },
 }
 
@@ -69,6 +86,10 @@ def stages_for(condition: str, pair: dict) -> list[str]:
         return [*scaffolds, target]
     if condition == "scaffold_double_target":
         return [*scaffolds, target, target]
+    if condition in UNRELATED_SCAFFOLDS:
+        # Single unrelated stage + target × 2, matching the related scaffold's
+        # total compute budget.
+        return [UNRELATED_SCAFFOLDS[condition], target, target]
     raise ValueError(f"Unknown condition: {condition}")
 
 
@@ -188,6 +209,15 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         default=["cold", "cold_double", "scaffold", "scaffold_double_target"],
     )
+    p.add_argument(
+        "--ablate-content",
+        action="store_true",
+        help=(
+            "Also run unrelated-modality scaffolds (memory.delayed_recall, "
+            "quantity.subitizing) at the same compute budget so the related "
+            "scaffold can be compared against generic-warmup controls."
+        ),
+    )
     p.add_argument("--seeds", type=int, default=2)
     p.add_argument("--epochs", type=int, default=4)
     p.add_argument("--hidden-dim", type=int, default=96)
@@ -204,12 +234,19 @@ def main() -> None:
         raise SystemExit("CUDA requested but torch.cuda.is_available() is false")
 
     pair = PAIRS[args.pair]
+    conditions = list(args.conditions)
+    if args.ablate_content:
+        for extra in UNRELATED_SCAFFOLDS:
+            if extra not in conditions:
+                conditions.append(extra)
     print(
         f"pair={args.pair} (expected regime: {pair['expected_regime']}) "
         f"target={pair['target']} scaffolds={pair['scaffolds']}"
     )
+    if args.ablate_content:
+        print(f"content ablation against: {UNRELATED_SCAFFOLDS}")
     cells: list[Cell] = []
-    for condition in args.conditions:
+    for condition in conditions:
         for seed in range(args.seeds):
             cell = run_one(
                 condition,
@@ -225,7 +262,7 @@ def main() -> None:
     print()
     print(f"{'condition':25s} {'mean':>7s} {'std':>7s} {'n':>3s}")
     summary = summarise(cells)
-    for condition in args.conditions:
+    for condition in conditions:
         if condition not in summary:
             continue
         mean, std, n = summary[condition]
@@ -255,6 +292,16 @@ def main() -> None:
         "cold_double",
         "scaffold_double_target",
     )
+    if args.ablate_content:
+        print("Content check (related vs unrelated, both at matched compute):")
+        for unrelated in UNRELATED_SCAFFOLDS:
+            if unrelated not in summary:
+                continue
+            signed_gap(
+                f"scaffold_double_target - {unrelated}",
+                unrelated,
+                "scaffold_double_target",
+            )
 
 
 if __name__ == "__main__":

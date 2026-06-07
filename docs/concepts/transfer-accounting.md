@@ -301,19 +301,27 @@ mildly costly all along — visible only once both confounds are removed.
 ## Reproduce locally
 
 A small runnable backing for the protocol lives at
-`examples/transfer_accounting_demo.py`. It uses a tiny shared-trunk MLP,
-runs the four cells (`cold`, `cold_double`, `scaffold`,
-`scaffold_double_target`), and prints both the naive and compute-matched
-gaps so the size of the budget confound is visible at a glance. Two pairs
-ship by default — pick the regime you want to see:
+`examples/transfer_accounting_demo.py`. It uses a tiny shared-trunk MLP
+and prints both the naive and compute-matched gaps so the size of the
+budget confound is visible at a glance. Three pairs ship by default,
+one per regime in the docs:
 
 ```bash
 # neutral transfer (temporal pair)
 .venv/bin/python examples/transfer_accounting_demo.py --pair temporal --device cpu --seeds 2
 
-# positive transfer (analogy.induction_rule -> analogy.copycat)
+# warmup-class positive (analogy.induction_rule -> analogy.copycat)
 .venv/bin/python examples/transfer_accounting_demo.py --pair analogy_copycat --device cpu --seeds 2
+
+# content-driven positive (analogy.induction_rule -> analogy.scan @ hd=96)
+.venv/bin/python examples/transfer_accounting_demo.py --pair analogy_scan --device cpu --seeds 2
 ```
+
+Add `--ablate-content` to any of these to also run two unrelated-modality
+scaffolds (`memory.delayed_recall`, `quantity.subitizing`) at the same
+compute budget. The output then includes a "Content check" block
+comparing the related scaffold against each unrelated one, which is the
+direct check for the third confound on the page.
 
 Each invocation finishes in under a minute on CPU at the default budget
 and prints a verdict line (`positive transfer` / `neutral` /
