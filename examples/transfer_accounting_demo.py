@@ -1,22 +1,29 @@
 """Runnable backing for ``docs/concepts/transfer-accounting.md``.
 
-Runs the four controlled cells from the page on a small synthetic temporal
-pair and prints a compact mean ± std table:
+Runs the four controlled cells from the page on a small synthetic pair
+and prints a compact mean ± std table:
 
   cold                    : target only.
   cold_double             : target run twice in a row (compute-matched cold).
-  scaffold                : two upstream temporal scaffolds, then target.
-  scaffold_double_target  : two upstream temporal scaffolds, then target twice
+  scaffold                : upstream scaffold(s), then target.
+  scaffold_double_target  : upstream scaffold(s), then target twice
                             (compute-matched scaffold).
 
+Two pairs ship by default and illustrate two of the regimes in the docs:
+
+  --pair temporal          : neutral transfer (cold and scaffold within 1 σ).
+  --pair analogy_copycat   : positive transfer (scaffold_double_target beats
+                             cold_double by ~+0.1 at three seeds).
+
 The model is a tiny shared-trunk MLP with per-input-shape projectors and
-per-node heads so it can absorb the heterogeneous schemas of the temporal
+per-node heads so it can absorb the heterogeneous schemas of the chosen
 nodes without any external configuration. No dataset downloads; everything
 is synthetic.
 
 Usage::
 
-    .venv/bin/python examples/transfer_accounting_demo.py --device cpu --seeds 2
+    .venv/bin/python examples/transfer_accounting_demo.py --pair temporal --device cpu --seeds 2
+    .venv/bin/python examples/transfer_accounting_demo.py --pair analogy_copycat --device cpu --seeds 2
 
 Defaults are sized to finish in roughly two minutes on a CPU and around one
 minute on a small GPU. Pass ``--seeds 5`` for tighter spreads.
@@ -34,22 +41,34 @@ import torch.nn as nn
 import curriculumkit as curriculum
 
 
-SCAFFOLDS = [
-    "temporal.periodicity_detection.v1",
-    "temporal.tempo_invariance.v1",
-]
-TARGET = "temporal.next_event_prediction.v1"
+PAIRS = {
+    "temporal": {
+        "scaffolds": [
+            "temporal.periodicity_detection.v1",
+            "temporal.tempo_invariance.v1",
+        ],
+        "target": "temporal.next_event_prediction.v1",
+        "expected_regime": "neutral",
+    },
+    "analogy_copycat": {
+        "scaffolds": ["analogy.induction_rule_from_examples.v1"],
+        "target": "analogy.copycat.v1",
+        "expected_regime": "positive",
+    },
+}
 
 
-def stages_for(condition: str) -> list[str]:
+def stages_for(condition: str, pair: dict) -> list[str]:
+    target = pair["target"]
+    scaffolds = pair["scaffolds"]
     if condition == "cold":
-        return [TARGET]
+        return [target]
     if condition == "cold_double":
-        return [TARGET, TARGET]
+        return [target, target]
     if condition == "scaffold":
-        return [*SCAFFOLDS, TARGET]
+        return [*scaffolds, target]
     if condition == "scaffold_double_target":
-        return [*SCAFFOLDS, TARGET, TARGET]
+        return [*scaffolds, target, target]
     raise ValueError(f"Unknown condition: {condition}")
 
 
@@ -118,13 +137,21 @@ class Cell:
     score: float
 
 
-def run_one(condition: str, seed: int, *, hidden_dim: int, epochs: int, device: str) -> Cell:
+def run_one(
+    condition: str,
+    seed: int,
+    *,
+    pair: dict,
+    hidden_dim: int,
+    epochs: int,
+    device: str,
+) -> Cell:
     torch.manual_seed(seed)
     if device == "cuda":
         torch.cuda.manual_seed_all(seed)
     model = SharedTrunkMLP(hidden_dim=hidden_dim)
     results = curriculum.run(
-        stages_for(condition),
+        stages_for(condition, pair),
         model=model,
         max_epochs=epochs,
         batch_size=128,
@@ -136,7 +163,8 @@ def run_one(condition: str, seed: int, *, hidden_dim: int, epochs: int, device: 
     )
     # The target stage may appear twice (in the *_double conditions); take the
     # last evaluation on it.
-    target_results = [r for r in results if r.node_id.startswith(TARGET)]
+    target = pair["target"]
+    target_results = [r for r in results if r.node_id.startswith(target)]
     final = target_results[-1] if target_results else results[-1]
     return Cell(condition=condition, seed=seed, score=float(final.evaluation.primary_score))
 
@@ -154,6 +182,7 @@ def summarise(cells: list[Cell]) -> dict[str, tuple[float, float, int]]:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--pair", choices=list(PAIRS), default="temporal")
     p.add_argument(
         "--conditions",
         nargs="+",
@@ -174,12 +203,18 @@ def main() -> None:
     if device == "cuda" and not torch.cuda.is_available():
         raise SystemExit("CUDA requested but torch.cuda.is_available() is false")
 
+    pair = PAIRS[args.pair]
+    print(
+        f"pair={args.pair} (expected regime: {pair['expected_regime']}) "
+        f"target={pair['target']} scaffolds={pair['scaffolds']}"
+    )
     cells: list[Cell] = []
     for condition in args.conditions:
         for seed in range(args.seeds):
             cell = run_one(
                 condition,
                 seed,
+                pair=pair,
                 hidden_dim=args.hidden_dim,
                 epochs=args.epochs,
                 device=device,
@@ -190,25 +225,36 @@ def main() -> None:
     print()
     print(f"{'condition':25s} {'mean':>7s} {'std':>7s} {'n':>3s}")
     summary = summarise(cells)
-    cold_pair = ("cold", "scaffold")
-    matched_pair = ("cold_double", "scaffold_double_target")
     for condition in args.conditions:
         if condition not in summary:
             continue
         mean, std, n = summary[condition]
         print(f"{condition:25s} {mean:7.3f} {std:7.3f} {n:>3d}")
 
-    def gap(label: str, a: str, b: str) -> None:
-        if a in summary and b in summary:
-            ma, _, _ = summary[a]
-            mb, _, _ = summary[b]
-            print(f"  {label:35s} {ma - mb:+.3f}")
+    def signed_gap(label: str, cold_key: str, scaffold_key: str) -> float | None:
+        if cold_key not in summary or scaffold_key not in summary:
+            return None
+        cold_mean, _, _ = summary[cold_key]
+        scaffold_mean, _, _ = summary[scaffold_key]
+        delta = scaffold_mean - cold_mean
+        verdict = (
+            "positive transfer"
+            if delta > 0.01
+            else "negative (scaffold cost)" if delta < -0.01
+            else "neutral"
+        )
+        print(f"  {label:38s} {delta:+.3f}  -> {verdict}")
+        return delta
 
     print()
-    print("Compute-unmatched gap (the naive read):")
-    gap(f"{cold_pair[0]} - {cold_pair[1]}", *cold_pair)
-    print("Compute-matched gap (the honest read):")
-    gap(f"{matched_pair[0]} - {matched_pair[1]}", *matched_pair)
+    print("Naive read (no compute control):")
+    signed_gap("scaffold - cold", "cold", "scaffold")
+    print("Honest read (compute-matched):")
+    signed_gap(
+        "scaffold_double_target - cold_double",
+        "cold_double",
+        "scaffold_double_target",
+    )
 
 
 if __name__ == "__main__":

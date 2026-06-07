@@ -213,16 +213,24 @@ mildly costly all along — visible only once both confounds are removed.
 ## Reproduce locally
 
 A small runnable backing for the protocol lives at
-`examples/transfer_accounting_demo.py`. It uses the temporal pair above
-plus a tiny shared-trunk MLP, runs the four cells (`cold`, `cold_double`,
-`scaffold`, `scaffold_double_target`), and prints both the naive and
-compute-matched gaps so the size of the budget confound is visible at a
-glance::
+`examples/transfer_accounting_demo.py`. It uses a tiny shared-trunk MLP,
+runs the four cells (`cold`, `cold_double`, `scaffold`,
+`scaffold_double_target`), and prints both the naive and compute-matched
+gaps so the size of the budget confound is visible at a glance. Two pairs
+ship by default — pick the regime you want to see:
 
-    .venv/bin/python examples/transfer_accounting_demo.py --device cpu --seeds 2
+```bash
+# neutral transfer (temporal pair)
+.venv/bin/python examples/transfer_accounting_demo.py --pair temporal --device cpu --seeds 2
 
-Pass `--seeds 5 --epochs 4` for tighter spreads at the cost of a few
-extra minutes.
+# positive transfer (analogy.induction_rule -> analogy.copycat)
+.venv/bin/python examples/transfer_accounting_demo.py --pair analogy_copycat --device cpu --seeds 2
+```
+
+Each invocation finishes in under a minute on CPU at the default budget
+and prints a verdict line (`positive transfer` / `neutral` /
+`negative (scaffold cost)`) for each gap. Pass `--seeds 5 --epochs 4` for
+tighter spreads at the cost of a few extra minutes.
 
 ## See also
 
