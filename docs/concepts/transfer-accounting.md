@@ -147,6 +147,51 @@ Two takeaways tighten the protocol:
    transfer test uninformative — neither positive nor negative effects
    can be measured against a saturated baseline.
 
+## Detecting positive transfer
+
+The same protocol detects positive transfer where it exists. Tested on the
+analogy family with `scaffold = analogy.induction_rule_from_examples.v1`:
+
+**Target = `analogy.copycat.v1`** (threshold 0.6):
+
+| `hidden_dim` | `cold` | `cold_double` | `scaffold` | `scaffold_double_target` | Matched-cold gap |
+|--------------|--------|---------------|------------|--------------------------|------------------|
+| 96  | 0.315 | 0.547 | 0.377 | **0.679** | **+0.132** |
+| 384 | 0.595 | 0.750 | 0.717 | **0.845** | **+0.095** |
+
+At hd=96 the cold-only run never crosses the 0.6 threshold under either
+compute budget (0/3 seeds), while `scaffold_double_target` crosses it on
+3/3 seeds. The matched-cold gap is roughly 4 σ over three seeds.
+
+**Target = `analogy.scan.v1`** (threshold 0.6):
+
+| `hidden_dim` | `cold` | `cold_double` | `scaffold` | `scaffold_double_target` | Matched-cold gap |
+|--------------|--------|---------------|------------|--------------------------|------------------|
+| 96  | 0.846 | 0.884 | 0.875 | 0.965 | +0.081 |
+| 384 | 0.870 | 0.973 | 0.901 | 0.987 | +0.014 |
+
+Same direction, smaller gap. At hd=384 the cold control approaches
+ceiling, which compresses the measurable improvement (see the headroom
+takeaway above).
+
+**Target = `causal.intervention.v1`** (threshold 0.55, included for
+contrast): neutral at every controlled cell (matched gap within ±0.012),
+even though the cold run only narrowly meets threshold. Conceptually
+plausible curriculum prerequisites are not automatically operational
+ones — they still have to clear the controlled comparison.
+
+Three transfer regimes show up cleanly under the same protocol:
+
+| Regime | Example | Compute-matched, capacity-matched gap |
+|--------|---------|---------------------------------------|
+| Residual cost | quantity scaffolds → ordinal_vs_cardinal | −0.067 |
+| Neutral | temporal, causal | within ±0.02 |
+| Positive transfer | analogy.induction_rule → analogy.copycat | +0.095 |
+
+The headline is: it is the *controlled* gap, not the naive one, that
+distinguishes the three regimes — and the same one-line protocol gets you
+to the right column for each pair.
+
 ## Practical protocol
 
 When you want to claim positive (or negative) transfer for a curriculum
