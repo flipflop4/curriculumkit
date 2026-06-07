@@ -232,19 +232,27 @@ unrelated-scaffold control is added, is best described as *warmup-class
 positive*, not *content-driven positive*.
 
 The same content ablation applied to two other analogy targets exposes
-the rest of the picture (target `analogy.scan.v1`, threshold 0.6):
+the rest of the picture (target `analogy.scan.v1`, threshold 0.6). Tightened
+to seven seeds at hd=96:
 
-| `hidden_dim` | `cold_double` | analogy scaffold | quantity scaffold | memory scaffold |
-|--------------|---------------|------------------|-------------------|-----------------|
-| 96  | 0.884 | **0.965** (+0.081) | 0.925 (+0.041) | 0.924 (+0.040) |
-| 384 | 0.973 | 0.987 | 0.993 | 0.993 (ceiling) |
+| condition | mean | std | gap to `cold_double` | gap to best unrelated |
+|-----------|------|-----|----------------------|-----------------------|
+| `cold_double` | 0.873 | 0.012 | — | — |
+| quantity scaffold | 0.909 | 0.025 | +0.036 | — |
+| memory scaffold | 0.926 | 0.006 | +0.053 | — |
+| **analogy scaffold** | **0.949** | 0.020 | **+0.076** | **+0.023** (~3 σ) |
 
-`scan` at hd=96 is the only cell on this battery where the *related*
-scaffold meaningfully beats the unrelated-warmup controls — by about
-0.04 on top of the +0.04 warmup baseline (~3 σ at three seeds). That is
-what content-driven positive transfer looks like under all three
-confounds. At hd=384 every condition approaches ceiling and the
-distinction disappears (the headroom takeaway, again).
+At hd=384 every condition approaches ceiling (`cold_double` 0.973,
+scaffolds 0.987 – 0.993) and the distinction disappears — the headroom
+takeaway again. The hd=96 row is what content-driven positive transfer
+looks like once it has cleared all three confounds: the related
+analogy scaffold delivers about +0.08 over compute-matched cold, of
+which +0.05 is the generic warmup gain available from any of the three
+scaffolds, and the residual +0.023 is the content gain. The three-seed
+spot estimate of the content gap was twice as large (+0.041) and
+shrank toward the unrelated baseline as the sample grew — typical
+regression. Always plan seed counts knowing the content gap is usually
+the smallest signal in the experiment.
 
 The third target, `analogy.raven.v1` (threshold 0.55), is uninformative
 in the opposite direction: every condition sits at 0.28 – 0.42, none
@@ -266,7 +274,7 @@ five outcomes:
 | Neutral | temporal.* → next_event_prediction; causal.* → intervention | within ±0.02 | tied with related |
 | Residual cost | quantity ladder → ordinal_vs_cardinal | −0.067 | n/a |
 | Warmup-class positive | analogy.induction_rule → analogy.copycat | +0.095 | tied with unrelated |
-| Content-driven positive | analogy.induction_rule → analogy.scan @ hd=96 | +0.081 | **+0.041 over unrelated** |
+| Content-driven positive | analogy.induction_rule → analogy.scan @ hd=96 | +0.076 | **+0.023 over best unrelated** (~3 σ, 7 seeds) |
 
 Only the last row clears every confound on this battery. Any transfer
 claim that has not been tested against compute, capacity, *and*
