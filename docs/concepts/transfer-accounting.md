@@ -262,6 +262,28 @@ learner cannot fit at all under any condition cannot demonstrate
 transfer; raise capacity or compute (or pick an easier target) before
 running the protocol.
 
+### Replication attempt
+
+Re-running the same ablation on
+`temporal.polyrhythm.v1` with
+`temporal.periodicity_detection.v1` as the related scaffold (the obvious
+sub-skill candidate) does *not* reproduce the content effect at either
+width (5 seeds):
+
+| `hidden_dim` | `cold_double` | related (periodicity) | quantity (unrelated) | memory (unrelated) |
+|--------------|---------------|----------------------|----------------------|---------------------|
+| 96  | 0.914 | 0.906 | 0.891 | 0.913 |
+| 384 | 0.916 | 0.900 | 0.912 | 0.906 |
+
+Every scaffolded condition sits 0 – 0.03 *below* `cold_double` at both
+widths, and the related scaffold does not beat the unrelated ones. On
+this battery the scan@hd=96 content effect is currently a sample size
+of one. A protocol that has cleared every confound on one cell still
+needs replication on a second comparable pair before "the curriculum
+content carries the transfer signal" generalises. Treat any content-
+driven positive transfer claim as a *task-specific* finding until a
+second pair lands.
+
 ## The full regime ladder
 
 The same protocol, applied across the synthetic battery, distinguishes
