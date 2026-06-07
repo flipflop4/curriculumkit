@@ -84,9 +84,34 @@ at matched target compute. The curriculum-layer revisit pattern
 | 192 | 0.565 | 0.426 | 0.139 |
 | 384 | 0.593 | 0.561 | **0.032** |
 
-At `hidden_dim=384` the negative-transfer gap is within 1σ of zero. The
-shared trunk had been too small to hold both representations at the original
-width.
+At `hidden_dim=384` the *unmatched* negative-transfer gap is within 1σ of
+zero. The shared trunk had been too small to hold both representations at
+the original width.
+
+**Combined compute + capacity control** (`hidden_dim=384`, three seeds,
+four epochs per stage):
+
+| Condition | Target epochs | Mean accuracy | Threshold met |
+|-----------|---------------|---------------|---------------|
+| `cold`                     | 4 | 0.593 | 3/3 |
+| `cold_double`              | 8 | **0.666** | 3/3 |
+| `mode_broad`               | 4 | 0.561 | 3/3 |
+| `mode_broad_double_target` | 8 | 0.599 | 3/3 |
+
+With both controls active, the scaffolds carry a clean residual cost of
+about 0.067 (≈ 3 σ separation). The cost did not shrink with capacity —
+it became easier to measure once the trunk had room and the comparison was
+fair. The intuition: at the smaller width both runs were trunk-bottlenecked
+and the gap was compressed; at width 384 the cold run can fit the target
+nearly optimally and the scaffolded run carries its scaffold-induced
+initial-condition perturbation through the matched compute budget without
+fully catching up.
+
+The headline finding for this task pair is therefore not "the scaffolds
+collapse the target" (compute artefact) and not "the scaffolds are
+neutral with capacity" (true only at matched-trunk *unmatched* compute),
+but: *at every honest control point, the scaffold-trained model finishes
+behind a compute-matched cold run.*
 
 ## Practical protocol
 
@@ -102,7 +127,9 @@ condition, report at minimum:
 
 A transfer claim that does not beat its compute-matched cold control and
 does not survive a capacity sweep is a claim about the budget, not the
-curriculum.
+curriculum. Conversely, a negative-transfer claim that vanishes under
+those controls was a budget claim too, and the curriculum may have been
+mildly costly all along — visible only once both confounds are removed.
 
 ## See also
 
