@@ -1,0 +1,49 @@
+{
+  "id": "resource.budget_request.v1",
+  "version": "1.0.0",
+  "modality": "resource",
+  "dataset_adapter": "synthetic.budget_request",
+  "transforms": [],
+  "input_schema": {
+    "shape": [11],
+    "dtype": "float32",
+    "range": [-3, 4]
+  },
+  "target_schema": {
+    "classes": 8
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "budget_request_score",
+    "threshold": 0.45
+  },
+  "prerequisites": [],
+  "difficulty": 0.6,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:budget_request",
+  "requires_competencies": [],
+  "grants_competencies": ["resource.budget_request.confidence_calibration"],
+  "generator": {
+    "num_classes": 8,
+    "num_budget_options": 3,
+    "noise_levels": [0.9, 0.35, 0.05],
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "developmental",
+  "phase": 5,
+  "loop": "metacognitive",
+  "loop_step": "request_budget",
+  "knowledge_domain": "none",
+  "induced_capability": "budget_request_from_confidence",
+  "near_train": ["resource.graceful_degradation.v1"],
+  "far_transfer": ["self.calibration.batch_accuracy_prediction.v1"],
+  "expected_curve": {
+    "metric": "budget_request_score",
+    "shape": "monotonic_rise"
+  },
+  "shortcut_risk": "model_predicts_class_without calibrating the separate confidence channel",
+  "regression_probe": "self.calibration.batch_accuracy_prediction.v1",
+  "introspection_required": ["predict_confidence"]
+}

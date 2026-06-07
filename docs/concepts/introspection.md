@@ -64,6 +64,15 @@ At stage start, the engine compares `introspection_required` with
 The engine does not silently substitute a default implementation because that
 would make developmental traces untrustworthy.
 
+## Metric-specific hooks
+
+Some advanced metrics use narrower hooks without adding them to
+`introspection_required`. Examples are `stream_prefix(prefix_observation)` for
+early-exit scoring, `self_correction_trace()` for correction-marker scoring,
+and `pre_register(commit_observation)` for pre-registration scoring. These are
+metric contracts: the evaluator raises `CurriculumConfigError` if a selected
+metric needs a hook the model does not provide.
+
 ## Boundaries
 
 These contracts do not implement memory, routing, expert spawning, or world

@@ -27,11 +27,17 @@ Developmental rows use `type`, `ts`, and `run_id`, plus type-specific fields:
 | `routing_summary` | `stage`, `step`, `experts_active`, `weights`, `entropy` |
 | `expert_event` | `stage`, `step`, `kind`, `expert_ids`; `kind` is `spawn`, `prune`, `merge`, or `freeze` |
 | `capability_check` | `stage`, `required`, `present`, `missing` |
+| `self_correction` | `stage`, `step`, `sample_id`, `from_prediction`, `to_prediction`, `reason` |
 | `developmental_curve_point` | `stage`, `checkpoint`, `metric`, `value`, `expected_shape` |
 
 Use `core.trace_events` helpers to write developmental rows. Use
 `core.trace_analysis.developmental_curve(trace_path, stage, metric)` to read
 sorted `(checkpoint, value)` pairs from `developmental_curve_point` rows.
+
+During evaluation the engine attaches `_curriculum_trace_writer`,
+`_curriculum_trace_stage`, and `_curriculum_trace_step` to the model when
+tracing is enabled. Models that implement correction-marker behaviour can use
+those attributes with `core.trace_events.emit_self_correction()`.
 
 Disable tracing with `trace_dir=False`, or write traces elsewhere with
 `trace_dir="/path/to/traces"`.

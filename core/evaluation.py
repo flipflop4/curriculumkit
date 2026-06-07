@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import math
 from dataclasses import dataclass
 from time import perf_counter
 from typing import Callable
@@ -500,6 +501,192 @@ def _compute_graceful_degradation_score(
     return sum(per_budget_scores) / len(per_budget_scores)
 
 
+def _compute_budgeted_qa_score(
+    predictions,
+    targets,
+    raw_outputs=None,
+    metadata=None,
+) -> float:
+    """Correctness weighted by answer confidence from raw model outputs.
+
+    The raw-output path is deliberately optional so ordinary metrics keep
+    their old contract. When logits are present, the per-sample score is
+    ``correct * (1 - entropy / max_entropy)``. This gives budgeted QA a
+    real metric path that can see more than argmax class IDs without adding
+    a generation loop to the default trainer.
+    """
+    if not predictions:
+        return 0.0
+    if not raw_outputs:
+        return _compute_accuracy(predictions, targets)
+
+    scores: list[float] = []
+    n = min(len(predictions), len(targets), len(raw_outputs))
+    for i in range(n):
+        correct = int(int(predictions[i]) == int(targets[i]))
+        if not correct:
+            scores.append(0.0)
+            continue
+        logits = _coerce_float_vector(raw_outputs[i])
+        if len(logits) < 2:
+            scores.append(1.0)
+            continue
+        probs = _softmax(logits)
+        entropy = -sum(p * math.log(max(p, 1e-12)) for p in probs)
+        max_entropy = math.log(len(probs))
+        confidence_efficiency = 1.0 - min(1.0, entropy / max_entropy)
+        scores.append(confidence_efficiency)
+    return sum(scores) / len(scores) if scores else 0.0
+
+
+def _compute_budget_request_score(
+    predictions,
+    targets,
+    confidences=None,
+    metadata=None,
+) -> float:
+    """Score answer correctness and model-emitted budget request quality.
+
+    The model's separate confidence channel is converted into a budget
+    request: low confidence requests more budget, high confidence requests
+    less. Metadata supplies the required budget bucket for each sample.
+    """
+    if not predictions:
+        return 0.0
+    if not confidences or not metadata:
+        return _compute_accuracy(predictions, targets)
+
+    n = min(len(predictions), len(targets), len(confidences), len(metadata))
+    if n == 0:
+        return 0.0
+    scores: list[float] = []
+    for i in range(n):
+        entry = metadata[i] if isinstance(metadata[i], dict) else {}
+        required = int(entry.get("required_budget", 0))
+        num_budgets = int(entry.get("num_budget_options", max(required + 1, 1)))
+        denom = max(1, num_budgets - 1)
+        confidence = max(0.0, min(1.0, float(confidences[i])))
+        requested = int(round((1.0 - confidence) * denom))
+        budget_score = 1.0 - min(1.0, abs(requested - required) / denom)
+        correct = int(int(predictions[i]) == int(targets[i]))
+        scores.append(correct * budget_score)
+    return sum(scores) / len(scores)
+
+
+def _compute_early_exit_score(
+    predictions,
+    targets,
+    metadata=None,
+    exit_steps=None,
+) -> float:
+    """Reward correct predictions that stop near the earliest useful step."""
+    if not predictions:
+        return 0.0
+    if not exit_steps or not metadata:
+        return _compute_accuracy(predictions, targets)
+
+    n = min(len(predictions), len(targets), len(exit_steps), len(metadata))
+    scores: list[float] = []
+    for i in range(n):
+        correct = int(int(predictions[i]) == int(targets[i]))
+        if not correct:
+            scores.append(0.0)
+            continue
+        entry = metadata[i] if isinstance(metadata[i], dict) else {}
+        earliest = int(entry.get("earliest_step", 1))
+        max_steps = int(entry.get("max_steps", max(earliest, int(exit_steps[i]))))
+        late = max(0, int(exit_steps[i]) - earliest)
+        span = max(1, max_steps - earliest)
+        scores.append(1.0 - min(1.0, late / span))
+    return sum(scores) / len(scores) if scores else 0.0
+
+
+def _compute_self_correction_score(
+    predictions,
+    targets,
+    metadata=None,
+    self_corrections=None,
+) -> float:
+    """Reward correct answers accompanied by per-sample correction markers."""
+    if not predictions:
+        return 0.0
+    if not self_corrections:
+        return _compute_accuracy(predictions, targets)
+
+    correction_by_sample: dict[str, list[dict]] = {}
+    for event in self_corrections:
+        if not isinstance(event, dict):
+            continue
+        sample_id = event.get("sample_id")
+        if sample_id is not None:
+            correction_by_sample.setdefault(str(sample_id), []).append(event)
+
+    n = min(len(predictions), len(targets), len(metadata or predictions))
+    scores: list[float] = []
+    for i in range(n):
+        correct = int(int(predictions[i]) == int(targets[i]))
+        if not correct:
+            scores.append(0.0)
+            continue
+        entry = metadata[i] if metadata and isinstance(metadata[i], dict) else {}
+        sample_id = str(entry.get("sample_id", entry.get("index", i)))
+        events = correction_by_sample.get(sample_id, [])
+        marker_ok = any(
+            bool(event.get("corrected", True))
+            and (
+                event.get("to_prediction") is None
+                or int(event.get("to_prediction")) == int(targets[i])
+            )
+            for event in events
+        )
+        scores.append(1.0 if marker_ok else 0.0)
+    return sum(scores) / len(scores) if scores else 0.0
+
+
+def _compute_pre_registration_score(
+    predictions,
+    targets,
+    commitments=None,
+) -> float:
+    """Reward final correctness only when the early commitment matches."""
+    if not predictions:
+        return 0.0
+    if not commitments:
+        return _compute_accuracy(predictions, targets)
+
+    n = min(len(predictions), len(targets), len(commitments))
+    hits = 0
+    for i in range(n):
+        if int(predictions[i]) == int(targets[i]) and int(commitments[i]) == int(targets[i]):
+            hits += 1
+    return hits / n if n else 0.0
+
+
+def _coerce_float_vector(value) -> list[float]:
+    if hasattr(value, "detach"):
+        value = value.detach().cpu()
+    if hasattr(value, "tolist"):
+        value = value.tolist()
+    if isinstance(value, (int, float)):
+        return [float(value)]
+    if isinstance(value, list):
+        if value and isinstance(value[0], list):
+            return [float(v) for v in value[0]]
+        return [float(v) for v in value]
+    if isinstance(value, tuple):
+        return [float(v) for v in value]
+    return []
+
+
+def _softmax(logits: list[float]) -> list[float]:
+    max_logit = max(logits)
+    exps = [math.exp(v - max_logit) for v in logits]
+    total = sum(exps)
+    if total <= 0:
+        return [1.0 / len(logits)] * len(logits)
+    return [v / total for v in exps]
+
+
 METRIC_REGISTRY: dict[str, Callable] = {
     "accuracy": _compute_accuracy,
     "top_k_accuracy": _compute_top_k_accuracy,
@@ -516,6 +703,11 @@ METRIC_REGISTRY: dict[str, Callable] = {
     "accuracy_in_valid_set": _compute_accuracy_in_valid_set,
     "consistency_under_pairing": _compute_consistency_under_pairing,
     "graceful_degradation_score": _compute_graceful_degradation_score,
+    "budgeted_qa_score": _compute_budgeted_qa_score,
+    "budget_request_score": _compute_budget_request_score,
+    "early_exit_score": _compute_early_exit_score,
+    "self_correction_score": _compute_self_correction_score,
+    "pre_registration_score": _compute_pre_registration_score,
 }
 
 
@@ -565,12 +757,19 @@ class Evaluator:
             raise CurriculumConfigError(f"Unknown metric '{metric}'")
 
         is_regression = metric in REGRESSION_METRICS
+        needs_streaming = metric == "early_exit_score"
+        needs_pre_registration = metric == "pre_registration_score"
 
         started = perf_counter()
         model.eval()
         predictions: list = []
         targets: list = []
         metadatas: list = []
+        raw_outputs: list = []
+        confidences: list = []
+        self_corrections: list = []
+        commitments: list = []
+        exit_steps: list = []
 
         with torch.no_grad():
             for batch in dataloader:
@@ -581,13 +780,31 @@ class Evaluator:
                 observation = batch["observation"]
                 if model_device is not None:
                     observation = observation.to(model_device)
-                output = model(observation)
-                if is_regression:
-                    batch_predictions = output
-                elif hasattr(output, "ndim") and output.ndim > 1:
-                    batch_predictions = output.argmax(dim=1)
+
+                if needs_streaming:
+                    batch_predictions, batch_exit_steps, output = _streaming_batch(
+                        model,
+                        observation,
+                    )
+                    exit_steps.extend(batch_exit_steps)
                 else:
-                    batch_predictions = output
+                    if needs_pre_registration:
+                        commitments.extend(
+                            _to_list(_pre_register_batch(model, observation))
+                        )
+                    output = model(observation)
+                    if is_regression:
+                        batch_predictions = output
+                    elif hasattr(output, "ndim") and output.ndim > 1:
+                        batch_predictions = output.argmax(dim=1)
+                    else:
+                        batch_predictions = output
+
+                raw_outputs.extend(_to_list(output))
+                if metric == "budget_request_score":
+                    confidences.extend(_confidence_batch(model, observation))
+                if metric == "self_correction_score" and hasattr(model, "self_correction_trace"):
+                    self_corrections.extend(list(model.self_correction_trace()))
 
                 predictions.extend(_to_list(batch_predictions))
                 targets.extend(_to_list(batch["target"]))
@@ -598,13 +815,18 @@ class Evaluator:
                 # which metadata-aware metrics know to treat as a no-op.
                 batch_metadata = batch.get("metadata") if isinstance(batch, dict) else None
                 if batch_metadata is not None:
-                    metadatas.extend(batch_metadata)
+                    metadatas.extend(_metadata_to_list(batch_metadata))
 
         # ``metadata`` is always offered; ``_filter_kwargs`` drops it for
         # metrics whose signature does not accept the kwarg, so existing
         # metrics keep their old contract.
         call_kwargs = dict(metric_kwargs)
         call_kwargs["metadata"] = metadatas
+        call_kwargs["raw_outputs"] = raw_outputs
+        call_kwargs["confidences"] = confidences
+        call_kwargs["self_corrections"] = self_corrections
+        call_kwargs["commitments"] = commitments
+        call_kwargs["exit_steps"] = exit_steps
         filtered_kwargs = _filter_kwargs(metric_fn, call_kwargs)
         score = float(metric_fn(predictions, targets, **filtered_kwargs))
         threshold = float(evaluation_cfg["threshold"])
@@ -631,3 +853,107 @@ def _to_list(value) -> list:
     if isinstance(value, list):
         return value
     return [value]
+
+
+def _metadata_to_list(value) -> list[dict]:
+    if isinstance(value, list):
+        return value
+    if not isinstance(value, dict):
+        return []
+    lengths = [
+        len(v)
+        for v in value.values()
+        if hasattr(v, "__len__") and not isinstance(v, (str, bytes))
+    ]
+    if not lengths:
+        return [dict(value)]
+    n = min(lengths)
+    rows: list[dict] = []
+    for i in range(n):
+        row = {}
+        for key, item in value.items():
+            if hasattr(item, "detach"):
+                item = item.detach().cpu()
+            if hasattr(item, "tolist"):
+                item = item.tolist()
+            if isinstance(item, list) and len(item) > i:
+                row[key] = item[i]
+            else:
+                row[key] = item
+        rows.append(row)
+    return rows
+
+
+def _confidence_batch(model, observation) -> list:
+    if not hasattr(model, "predict_confidence"):
+        raise CurriculumConfigError(
+            "Metric 'budget_request_score' requires model.predict_confidence(observation)."
+        )
+    return _to_list(model.predict_confidence(observation))
+
+
+def _pre_register_batch(model, observation):
+    if not hasattr(model, "pre_register"):
+        raise CurriculumConfigError(
+            "Metric 'pre_registration_score' requires model.pre_register(commit_observation)."
+        )
+    commit_observation = observation[:, 0] if hasattr(observation, "ndim") and observation.ndim >= 3 else observation
+    return _predictions_from_output(model.pre_register(commit_observation))
+
+
+def _streaming_batch(model, observation) -> tuple:
+    if not hasattr(model, "stream_prefix"):
+        raise CurriculumConfigError(
+            "Metric 'early_exit_score' requires model.stream_prefix(prefix_observation)."
+        )
+    if not hasattr(observation, "ndim") or observation.ndim < 3:
+        raise CurriculumConfigError(
+            "Metric 'early_exit_score' expects observation shape [batch, steps, ...]."
+        )
+
+    batch_size = int(observation.shape[0])
+    max_steps = int(observation.shape[1])
+    selected = [None] * batch_size
+    exit_steps = [max_steps] * batch_size
+    last_output = None
+    last_predictions = None
+    for step in range(1, max_steps + 1):
+        output, stop_flags = _unpack_stream_output(model.stream_prefix(observation[:, :step]))
+        last_output = output
+        last_predictions = _to_list(_predictions_from_output(output))
+        stops = _to_list(stop_flags)
+        for i in range(batch_size):
+            should_stop = bool(stops[i]) if i < len(stops) else step == max_steps
+            if selected[i] is None and (should_stop or step == max_steps):
+                selected[i] = last_predictions[i]
+                exit_steps[i] = step
+
+    if any(item is None for item in selected):
+        assert last_predictions is not None
+        for i, item in enumerate(selected):
+            if item is None:
+                selected[i] = last_predictions[i]
+                exit_steps[i] = max_steps
+    return selected, exit_steps, last_output
+
+
+def _unpack_stream_output(value):
+    if isinstance(value, tuple) and len(value) == 2:
+        return value
+    if isinstance(value, dict):
+        output = value.get("output", value.get("logits", value.get("prediction")))
+        stop = value.get("stop", value.get("stop_flags"))
+        if output is None or stop is None:
+            raise CurriculumConfigError(
+                "stream_prefix must return (output, stop_flags) or a dict with output/logits and stop."
+            )
+        return output, stop
+    raise CurriculumConfigError(
+        "stream_prefix must return (output, stop_flags) or a compatible dict."
+    )
+
+
+def _predictions_from_output(output):
+    if hasattr(output, "ndim") and output.ndim > 1:
+        return output.argmax(dim=1)
+    return output

@@ -23,6 +23,17 @@ DEVELOPMENTAL_TRACE_EVENT_FIELDS = {
     ),
     "expert_event": ("type", "ts", "run_id", "stage", "step", "kind", "expert_ids"),
     "capability_check": ("type", "ts", "run_id", "stage", "required", "present", "missing"),
+    "self_correction": (
+        "type",
+        "ts",
+        "run_id",
+        "stage",
+        "step",
+        "sample_id",
+        "from_prediction",
+        "to_prediction",
+        "reason",
+    ),
     "developmental_curve_point": (
         "type",
         "ts",

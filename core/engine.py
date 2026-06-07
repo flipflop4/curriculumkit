@@ -254,6 +254,8 @@ class CurriculumEngine:
 
                     for epoch in range(1, max_epochs + 1):
                         train_loss = float(stage_trainer(model, train_loader, epoch))
+                        if trace is not None:
+                            _attach_trace_context(model, trace, node_id, epoch)
                         eval_result = evaluator.evaluate(model, val_loader)
                         epoch_metrics = {
                             "epoch": epoch,
@@ -797,6 +799,17 @@ def _expert_events_from_trace(expert_trace: dict) -> list[dict]:
         if expert_ids:
             events.append({"kind": kind, "expert_ids": list(expert_ids)})
     return events
+
+
+def _attach_trace_context(
+    model,
+    trace: TraceWriter,
+    node_id: str,
+    step: int,
+) -> None:
+    model._curriculum_trace_writer = trace
+    model._curriculum_trace_stage = node_id
+    model._curriculum_trace_step = step
 
 
 def _update_training_state(

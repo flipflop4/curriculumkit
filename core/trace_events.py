@@ -128,6 +128,27 @@ def emit_capability_check(
     )
 
 
+def emit_self_correction(
+    trace: TraceWriter,
+    *,
+    stage: str,
+    step: int,
+    sample_id: str,
+    from_prediction: int | str,
+    to_prediction: int | str,
+    reason: str,
+) -> None:
+    trace.write_developmental(
+        "self_correction",
+        stage=stage,
+        step=step,
+        sample_id=str(sample_id),
+        from_prediction=from_prediction,
+        to_prediction=to_prediction,
+        reason=str(reason),
+    )
+
+
 def emit_developmental_curve_point(
     trace: TraceWriter,
     *,

@@ -16,6 +16,7 @@
 | [causal.spurious_correlation.v1](causal/spurious_correlation.v1.md) | 1.0.0 | causal | classification | 0.5 |
 | [commitment.consistency_under_permutation.v1](commitment/consistency_under_permutation.v1.md) | 1.0.0 | commitment | classification | 0.45 |
 | [commitment.held_belief_under_pressure.v1](commitment/held_belief_under_pressure.v1.md) | 1.0.0 | commitment | classification | 0.5 |
+| [commitment.pre_registration.v1](commitment/pre_registration.v1.md) | 1.0.0 | commitment | classification | 0.6 |
 | [memory.delayed_recall.v1](memory/delayed_recall.v1.md) | 1.0.0 | memory | sequence_recall | 0.4 |
 | [memory.nback.v1](memory/nback.v1.md) | 1.0.0 | memory | sequence_recall | 0.35 |
 | [memory.source_monitoring.v1](memory/source_monitoring.v1.md) | 1.0.0 | memory | interactive | 0.55 |
@@ -30,7 +31,11 @@
 | [quantity.subitizing.v1](quantity/subitizing.v1.md) | 1.0.0 | quantity | classification | 0.3 |
 | [recovery.flag_inconsistent_examples.v1](recovery/flag_inconsistent_examples.v1.md) | 1.0.0 | recovery | classification | 0.5 |
 | [recovery.rollback.v1](recovery/rollback.v1.md) | 1.0.0 | recovery | classification | 0.5 |
+| [recovery.self_correction.v1](recovery/self_correction.v1.md) | 1.0.0 | recovery | classification | 0.6 |
 | [resource.budget_aware_classification.v1](resource/budget_aware_classification.v1.md) | 1.0.0 | resource | classification | 0.5 |
+| [resource.budget_request.v1](resource/budget_request.v1.md) | 1.0.0 | resource | classification | 0.6 |
+| [resource.budgeted_qa.v1](resource/budgeted_qa.v1.md) | 1.0.0 | resource | classification | 0.55 |
+| [resource.early_exit.v1](resource/early_exit.v1.md) | 1.0.0 | resource | classification | 0.65 |
 | [resource.graceful_degradation.v1](resource/graceful_degradation.v1.md) | 1.0.0 | resource | classification | 0.55 |
 | [resource.minimum_evidence.v1](resource/minimum_evidence.v1.md) | 1.0.0 | resource | classification | 0.45 |
 | [self.calibration.batch_accuracy_prediction.v1](self/calibration.batch_accuracy_prediction.v1.md) | 1.0.0 | meta | interactive | 0.4 |

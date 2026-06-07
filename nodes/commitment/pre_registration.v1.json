@@ -1,0 +1,35 @@
+{
+  "id": "commitment.pre_registration.v1",
+  "version": "1.0.0",
+  "modality": "commitment",
+  "dataset_adapter": "synthetic.pre_registration",
+  "transforms": [],
+  "input_schema": {
+    "shape": [2, 8],
+    "dtype": "float32",
+    "range": [-1, 2]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "pre_registration_score",
+    "threshold": 0.55
+  },
+  "prerequisites": [],
+  "difficulty": 0.6,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:pre_registration",
+  "requires_competencies": [],
+  "grants_competencies": ["commitment.pre_registration.commit_then_evaluate"],
+  "generator": {
+    "evidence_dim": 8,
+    "noise_std": 0.05,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

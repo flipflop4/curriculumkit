@@ -1,0 +1,36 @@
+{
+  "id": "recovery.self_correction.v1",
+  "version": "1.0.0",
+  "modality": "recovery",
+  "dataset_adapter": "synthetic.self_correction",
+  "transforms": [],
+  "input_schema": {
+    "shape": [3, 8],
+    "dtype": "float32",
+    "range": [-1, 2]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "self_correction_score",
+    "threshold": 0.45
+  },
+  "prerequisites": [],
+  "difficulty": 0.6,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:self_correction",
+  "requires_competencies": [],
+  "grants_competencies": ["recovery.self_correction.marker_then_answer_flip"],
+  "generator": {
+    "num_classes": 4,
+    "feature_dim": 8,
+    "noise_std": 0.05,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

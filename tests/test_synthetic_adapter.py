@@ -38,12 +38,15 @@ from adapters.synthetic_adapter import (
     BongardAnalogyAdapter,
     BooleanLogicAdapter,
     BoundaryDetectionAdapter,
+    BudgetRequestAdapter,
+    BudgetedQAAdapter,
     BudgetAwareClassificationAdapter,
     CompareCountsAdapter,
     ConsistencyUnderPermutationAdapter,
     CopycatAnalogyAdapter,
     DelayedRecallAdapter,
     EstimateCountAdapter,
+    EarlyExitAdapter,
     FewShotEpisodeAdapter,
     FlagInconsistentExamplesAdapter,
     GracefulDegradationAdapter,
@@ -62,9 +65,11 @@ from adapters.synthetic_adapter import (
     RavenAnalogyAdapter,
     RollbackAdapter,
     ScanAnalogyAdapter,
+    SelfCorrectionAdapter,
     SubitizingAdapter,
     SyntheticArithmeticAdapter,
     TempoInvarianceAdapter,
+    PreRegistrationAdapter,
 )
 
 
@@ -167,6 +172,11 @@ NEW_NODE_CASES = [
     (GracefulDegradationAdapter, ("resource", "graceful_degradation.v1.json")),
     (RollbackAdapter, ("recovery", "rollback.v1.json")),
     (HeldBeliefUnderPressureAdapter, ("commitment", "held_belief_under_pressure.v1.json")),
+    (BudgetedQAAdapter, ("resource", "budgeted_qa.v1.json")),
+    (BudgetRequestAdapter, ("resource", "budget_request.v1.json")),
+    (EarlyExitAdapter, ("resource", "early_exit.v1.json")),
+    (SelfCorrectionAdapter, ("recovery", "self_correction.v1.json")),
+    (PreRegistrationAdapter, ("commitment", "pre_registration.v1.json")),
     (CausalInterventionAdapter, ("causal", "intervention.v1.json")),
     (CausalConfounderAdapter, ("causal", "confounder.v1.json")),
     (CausalCounterfactualAdapter, ("causal", "counterfactual.v1.json")),
@@ -430,6 +440,11 @@ def test_get_adapter_resolves_all_synthetic_keys() -> None:
         ("synthetic.graceful_degradation", GracefulDegradationAdapter),
         ("synthetic.rollback", RollbackAdapter),
         ("synthetic.held_belief_under_pressure", HeldBeliefUnderPressureAdapter),
+        ("synthetic.budgeted_qa", BudgetedQAAdapter),
+        ("synthetic.budget_request", BudgetRequestAdapter),
+        ("synthetic.early_exit", EarlyExitAdapter),
+        ("synthetic.self_correction", SelfCorrectionAdapter),
+        ("synthetic.pre_registration", PreRegistrationAdapter),
         ("synthetic.causal_intervention", CausalInterventionAdapter),
         ("synthetic.causal_confounder", CausalConfounderAdapter),
         ("synthetic.causal_counterfactual", CausalCounterfactualAdapter),
@@ -1517,6 +1532,158 @@ def test_held_belief_perturbations_are_nontrivial() -> None:
         sample = adapter.get_sample("train", i)
         mags.extend(sample.metadata["perturbation_magnitudes"])
     assert sum(mags) / len(mags) > 0.0
+
+
+# ---- resource.budgeted_qa -----------------------------------------------
+
+
+def test_budgeted_qa_target_matches_metadata_answer() -> None:
+    adapter = _build_adapter(
+        BudgetedQAAdapter,
+        ("resource", "budgeted_qa.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert int(sample.target) == sample.metadata["answer"]
+        assert sample.metadata["max_entropy"] > 0
+
+
+def test_metric_budgeted_qa_uses_raw_outputs() -> None:
+    from core.evaluation import _compute_budgeted_qa_score
+
+    preds = [0, 0]
+    targets = [0, 0]
+    sharp = [10.0, 0.0, 0.0, 0.0]
+    flat = [0.0, 0.0, 0.0, 0.0]
+    sharp_score = _compute_budgeted_qa_score(preds, targets, raw_outputs=[sharp, sharp])
+    flat_score = _compute_budgeted_qa_score(preds, targets, raw_outputs=[flat, flat])
+    assert sharp_score > flat_score
+
+
+# ---- resource.budget_request --------------------------------------------
+
+
+def test_budget_request_metadata_carries_required_budget() -> None:
+    adapter = _build_adapter(
+        BudgetRequestAdapter,
+        ("resource", "budget_request.v1.json"),
+    )
+    budgets = set()
+    for i in range(256):
+        sample = adapter.get_sample("train", i)
+        budgets.add(sample.metadata["required_budget"])
+        assert int(sample.target) == sample.metadata["true_class"]
+    assert budgets == {0, 1, 2}
+
+
+def test_metric_budget_request_uses_confidences() -> None:
+    from core.evaluation import _compute_budget_request_score
+
+    metadata = [
+        {"required_budget": 0, "num_budget_options": 3},
+        {"required_budget": 2, "num_budget_options": 3},
+    ]
+    score = _compute_budget_request_score(
+        [1, 1],
+        [1, 1],
+        confidences=[1.0, 0.0],
+        metadata=metadata,
+    )
+    assert score == 1.0
+    bad = _compute_budget_request_score(
+        [1, 1],
+        [1, 1],
+        confidences=[0.0, 1.0],
+        metadata=metadata,
+    )
+    assert bad < score
+
+
+# ---- resource.early_exit -------------------------------------------------
+
+
+def test_early_exit_signal_starts_at_earliest_step() -> None:
+    adapter = _build_adapter(
+        EarlyExitAdapter,
+        ("resource", "early_exit.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        target = int(sample.target)
+        earliest = sample.metadata["earliest_step"]
+        if earliest > 1:
+            assert sample.observation[: earliest - 1, target].max().item() < 0.5
+        assert sample.observation[earliest - 1 :, target].max().item() > 0.5
+
+
+def test_metric_early_exit_rewards_earlier_correct_stop() -> None:
+    from core.evaluation import _compute_early_exit_score
+
+    metadata = [{"earliest_step": 2, "max_steps": 6}]
+    early = _compute_early_exit_score([1], [1], metadata=metadata, exit_steps=[2])
+    late = _compute_early_exit_score([1], [1], metadata=metadata, exit_steps=[6])
+    wrong = _compute_early_exit_score([0], [1], metadata=metadata, exit_steps=[2])
+    assert early > late
+    assert wrong == 0.0
+
+
+# ---- recovery.self_correction -------------------------------------------
+
+
+def test_self_correction_metadata_records_answer_flip() -> None:
+    adapter = _build_adapter(
+        SelfCorrectionAdapter,
+        ("recovery", "self_correction.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        assert sample.metadata["initial_prediction"] != sample.metadata["corrected_class"]
+        assert int(sample.target) == sample.metadata["corrected_class"]
+
+
+def test_metric_self_correction_requires_marker() -> None:
+    from core.evaluation import _compute_self_correction_score
+
+    metadata = [{"sample_id": "a"}]
+    score = _compute_self_correction_score(
+        [2],
+        [2],
+        metadata=metadata,
+        self_corrections=[
+            {"sample_id": "a", "from_prediction": 1, "to_prediction": 2, "corrected": True}
+        ],
+    )
+    missing = _compute_self_correction_score(
+        [2],
+        [2],
+        metadata=metadata,
+        self_corrections=[{"sample_id": "b", "to_prediction": 2}],
+    )
+    assert score == 1.0
+    assert missing == 0.0
+
+
+# ---- commitment.pre_registration ----------------------------------------
+
+
+def test_pre_registration_commit_and_evidence_phases_are_present() -> None:
+    adapter = _build_adapter(
+        PreRegistrationAdapter,
+        ("commitment", "pre_registration.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        target = int(sample.target)
+        assert sample.metadata["commit_phase"] == 0
+        assert sample.metadata["evidence_phase"] == 1
+        assert sample.observation[1, target] > sample.observation[0, target]
+
+
+def test_metric_pre_registration_requires_matching_commitment() -> None:
+    from core.evaluation import _compute_pre_registration_score
+
+    assert _compute_pre_registration_score([1], [1], commitments=[1]) == 1.0
+    assert _compute_pre_registration_score([1], [1], commitments=[0]) == 0.0
 
 
 # ---- causal.intervention ------------------------------------------------

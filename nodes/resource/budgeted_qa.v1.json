@@ -1,0 +1,37 @@
+{
+  "id": "resource.budgeted_qa.v1",
+  "version": "1.0.0",
+  "modality": "resource",
+  "dataset_adapter": "synthetic.budgeted_qa",
+  "transforms": [],
+  "input_schema": {
+    "shape": [20],
+    "dtype": "float32",
+    "range": [-2, 2]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "budgeted_qa_score",
+    "threshold": 0.45
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:budgeted_qa",
+  "requires_competencies": [],
+  "grants_competencies": ["resource.budgeted_qa.confident_correctness"],
+  "generator": {
+    "num_answers": 4,
+    "feature_dim": 20,
+    "noise_std": 0.35,
+    "max_tokens": 12,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

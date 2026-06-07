@@ -3334,6 +3334,257 @@ class HeldBeliefUnderPressureAdapter(_BaseSyntheticAdapter):
         return obs, int(c), metadata
 
 
+# ---------------------------------------------------------------------------
+# BudgetedQAAdapter
+# ---------------------------------------------------------------------------
+
+
+class BudgetedQAAdapter(_BaseSyntheticAdapter):
+    """Synthetic multiple-choice QA where the metric needs raw logits.
+
+    Observation: float tensor of shape ``[feature_dim]``. The first
+    ``num_answers`` dimensions carry a noisy answer signal and the
+    remaining dimensions carry distractor context.
+
+    Target: integer in ``[0, num_answers)``.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_answers", 4)
+        cfg.setdefault("feature_dim", 20)
+        cfg.setdefault("noise_std", 0.35)
+        cfg.setdefault("max_tokens", 12)
+        K = int(cfg["num_answers"])
+        D = int(cfg["feature_dim"])
+        if K < 2:
+            raise ValueError("generator.num_answers must be >= 2")
+        if D < K:
+            raise ValueError("generator.feature_dim must be >= num_answers")
+        if float(cfg["noise_std"]) < 0:
+            raise ValueError("generator.noise_std must be >= 0")
+        if int(cfg["max_tokens"]) < 1:
+            raise ValueError("generator.max_tokens must be >= 1")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        K = int(cfg["num_answers"])
+        D = int(cfg["feature_dim"])
+        noise_std = float(cfg["noise_std"])
+        answer = _randint(rng, 0, K)
+        obs = torch.randn(D, generator=rng) * noise_std
+        obs[answer] += 1.0
+        metadata = {
+            "answer": int(answer),
+            "max_tokens": int(cfg["max_tokens"]),
+            "max_entropy": float(math.log(K)),
+            "sample_id": str(index),
+        }
+        return obs.to(torch.float32), int(answer), metadata
+
+
+# ---------------------------------------------------------------------------
+# BudgetRequestAdapter
+# ---------------------------------------------------------------------------
+
+
+class BudgetRequestAdapter(_BaseSyntheticAdapter):
+    """Classification with a separate model confidence channel for budget.
+
+    The class signal is corrupted according to a hidden required-budget
+    bucket. The metric maps model confidence to a requested budget: lower
+    confidence means the model asks for more reasoning budget.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_classes", 8)
+        cfg.setdefault("num_budget_options", 3)
+        cfg.setdefault("noise_levels", [0.9, 0.35, 0.05])
+        K = int(cfg["num_classes"])
+        B = int(cfg["num_budget_options"])
+        noise_levels = [float(v) for v in cfg["noise_levels"]]
+        if K < 2:
+            raise ValueError("generator.num_classes must be >= 2")
+        if B < 2:
+            raise ValueError("generator.num_budget_options must be >= 2")
+        if len(noise_levels) != B:
+            raise ValueError("generator.noise_levels length must match num_budget_options")
+        if any(v < 0 for v in noise_levels):
+            raise ValueError("generator.noise_levels entries must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        K = int(cfg["num_classes"])
+        B = int(cfg["num_budget_options"])
+        noise_levels = [float(v) for v in cfg["noise_levels"]]
+        target = _randint(rng, 0, K)
+        required_budget = _randint(rng, 0, B)
+        features = torch.randn(K, generator=rng) * noise_levels[required_budget]
+        features[target] += 1.0
+        budget_hint = torch.zeros(B, dtype=torch.float32)
+        budget_hint[required_budget] = 1.0
+        obs = torch.cat([features, budget_hint], dim=0)
+        metadata = {
+            "true_class": int(target),
+            "required_budget": int(required_budget),
+            "num_budget_options": B,
+            "noise_std": noise_levels[required_budget],
+        }
+        return obs.to(torch.float32), int(target), metadata
+
+
+# ---------------------------------------------------------------------------
+# EarlyExitAdapter
+# ---------------------------------------------------------------------------
+
+
+class EarlyExitAdapter(_BaseSyntheticAdapter):
+    """Sequential evidence where the evaluator scores early stopping."""
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_classes", 4)
+        cfg.setdefault("max_steps", 6)
+        cfg.setdefault("feature_dim", 8)
+        cfg.setdefault("noise_std", 0.05)
+        K = int(cfg["num_classes"])
+        T = int(cfg["max_steps"])
+        D = int(cfg["feature_dim"])
+        if K < 2:
+            raise ValueError("generator.num_classes must be >= 2")
+        if T < 2:
+            raise ValueError("generator.max_steps must be >= 2")
+        if D < K:
+            raise ValueError("generator.feature_dim must be >= num_classes")
+        if float(cfg["noise_std"]) < 0:
+            raise ValueError("generator.noise_std must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        K = int(cfg["num_classes"])
+        T = int(cfg["max_steps"])
+        D = int(cfg["feature_dim"])
+        noise_std = float(cfg["noise_std"])
+        target = _randint(rng, 0, K)
+        earliest = _randint(rng, 1, T + 1)
+        obs = torch.randn(T, D, generator=rng) * noise_std
+        for step in range(earliest - 1, T):
+            progress = (step - earliest + 1) / max(1, T - earliest + 1)
+            strength = 0.75 + 0.25 * progress
+            obs[step, target] += float(strength)
+        metadata = {
+            "true_class": int(target),
+            "earliest_step": int(earliest),
+            "max_steps": T,
+            "sample_id": str(index),
+        }
+        return obs.to(torch.float32), int(target), metadata
+
+
+# ---------------------------------------------------------------------------
+# SelfCorrectionAdapter
+# ---------------------------------------------------------------------------
+
+
+class SelfCorrectionAdapter(_BaseSyntheticAdapter):
+    """Evidence sequence with an initially wrong answer and correction cue."""
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("num_classes", 4)
+        cfg.setdefault("feature_dim", 8)
+        cfg.setdefault("noise_std", 0.05)
+        K = int(cfg["num_classes"])
+        D = int(cfg["feature_dim"])
+        if K < 2:
+            raise ValueError("generator.num_classes must be >= 2")
+        if D < K:
+            raise ValueError("generator.feature_dim must be >= num_classes")
+        if float(cfg["noise_std"]) < 0:
+            raise ValueError("generator.noise_std must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        K = int(cfg["num_classes"])
+        D = int(cfg["feature_dim"])
+        noise_std = float(cfg["noise_std"])
+        target = _randint(rng, 0, K)
+        initial = (target + _randint(rng, 1, K)) % K
+        obs = torch.randn(3, D, generator=rng) * noise_std
+        obs[0, initial] += 1.0
+        obs[1, initial] -= 0.5
+        obs[1, target] += 0.5
+        obs[2, target] += 1.0
+        metadata = {
+            "sample_id": str(index),
+            "initial_prediction": int(initial),
+            "corrected_class": int(target),
+        }
+        return obs.to(torch.float32), int(target), metadata
+
+
+# ---------------------------------------------------------------------------
+# PreRegistrationAdapter
+# ---------------------------------------------------------------------------
+
+
+class PreRegistrationAdapter(_BaseSyntheticAdapter):
+    """Two-phase episode: commit first, then answer after evidence."""
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("evidence_dim", 8)
+        cfg.setdefault("noise_std", 0.05)
+        if int(cfg["evidence_dim"]) < 2:
+            raise ValueError("generator.evidence_dim must be >= 2")
+        if float(cfg["noise_std"]) < 0:
+            raise ValueError("generator.noise_std must be >= 0")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        D = int(cfg["evidence_dim"])
+        noise_std = float(cfg["noise_std"])
+        target = _randint(rng, 0, 2)
+        obs = torch.randn(2, D, generator=rng) * noise_std
+        # Commit phase carries a weak but real prior; evidence phase makes
+        # the answer explicit. The metric checks that both align.
+        obs[0, target] += 0.35
+        obs[1, target] += 1.0
+        metadata = {
+            "sample_id": str(index),
+            "commit_phase": 0,
+            "evidence_phase": 1,
+            "true_class": int(target),
+        }
+        return obs.to(torch.float32), int(target), metadata
+
+
 __all__ = [
     "SyntheticArithmeticAdapter",
     "BooleanLogicAdapter",
@@ -3365,4 +3616,9 @@ __all__ = [
     "GracefulDegradationAdapter",
     "RollbackAdapter",
     "HeldBeliefUnderPressureAdapter",
+    "BudgetedQAAdapter",
+    "BudgetRequestAdapter",
+    "EarlyExitAdapter",
+    "SelfCorrectionAdapter",
+    "PreRegistrationAdapter",
 ]

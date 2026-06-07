@@ -19,6 +19,7 @@ from core.trace_events import (
     emit_memory_read,
     emit_memory_write,
     emit_routing_summary,
+    emit_self_correction,
     emit_surprise,
 )
 
@@ -95,6 +96,15 @@ def test_trace_event_helpers_emit_documented_fields(tmp_path) -> None:
         required=["route_trace"],
         present=["route_trace"],
         missing=[],
+    )
+    emit_self_correction(
+        trace,
+        stage="s",
+        step=1,
+        sample_id="a",
+        from_prediction=0,
+        to_prediction=1,
+        reason="contradiction_marker",
     )
     emit_developmental_curve_point(
         trace,

@@ -1,0 +1,37 @@
+{
+  "id": "resource.early_exit.v1",
+  "version": "1.0.0",
+  "modality": "resource",
+  "dataset_adapter": "synthetic.early_exit",
+  "transforms": [],
+  "input_schema": {
+    "shape": [6, 8],
+    "dtype": "float32",
+    "range": [-1, 2]
+  },
+  "target_schema": {
+    "classes": 4
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "early_exit_score",
+    "threshold": 0.45
+  },
+  "prerequisites": [],
+  "difficulty": 0.65,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:early_exit",
+  "requires_competencies": [],
+  "grants_competencies": ["resource.early_exit.streaming_commitment"],
+  "generator": {
+    "num_classes": 4,
+    "max_steps": 6,
+    "feature_dim": 8,
+    "noise_std": 0.05,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}
