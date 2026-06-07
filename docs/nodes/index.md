@@ -34,7 +34,10 @@
 | [resource.graceful_degradation.v1](resource/graceful_degradation.v1.md) | 1.0.0 | resource | classification | 0.55 |
 | [resource.minimum_evidence.v1](resource/minimum_evidence.v1.md) | 1.0.0 | resource | classification | 0.45 |
 | [self.calibration.batch_accuracy_prediction.v1](self/calibration.batch_accuracy_prediction.v1.md) | 1.0.0 | meta | interactive | 0.4 |
+| [spatial.frame_translation.v1](spatial/frame_translation.v1.md) | 1.0.0 | spatial | classification | 0.55 |
+| [spatial.map_from_traversal.v1](spatial/map_from_traversal.v1.md) | 1.0.0 | spatial | classification | 0.6 |
 | [spatial.mental_rotation.v1](spatial/mental_rotation.v1.md) | 1.0.0 | spatial | classification | 0.55 |
+| [spatial.occlusion_reasoning.v1](spatial/occlusion_reasoning.v1.md) | 1.0.0 | spatial | classification | 0.55 |
 | [spatial.perspective_taking.v1](spatial/perspective_taking.v1.md) | 1.0.0 | spatial | classification | 0.55 |
 | [structural.novelty.cifar10_holdout.v1](structural/novelty.cifar10_holdout.v1.md) | 1.0.0 | structural | classification | 0.7 |
 | [symbolic.arithmetic.basic](symbolic/arithmetic.basic.md) | 1.0.0 | symbolic | classification | 0.3 |

@@ -27,6 +27,13 @@ from adapters.causal_adapter import (
     CausalInterventionAdapter,
     CausalSpuriousCorrelationAdapter,
 )
+from adapters.spatial_adapter import (
+    FrameTranslationAdapter,
+    MapFromTraversalAdapter,
+    OcclusionReasoningAdapter,
+    _expected_final_cell,
+)
+from adapters.gridworld import line_of_sight_blocked
 from adapters.synthetic_adapter import (
     BongardAnalogyAdapter,
     BooleanLogicAdapter,
@@ -165,6 +172,9 @@ NEW_NODE_CASES = [
     (CausalCounterfactualAdapter, ("causal", "counterfactual.v1.json")),
     (CausalExperimentDesignAdapter, ("causal", "experiment_design.v1.json")),
     (CausalSpuriousCorrelationAdapter, ("causal", "spurious_correlation.v1.json")),
+    (FrameTranslationAdapter, ("spatial", "frame_translation.v1.json")),
+    (MapFromTraversalAdapter, ("spatial", "map_from_traversal.v1.json")),
+    (OcclusionReasoningAdapter, ("spatial", "occlusion_reasoning.v1.json")),
 ]
 
 
@@ -425,6 +435,9 @@ def test_get_adapter_resolves_all_synthetic_keys() -> None:
         ("synthetic.causal_counterfactual", CausalCounterfactualAdapter),
         ("synthetic.causal_experiment_design", CausalExperimentDesignAdapter),
         ("synthetic.causal_spurious_correlation", CausalSpuriousCorrelationAdapter),
+        ("synthetic.frame_translation", FrameTranslationAdapter),
+        ("synthetic.map_from_traversal", MapFromTraversalAdapter),
+        ("synthetic.occlusion_reasoning", OcclusionReasoningAdapter),
     ]
     for key, expected_cls in cases:
         spec = {"id": "test.node", "version": "0.0.0", "dataset_adapter": key}
@@ -1039,6 +1052,9 @@ _ENGINE_SMOKE_NODES = [
     ("causal.counterfactual.v1", 5 * 6, 5),
     ("causal.experiment_design.v1", 4 * 4, 4),
     ("causal.spurious_correlation.v1", 8, 2),
+    ("spatial.frame_translation.v1", 8 * 25, 25),
+    ("spatial.map_from_traversal.v1", 6 * 31, 25),
+    ("spatial.occlusion_reasoning.v1", 8 * 8 * 3, 2),
 ]
 
 
@@ -1665,3 +1681,194 @@ def test_causal_dsl_counterfactual_preserves_noise() -> None:
     # Counterfactual x1 should equal the original noise on x1 (since
     # x0 is now clamped to 0).
     assert abs(cf["x1"] - observed["__noise__"]["x1"]) < 1e-6
+
+
+# ---------------------------------------------------------------------------
+# Spatial Tier-B tests (Task 54)
+# ---------------------------------------------------------------------------
+
+
+# ---- spatial.frame_translation ------------------------------------------
+
+
+def test_frame_translation_target_matches_replay() -> None:
+    adapter = _build_adapter(
+        FrameTranslationAdapter, ("spatial", "frame_translation.v1.json")
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        meta = sample.metadata
+        expected = _expected_final_cell(
+            meta["grid_h"],
+            meta["grid_w"],
+            meta["start_pos"][0],
+            meta["start_pos"][1],
+            meta["start_facing"],
+            meta["actions"],
+        )
+        assert int(sample.target) == expected
+
+
+def test_frame_translation_class_coverage() -> None:
+    adapter = _build_adapter(
+        FrameTranslationAdapter, ("spatial", "frame_translation.v1.json")
+    )
+    targets = _sample_targets(adapter, 2048)
+    # All 25 cells should be reachable across many trajectories.
+    assert set(targets) == set(range(25))
+
+
+def test_frame_translation_initial_state_rows() -> None:
+    adapter = _build_adapter(
+        FrameTranslationAdapter, ("spatial", "frame_translation.v1.json")
+    )
+    sample = adapter.get_sample("train", 0)
+    # Row 0: one-hot of start cell.
+    assert sample.observation[0].sum().item() == 1.0
+    start_cell = int(sample.observation[0].argmax().item())
+    sr, sc = sample.metadata["start_pos"]
+    assert start_cell == sr * sample.metadata["grid_w"] + sc
+    # Row 1: one-hot of facing in the first 4 slots.
+    facing_slot = int(sample.observation[1, :4].argmax().item())
+    assert facing_slot == sample.metadata["start_facing"]
+
+
+# ---- spatial.map_from_traversal -----------------------------------------
+
+
+def test_map_from_traversal_target_matches_replay() -> None:
+    adapter = _build_adapter(
+        MapFromTraversalAdapter,
+        ("spatial", "map_from_traversal.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        meta = sample.metadata
+        expected = _expected_final_cell(
+            meta["grid_h"],
+            meta["grid_w"],
+            meta["start_pos"][0],
+            meta["start_pos"][1],
+            meta["start_facing"],
+            meta["actions"],
+        )
+        assert int(sample.target) == expected
+
+
+def test_map_from_traversal_view_one_hot_per_cell() -> None:
+    adapter = _build_adapter(
+        MapFromTraversalAdapter,
+        ("spatial", "map_from_traversal.v1.json"),
+    )
+    sample = adapter.get_sample("train", 0)
+    view_half = sample.metadata["view_half"]
+    view_size = 2 * view_half + 1
+    view_cells = view_size * view_size
+    # Each 3-channel slot must sum to exactly 1.
+    cells_block = sample.observation[:, : view_cells * 3].reshape(
+        -1, view_cells, 3
+    )
+    assert torch.allclose(cells_block.sum(dim=-1), torch.ones_like(cells_block.sum(dim=-1)))
+
+
+def test_map_from_traversal_facing_one_hot_present() -> None:
+    adapter = _build_adapter(
+        MapFromTraversalAdapter,
+        ("spatial", "map_from_traversal.v1.json"),
+    )
+    sample = adapter.get_sample("train", 0)
+    facing_block = sample.observation[:, -4:]
+    # Every step's facing one-hot sums to 1.
+    assert torch.allclose(facing_block.sum(dim=-1), torch.ones(facing_block.shape[0]))
+
+
+# ---- spatial.occlusion_reasoning ----------------------------------------
+
+
+def test_occlusion_target_matches_line_of_sight() -> None:
+    adapter = _build_adapter(
+        OcclusionReasoningAdapter,
+        ("spatial", "occlusion_reasoning.v1.json"),
+    )
+    for i in range(64):
+        sample = adapter.get_sample("train", i)
+        meta = sample.metadata
+        agent = (meta["agent_pos"][0], meta["agent_pos"][1])
+        query = (meta["query_pos"][0], meta["query_pos"][1])
+        blockers = {(int(r), int(c)) for r, c in meta["blockers"]}
+        expected = 1 if line_of_sight_blocked(agent, query, blockers) else 0
+        assert int(sample.target) == expected
+
+
+def test_occlusion_class_balance() -> None:
+    adapter = _build_adapter(
+        OcclusionReasoningAdapter,
+        ("spatial", "occlusion_reasoning.v1.json"),
+    )
+    targets = _sample_targets(adapter, 1024)
+    assert set(targets) == {0, 1}
+    # Generous bound: occluded cells are sparser at this grid size, so 70% max
+    # is plenty as long as the generator doesn't collapse one side.
+    assert _max_class_share(targets) < 0.70
+
+
+def test_occlusion_channels_are_well_formed() -> None:
+    adapter = _build_adapter(
+        OcclusionReasoningAdapter,
+        ("spatial", "occlusion_reasoning.v1.json"),
+    )
+    sample = adapter.get_sample("train", 0)
+    # Channel 1 (agent) and channel 2 (query) must each have exactly one
+    # active cell.
+    assert sample.observation[..., 1].sum().item() == 1.0
+    assert sample.observation[..., 2].sum().item() == 1.0
+
+
+# ---------------------------------------------------------------------------
+# GridWorld unit tests
+# ---------------------------------------------------------------------------
+
+
+def test_gridworld_forward_respects_facing() -> None:
+    from adapters.gridworld import (
+        ACTION_FORWARD,
+        ACTION_TURN_LEFT,
+        ACTION_TURN_RIGHT,
+        GridWorld,
+    )
+
+    world = GridWorld(grid_h=5, grid_w=5, agent_r=2, agent_c=2, facing=0)
+    world.step(ACTION_FORWARD)
+    assert world.position() == (1, 2)
+    world.step(ACTION_TURN_RIGHT)
+    world.step(ACTION_FORWARD)
+    assert world.position() == (1, 3)
+    world.step(ACTION_TURN_LEFT)
+    world.step(ACTION_TURN_LEFT)
+    world.step(ACTION_FORWARD)
+    assert world.position() == (1, 2)
+
+
+def test_gridworld_forward_blocked_by_wall() -> None:
+    from adapters.gridworld import ACTION_FORWARD, GridWorld
+
+    walls = frozenset({(1, 2)})
+    world = GridWorld(grid_h=5, grid_w=5, agent_r=2, agent_c=2, facing=0, walls=walls)
+    world.step(ACTION_FORWARD)
+    # Wall stops forward motion.
+    assert world.position() == (2, 2)
+
+
+def test_gridworld_egocentric_view_centre_is_agent_cell() -> None:
+    from adapters.gridworld import GridWorld
+
+    world = GridWorld(grid_h=5, grid_w=5, agent_r=2, agent_c=2, facing=0)
+    view = world.egocentric_view(half_size=1)
+    # Centre (1, 1) of a 3x3 view is the agent's own cell -> empty.
+    assert view[1][1] == 0
+
+
+def test_line_of_sight_blocked_basic() -> None:
+    blockers = {(1, 1)}
+    assert line_of_sight_blocked((0, 0), (2, 2), blockers) is True
+    assert line_of_sight_blocked((0, 0), (0, 4), blockers) is False

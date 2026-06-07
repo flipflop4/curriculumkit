@@ -1,0 +1,36 @@
+{
+  "id": "spatial.frame_translation.v1",
+  "version": "1.0.0",
+  "modality": "spatial",
+  "dataset_adapter": "synthetic.frame_translation",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 25],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 25
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.5
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:frame_translation",
+  "requires_competencies": [],
+  "grants_competencies": ["spatial.frame_translation.ego_to_allo"],
+  "generator": {
+    "grid_h": 5,
+    "grid_w": 5,
+    "sequence_length": 6,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

@@ -1,0 +1,38 @@
+{
+  "id": "spatial.map_from_traversal.v1",
+  "version": "1.0.0",
+  "modality": "spatial",
+  "dataset_adapter": "synthetic.map_from_traversal",
+  "transforms": [],
+  "input_schema": {
+    "shape": [6, 31],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 25
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.4
+  },
+  "prerequisites": [],
+  "difficulty": 0.6,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:map_from_traversal",
+  "requires_competencies": [],
+  "grants_competencies": ["spatial.map_from_traversal.allocentric_target"],
+  "generator": {
+    "grid_h": 5,
+    "grid_w": 5,
+    "sequence_length": 6,
+    "view_half": 1,
+    "wall_density": 0.0,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

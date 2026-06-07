@@ -1,0 +1,36 @@
+{
+  "id": "spatial.occlusion_reasoning.v1",
+  "version": "1.0.0",
+  "modality": "spatial",
+  "dataset_adapter": "synthetic.occlusion_reasoning",
+  "transforms": [],
+  "input_schema": {
+    "shape": [8, 8, 3],
+    "dtype": "float32",
+    "range": [0, 1]
+  },
+  "target_schema": {
+    "classes": 2
+  },
+  "task": "classification",
+  "evaluation": {
+    "metric": "accuracy",
+    "threshold": 0.7
+  },
+  "prerequisites": [],
+  "difficulty": 0.55,
+  "dataset_license": "Apache-2.0 (curriculumkit procedural generator)",
+  "dataset_source": "urn:curriculumkit:synthetic:occlusion_reasoning",
+  "requires_competencies": [],
+  "grants_competencies": ["spatial.occlusion_reasoning.line_of_sight"],
+  "generator": {
+    "grid_h": 8,
+    "grid_w": 8,
+    "num_blockers": 4,
+    "train_size": 4096,
+    "val_size": 1024,
+    "test_size": 1024
+  },
+  "category": "cognitive",
+  "phase": 5
+}

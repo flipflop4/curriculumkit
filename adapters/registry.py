@@ -14,6 +14,11 @@ from adapters.environment_adapter import EnvironmentAdapter
 from adapters.gym_adapter import GymCartPoleAdapter
 from adapters.hf_text_adapter import HFTextAdapter
 from adapters.multimodal_caption_adapter import MultimodalCaptionAdapter
+from adapters.spatial_adapter import (
+    FrameTranslationAdapter,
+    MapFromTraversalAdapter,
+    OcclusionReasoningAdapter,
+)
 from adapters.synthetic_adapter import (
     BongardAnalogyAdapter,
     BooleanLogicAdapter,
@@ -114,6 +119,9 @@ ADAPTER_REGISTRY = {
     "synthetic.causal_counterfactual": CausalCounterfactualAdapter,
     "synthetic.causal_experiment_design": CausalExperimentDesignAdapter,
     "synthetic.causal_spurious_correlation": CausalSpuriousCorrelationAdapter,
+    "synthetic.frame_translation": FrameTranslationAdapter,
+    "synthetic.map_from_traversal": MapFromTraversalAdapter,
+    "synthetic.occlusion_reasoning": OcclusionReasoningAdapter,
     "hf.flickr30k": MultimodalCaptionAdapter,
     "torchvision.ucf101": AudioVideoSyncAdapter,
     "tool.calculator": CalculatorToolAdapter,
