@@ -55,6 +55,7 @@ from adapters.synthetic_adapter import (
     MagnitudeEstimationAdapter,
     MentalRotationAdapter,
     MinimumEvidenceAdapter,
+    ModeContextRoutingAdapter,
     NBackAdapter,
     NextEventPredictionAdapter,
     OrdinalVsCardinalAdapter,
@@ -159,6 +160,7 @@ NEW_NODE_CASES = [
     (ConsistencyUnderPermutationAdapter, ("commitment", "consistency_under_permutation.v1.json")),
     (SubitizingAdapter, ("quantity", "subitizing.v1.json")),
     (OrdinalVsCardinalAdapter, ("quantity", "ordinal_vs_cardinal.v1.json")),
+    (ModeContextRoutingAdapter, ("quantity", "mode_context_routing.v1.json")),
     (MagnitudeEstimationAdapter, ("quantity", "magnitude_estimation.v1.json")),
     (ProportionAdapter, ("quantity", "proportion.v1.json")),
     (MentalRotationAdapter, ("spatial", "mental_rotation.v1.json")),
@@ -427,6 +429,7 @@ def test_get_adapter_resolves_all_synthetic_keys() -> None:
         ("synthetic.consistency_under_permutation", ConsistencyUnderPermutationAdapter),
         ("synthetic.subitizing", SubitizingAdapter),
         ("synthetic.ordinal_vs_cardinal", OrdinalVsCardinalAdapter),
+        ("synthetic.mode_context_routing", ModeContextRoutingAdapter),
         ("synthetic.magnitude_estimation", MagnitudeEstimationAdapter),
         ("synthetic.proportion", ProportionAdapter),
         ("synthetic.mental_rotation", MentalRotationAdapter),
@@ -1049,6 +1052,7 @@ _ENGINE_SMOKE_NODES = [
     ("commitment.consistency_under_permutation.v1", 16, 4),
     ("quantity.subitizing.v1", 8 * 8, 11),
     ("quantity.ordinal_vs_cardinal.v1", (2 + 6) * 8, 8),
+    ("quantity.mode_context_routing.v1", (2 + 6) * 8, 2),
     ("quantity.magnitude_estimation.v1", 32, 6),
     ("quantity.proportion.v1", 2 * 16, 5),
     ("spatial.mental_rotation.v1", 2 * 12 * 12, 2),
@@ -1169,6 +1173,29 @@ def test_ordinal_vs_cardinal_both_modes_appear() -> None:
         for i in range(256)
     }
     assert modes == {"cardinal", "ordinal"}
+
+
+# ---- quantity.mode_context_routing --------------------------------------
+
+
+def test_mode_context_routing_target_matches_mode_row() -> None:
+    adapter = _build_adapter(
+        ModeContextRoutingAdapter, ("quantity", "mode_context_routing.v1.json")
+    )
+    for i in range(128):
+        sample = adapter.get_sample("train", i)
+        mode_idx = int(sample.metadata["mode_idx"])
+        assert int(sample.target) == mode_idx
+        assert int(sample.observation[0].argmax().item()) == mode_idx
+
+
+def test_mode_context_routing_both_modes_appear() -> None:
+    adapter = _build_adapter(
+        ModeContextRoutingAdapter, ("quantity", "mode_context_routing.v1.json")
+    )
+    targets = _sample_targets(adapter, 512)
+    assert set(targets) == {0, 1}
+    assert _max_class_share(targets) < 0.60
 
 
 # ---- quantity.magnitude_estimation --------------------------------------

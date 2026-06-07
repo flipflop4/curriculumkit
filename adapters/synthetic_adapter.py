@@ -1735,6 +1735,69 @@ class OrdinalVsCardinalAdapter(_BaseSyntheticAdapter):
 
 
 # ---------------------------------------------------------------------------
+# ModeContextRoutingAdapter
+# ---------------------------------------------------------------------------
+
+
+class ModeContextRoutingAdapter(_BaseSyntheticAdapter):
+    """Identify whether a sequence query asks for cardinal or ordinal reading.
+
+    This is a scaffold for ``quantity.ordinal_vs_cardinal.v1``. It uses the
+    same observation contract, but the target is only the mode bit:
+
+    * ``0``: cardinal context, interpret the sequence as "how many".
+    * ``1``: ordinal context, interpret the sequence as "which item".
+
+    The task is deliberately simple. Its purpose is to teach a shared trunk to
+    preserve the context row before the harder node asks the model to apply the
+    selected rule.
+    """
+
+    DEFAULT_SIZES = {"train": 4096, "val": 1024, "test": 1024}
+
+    def _generator_cfg(self) -> dict[str, Any]:
+        cfg = dict(self.node_spec.get("generator") or {})
+        cfg.setdefault("sequence_length", 6)
+        cfg.setdefault("vocab_size", 8)
+        L = int(cfg["sequence_length"])
+        V = int(cfg["vocab_size"])
+        if L < 2:
+            raise ValueError("generator.sequence_length must be >= 2")
+        if V < 2:
+            raise ValueError("generator.vocab_size must be >= 2")
+        return cfg
+
+    def _make_sample(
+        self, rng: torch.Generator, split: str, index: int
+    ) -> tuple[torch.Tensor, int, dict]:
+        cfg = self._generator_cfg()
+        L = int(cfg["sequence_length"])
+        V = int(cfg["vocab_size"])
+
+        mode = _randint(rng, 0, 2)
+        target_token = _randint(rng, 0, V)
+        query_pos = _randint(rng, 0, L)
+        sequence = torch.randint(0, V, (L,), generator=rng, dtype=torch.int64)
+
+        obs = torch.zeros(2 + L, V, dtype=torch.float32)
+        obs[0, mode] = 1.0
+        obs[1, query_pos] = 1.0
+        for i in range(L):
+            obs[2 + i, int(sequence[i].item())] = 1.0
+
+        metadata = {
+            "mode": "cardinal" if mode == 0 else "ordinal",
+            "mode_idx": int(mode),
+            "target_token": int(target_token),
+            "query_pos": int(query_pos),
+            "sequence": [int(t) for t in sequence.tolist()],
+            "sequence_length": L,
+            "vocab_size": V,
+        }
+        return obs, int(mode), metadata
+
+
+# ---------------------------------------------------------------------------
 # MagnitudeEstimationAdapter
 # ---------------------------------------------------------------------------
 

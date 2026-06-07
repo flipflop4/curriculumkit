@@ -64,6 +64,8 @@ nav:
     - Trace Events: concepts/trace-logging.md
     - Wave A Base Model: concepts/wave-a-model.md
     - ADRs: adr/README.md
+  - Learner Components:
+    - Overview: components/learner-components.md
   - Node Registry:
     - All Nodes: nodes/index.md
     - vision/classification.cifar10: nodes/vision/classification.cifar10.md

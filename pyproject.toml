@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["adapters", "core", "curriculumkit", "sdk"]
+packages = ["adapters", "components", "core", "curriculumkit", "sdk"]
 
 [project.scripts]
 curriculumkit-sdk = "sdk.cli:main"

@@ -26,6 +26,7 @@
 | [quantity.compare_counts.v1](quantity/compare_counts.v1.md) | 1.0.0 | quantity | classification | 0.25 |
 | [quantity.estimate_count.v1](quantity/estimate_count.v1.md) | 1.0.0 | quantity | classification | 0.3 |
 | [quantity.magnitude_estimation.v1](quantity/magnitude_estimation.v1.md) | 1.0.0 | quantity | classification | 0.4 |
+| [quantity.mode_context_routing.v1](quantity/mode_context_routing.v1.md) | 1.0.0 | quantity | classification | 0.2 |
 | [quantity.ordinal_vs_cardinal.v1](quantity/ordinal_vs_cardinal.v1.md) | 1.0.0 | quantity | classification | 0.45 |
 | [quantity.proportion.v1](quantity/proportion.v1.md) | 1.0.0 | quantity | classification | 0.4 |
 | [quantity.subitizing.v1](quantity/subitizing.v1.md) | 1.0.0 | quantity | classification | 0.3 |
