@@ -1370,6 +1370,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/quantity/compare_counts.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    quantity/compare_counts.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/temporal/periodicity_detection.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    temporal/periodicity_detection.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/analogy/copycat.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analogy/copycat.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1732,7 +1816,7 @@ signature open for <code>environment</code> and <code>cohort</code> execution ty
 let the engine instantiate the model before loading the saved checkpoint.</p>
 <h2 id="decision">Decision</h2>
 <p><code>model=</code> accepts either a model instance or a callable factory. Model instances
-keep existing behavior. Callable factories are invoked lazily at the first stage
+keep existing behaviour. Callable factories are invoked lazily at the first stage
 that needs a model, and the returned instance is reused for all stages in the
 current single-model engine.</p>
 <p>The factory contract is intentionally simple: <code>Callable[[], model]</code>. It is not

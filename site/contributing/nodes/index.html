@@ -11,7 +11,7 @@
       
       
       
-        <link rel="prev" href="../../nodes/vision/handwriting.fashion/">
+        <link rel="prev" href="../../nodes/analogy/copycat.v1/">
       
       
         <link rel="next" href="../sdk-cli/">
@@ -1376,6 +1376,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/quantity/compare_counts.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    quantity/compare_counts.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/temporal/periodicity_detection.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    temporal/periodicity_detection.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/analogy/copycat.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analogy/copycat.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1922,11 +2006,16 @@ and <code>--force</code>. See <a href="../sdk-cli/">SDK CLI</a> for the full com
 <p><code>dataset_adapter</code> must already be registered, or you must add an adapter.
 <code>input_schema</code> must match the tensors returned by the adapter. <code>evaluation</code>
 defines the metric and stage threshold.</p>
+<p>For external datasets, <code>dataset_source</code> must point to the upstream dataset page
+or dataset card. For procedural nodes generated inside curriculumkit, use an
+internal source such as <code>urn:curriculumkit:synthetic:your_generator</code>. Do not use
+the curriculumkit repository URL as a placeholder for generated data.</p>
 <h2 id="validate-the-spec">Validate The Spec</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curriculumkit-sdk<span class="w"> </span>validate<span class="w"> </span>nodes/vision/your.node.json
 </code></pre></div>
-<p>Validation checks the JSON schema, registered adapter, and dataset source URL
-reachability when the network is available.</p>
+<p>Validation checks the JSON schema, registered adapter, and dataset source. HTTP
+sources are checked for reachability when the network is available; internal
+<code>urn:curriculumkit:...</code> sources are validated as local provenance identifiers.</p>
 <h2 id="check-the-adapter">Check The Adapter</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curriculumkit-sdk<span class="w"> </span>check-adapter<span class="w"> </span>nodes/vision/your.node.json<span class="w"> </span>--samples<span class="w"> </span><span class="m">5</span>
 </code></pre></div>
@@ -1947,7 +2036,7 @@ does not download external datasets.</p>
 </code></pre></div>
 <h2 id="open-a-pull-request">Open A Pull Request</h2>
 <p>Include the node spec, tests, and generated docs if the node registry changed.
-Mention any new dataset license or adapter behavior in the PR description.</p>
+Mention any new dataset license or adapter behaviour in the PR description.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="../adapters/">Writing an adapter</a></li>
