@@ -1,19 +1,26 @@
 # Getting Started
 
-This page is a complete first run. It installs curriculumkit, defines a small
-CNN, trains it on MNIST, carries the same weights into Fashion-MNIST, then adds
-an interleaved practice stage.
+This page is a complete first run from a local clone. It installs
+curriculumkit in editable mode, defines a small CNN, trains it on MNIST,
+carries the same weights into Fashion-MNIST, then adds an interleaved practice
+stage.
 
 ## Install
 
+Use this if you want to run/import curriculumkit
+
 ```bash
-pip install curriculumkit torch torchvision
+git clone https://github.com/flipflop4/curriculumkit.git
+cd curriculumkit
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
 ```
 
-For local development from a checkout:
+For local development - including tests, linting and docs tooling - install the development extras:
 
 ```bash
-pip install -e . torch torchvision
+python -m pip install -e ".[dev]"
 ```
 
 The examples below download MNIST and Fashion-MNIST through `torchvision` on
