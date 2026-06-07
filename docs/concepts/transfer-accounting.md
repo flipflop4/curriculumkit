@@ -227,10 +227,50 @@ the curriculum-content claim has not cleared its third confound — what
 you measured was warmup, not transfer.
 
 The three-regime table above should therefore be read with this caveat:
-the analogy "positive transfer" cell, once the unrelated-scaffold control
-is added, is best described as *warmup-class positive*, not
-*content-driven positive*. The protocol can in principle separate them;
-on this battery, no pair has cleared the higher bar yet.
+the analogy `copycat` "positive transfer" cell, once the
+unrelated-scaffold control is added, is best described as *warmup-class
+positive*, not *content-driven positive*.
+
+The same content ablation applied to two other analogy targets exposes
+the rest of the picture (target `analogy.scan.v1`, threshold 0.6):
+
+| `hidden_dim` | `cold_double` | analogy scaffold | quantity scaffold | memory scaffold |
+|--------------|---------------|------------------|-------------------|-----------------|
+| 96  | 0.884 | **0.965** (+0.081) | 0.925 (+0.041) | 0.924 (+0.040) |
+| 384 | 0.973 | 0.987 | 0.993 | 0.993 (ceiling) |
+
+`scan` at hd=96 is the only cell on this battery where the *related*
+scaffold meaningfully beats the unrelated-warmup controls — by about
+0.04 on top of the +0.04 warmup baseline (~3 σ at three seeds). That is
+what content-driven positive transfer looks like under all three
+confounds. At hd=384 every condition approaches ceiling and the
+distinction disappears (the headroom takeaway, again).
+
+The third target, `analogy.raven.v1` (threshold 0.55), is uninformative
+in the opposite direction: every condition sits at 0.28 – 0.42, none
+crosses threshold at the budget, and the scaffolded conditions do not
+beat `cold_double` at hd=384 — they may even cost slightly. A target the
+learner cannot fit at all under any condition cannot demonstrate
+transfer; raise capacity or compute (or pick an easier target) before
+running the protocol.
+
+## The full regime ladder
+
+The same protocol, applied across the synthetic battery, distinguishes
+five outcomes:
+
+| Regime | Example pair | Compute-matched gap | Unrelated-scaffold control |
+|--------|--------------|---------------------|----------------------------|
+| Cold-saturated | memory.delayed_recall → memory.nback | 0.000 (ceiling) | n/a |
+| Cold-bottomed | analogy.raven (any scaffold) | ≤ 0 | n/a |
+| Neutral | temporal.* → next_event_prediction; causal.* → intervention | within ±0.02 | tied with related |
+| Residual cost | quantity ladder → ordinal_vs_cardinal | −0.067 | n/a |
+| Warmup-class positive | analogy.induction_rule → analogy.copycat | +0.095 | tied with unrelated |
+| Content-driven positive | analogy.induction_rule → analogy.scan @ hd=96 | +0.081 | **+0.041 over unrelated** |
+
+Only the last row clears every confound on this battery. Any transfer
+claim that has not been tested against compute, capacity, *and*
+unrelated-scaffold content controls cannot place itself in the right row.
 
 ## Practical protocol
 
