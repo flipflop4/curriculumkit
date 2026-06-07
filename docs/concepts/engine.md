@@ -42,6 +42,29 @@ Pass `state=` when a run should carry a versioned `TrainingState` object. If
 you omit it, the engine creates one and persists it under
 `<checkpoint_root>/<run_id>/state/state.json`.
 
+## Heterogeneous stages
+
+A sequential curriculum can contain nodes with different input shapes and
+target class counts. If the model implements `bind_stage(node_spec)`, the
+built-in trainer and evaluator use the returned `StageBinding` for that stage.
+This lets one model keep shared state while swapping per-node input adapters,
+heads, losses, or prediction logic.
+
+```python
+class MultiStageModel(torch.nn.Module):
+    def bind_stage(self, node_spec):
+        return curriculum.StageBinding(
+            prepare_batch=prepare_batch,
+            forward=forward_for_this_node,
+            optimizer_parameters=self.parameters,
+        )
+```
+
+Models without `bind_stage` keep the original fallback:
+`model(batch["observation"])` plus `CrossEntropyLoss`.
+
+See [Stage binding](stage-binding.md) for the full contract and an example.
+
 ## Model factories
 
 `model=` accepts either a model instance or a callable factory that returns one:
@@ -118,6 +141,7 @@ Runs write a structured JSONL trace by default and can be resumed with
 ## See also
 
 - [Progression and thresholds](progression.md)
+- [Stage binding](stage-binding.md)
 - [Callbacks](callback.md)
 - [Memory and cleanup](memory-and-cleanup.md)
 - [Trace logging](trace-logging.md)

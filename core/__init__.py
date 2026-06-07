@@ -26,6 +26,7 @@ from core.introspection import (
 from core.mix import mix
 from core.scheduler import InterleaveStage, SpiralStage, interleave, spiral
 from core.stage import StageResult
+from core.stage_binding import StageBinding, SupportsStageBinding
 from core.training_state import StateVersionError, TrainingState
 
 _engine = CurriculumEngine()
@@ -45,6 +46,7 @@ __all__ = [
     "NodeExecutionTypeNotImplementedError",
     "SpiralStage",
     "StageResult",
+    "StageBinding",
     "StateVersionError",
     "SupportsConfidence",
     "SupportsExpertTrace",
@@ -52,6 +54,7 @@ __all__ = [
     "SupportsMemoryWrite",
     "SupportsRoutingTrace",
     "SupportsSurprise",
+    "SupportsStageBinding",
     "TrainingState",
     "capabilities",
     "evaluate_routing_entropy",

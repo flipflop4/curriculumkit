@@ -7,6 +7,13 @@ from time import perf_counter
 from typing import Callable
 
 from core.exceptions import CurriculumConfigError
+from core.stage_binding import (
+    StageBinding,
+    binding_module,
+    forward_bound,
+    prepare_bound_batch,
+    predict_bound,
+)
 
 
 REGRESSION_METRICS = frozenset({"mse", "mae"})
@@ -737,8 +744,9 @@ def _filter_kwargs(fn: Callable, kwargs: dict) -> dict:
 
 
 class Evaluator:
-    def __init__(self, node_spec: dict):
+    def __init__(self, node_spec: dict, binding: StageBinding | None = None):
         self.node_spec = node_spec
+        self.binding = binding
 
     def evaluate(
         self,
@@ -761,7 +769,11 @@ class Evaluator:
         needs_pre_registration = metric == "pre_registration_score"
 
         started = perf_counter()
-        model.eval()
+        eval_module = binding_module(model, self.binding)
+        if eval_module is not model and hasattr(model, "eval"):
+            model.eval()
+        if hasattr(eval_module, "eval"):
+            eval_module.eval()
         predictions: list = []
         targets: list = []
         metadatas: list = []
@@ -774,12 +786,11 @@ class Evaluator:
         with torch.no_grad():
             for batch in dataloader:
                 try:
-                    model_device = next(model.parameters()).device
-                except StopIteration:
+                    model_device = next(eval_module.parameters()).device
+                except (AttributeError, StopIteration):
                     model_device = None
-                observation = batch["observation"]
-                if model_device is not None:
-                    observation = observation.to(model_device)
+                prepared_batch = prepare_bound_batch(self.binding, batch, model_device)
+                observation = prepared_batch["observation"]
 
                 if needs_streaming:
                     batch_predictions, batch_exit_steps, output = _streaming_batch(
@@ -792,13 +803,16 @@ class Evaluator:
                         commitments.extend(
                             _to_list(_pre_register_batch(model, observation))
                         )
-                    output = model(observation)
+                    output = forward_bound(model, self.binding, prepared_batch)
                     if is_regression:
                         batch_predictions = output
-                    elif hasattr(output, "ndim") and output.ndim > 1:
-                        batch_predictions = output.argmax(dim=1)
                     else:
-                        batch_predictions = output
+                        batch_predictions = predict_bound(
+                            model,
+                            self.binding,
+                            prepared_batch,
+                            output,
+                        )
 
                 raw_outputs.extend(_to_list(output))
                 if metric == "budget_request_score":
@@ -807,7 +821,7 @@ class Evaluator:
                     self_corrections.extend(list(model.self_correction_trace()))
 
                 predictions.extend(_to_list(batch_predictions))
-                targets.extend(_to_list(batch["target"]))
+                targets.extend(_to_list(prepared_batch["target"]))
                 # ``metadata`` is collated as a list of per-sample dicts (see
                 # adapters.synthetic_adapter._collate_samples). Adapters that
                 # don't supply metadata simply skip this — empty per-sample

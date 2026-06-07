@@ -163,6 +163,31 @@ results = curriculum.run(
 The mixed stage appears as a third stage in the output. Its ID is deterministic
 from the source node IDs, and its threshold is derived from the source nodes.
 
+## Chain Different Shapes
+
+Sequential curricula are not limited to nodes with matching schemas. If your
+model implements `bind_stage(node_spec)`, the built-in trainer can use a
+different adapter/head for each node while keeping the same model object across
+the run:
+
+```python
+class MultiStageModel(torch.nn.Module):
+    def bind_stage(self, node_spec):
+        input_dim = math.prod(node_spec["input_schema"]["shape"])
+        classes = node_spec["target_schema"]["classes"]
+        ...
+        return curriculum.StageBinding(
+            prepare_batch=prepare_batch,
+            forward=forward_for_this_node,
+            optimizer_parameters=self.parameters,
+        )
+```
+
+This is the path for curricula that move from vision tasks into symbolic,
+memory, resource, recovery, or other node families. See
+`examples/heterogeneous_stage_binding.py` for a runnable synthetic example that
+uses no dataset downloads.
+
 ## Next Steps
 
 Read the core concepts when you need to change how a run behaves. Use the node
@@ -172,5 +197,6 @@ publish a new node.
 ## See also
 
 - [Capability nodes](concepts/nodes.md)
+- [Stage binding](concepts/stage-binding.md)
 - [Callbacks](concepts/callback.md)
 - [Node registry](nodes/index.md)

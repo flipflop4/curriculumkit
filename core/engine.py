@@ -33,6 +33,15 @@ from core.mix import MixDataset, MixNode, collate_mixed_samples
 from core.node_loader import load_node, split_version_pin
 from core.scheduler import StageScheduler
 from core.stage import StageResult
+from core.stage_binding import (
+    StageBinding,
+    binding_module,
+    binding_parameters,
+    forward_bound,
+    loss_bound,
+    prepare_bound_batch,
+    resolve_stage_binding,
+)
 from core.trace import TraceWriter, read_trace, summarise_trace
 from core.trace_events import (
     emit_capability_check,
@@ -218,6 +227,7 @@ class CurriculumEngine:
                     _check_execution_type(node, node_id, model_or_factory)
                     model = ensure_model()
                     _check_introspection_requirements(node, node_id, model, trace)
+                    binding = resolve_stage_binding(model, node)
                     train_loader, val_loader, stage_adapters = self._build_stage_dataloaders(
                         stage_ref,
                         node,
@@ -234,6 +244,7 @@ class CurriculumEngine:
                     run_adapters.extend(stage_adapters)
                     stage_trainer = trainer if trainer is not None else _DefaultTrainer(
                         model,
+                        binding=binding,
                         lr=lr,
                         weight_decay=weight_decay,
                         optimizer_factory=optimizer_factory,
@@ -246,7 +257,7 @@ class CurriculumEngine:
                     node_for_eval = dict(node)
                     node_for_eval["evaluation"] = dict(node["evaluation"])
                     node_for_eval["evaluation"]["threshold"] = threshold
-                    evaluator = Evaluator(node_for_eval)
+                    evaluator = Evaluator(node_for_eval, binding=binding)
                     if trace is not None:
                         trace.start_stage(stage_index, node_id, node["version"])
                     best_score: float | None = None
@@ -313,9 +324,12 @@ class CurriculumEngine:
                             )
                             if next_model is not model:
                                 model = next_model
+                                binding = resolve_stage_binding(model, node)
+                                evaluator = Evaluator(node_for_eval, binding=binding)
                                 if trainer is None:
                                     stage_trainer = _DefaultTrainer(
                                         model,
+                                        binding=binding,
                                         lr=lr,
                                         weight_decay=weight_decay,
                                         optimizer_factory=optimizer_factory,
@@ -848,6 +862,7 @@ class _DefaultTrainer:
     def __init__(
         self,
         model,
+        binding: StageBinding | None = None,
         lr: float = 1e-3,
         weight_decay: float = 0.0,
         optimizer_factory: Callable | None = None,
@@ -857,14 +872,21 @@ class _DefaultTrainer:
     ):
         import torch
 
+        self.binding = binding
         self.device = torch.device(device) if device is not None else torch.device(
             "cuda" if torch.cuda.is_available() else "cpu"
         )
-        model.to(self.device)
+        self.module = binding_module(model, binding)
+        if hasattr(self.module, "to"):
+            self.module.to(self.device)
         self.optimizer = (
-            optimizer_factory(model.parameters())
+            optimizer_factory(binding_parameters(model, binding))
             if optimizer_factory is not None
-            else torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+            else torch.optim.Adam(
+                binding_parameters(model, binding),
+                lr=lr,
+                weight_decay=weight_decay,
+            )
         )
         self.criterion = loss_fn if loss_fn is not None else torch.nn.CrossEntropyLoss()
         self.scheduler = (
@@ -874,14 +896,24 @@ class _DefaultTrainer:
         )
 
     def __call__(self, model, dataloader, epoch: int) -> float:
-        model.train()
+        if self.module is not model and hasattr(model, "train"):
+            model.train()
+        if hasattr(self.module, "train"):
+            self.module.train()
         total_loss = 0.0
         for batch in dataloader:
-            obs = batch["observation"].to(self.device)
-            targets = batch["target"].to(self.device)
+            prepared_batch = prepare_bound_batch(self.binding, batch, self.device)
+            targets = prepared_batch["target"]
             self.optimizer.zero_grad()
-            output = model(obs)
-            loss = self.criterion(output, targets)
+            output = forward_bound(model, self.binding, prepared_batch)
+            loss = loss_bound(
+                model,
+                self.binding,
+                output,
+                targets,
+                prepared_batch,
+                self.criterion,
+            )
             loss.backward()
             self.optimizer.step()
             total_loss += loss.item()
