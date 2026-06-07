@@ -165,6 +165,20 @@ curriculum. Conversely, a negative-transfer claim that vanishes under
 those controls was a budget claim too, and the curriculum may have been
 mildly costly all along — visible only once both confounds are removed.
 
+## Reproduce locally
+
+A small runnable backing for the protocol lives at
+`examples/transfer_accounting_demo.py`. It uses the temporal pair above
+plus a tiny shared-trunk MLP, runs the four cells (`cold`, `cold_double`,
+`scaffold`, `scaffold_double_target`), and prints both the naive and
+compute-matched gaps so the size of the budget confound is visible at a
+glance::
+
+    .venv/bin/python examples/transfer_accounting_demo.py --device cpu --seeds 2
+
+Pass `--seeds 5 --epochs 4` for tighter spreads at the cost of a few
+extra minutes.
+
 ## See also
 
 - [Curriculum Engine](engine.md) — how `curriculum.run` orchestrates stages.
