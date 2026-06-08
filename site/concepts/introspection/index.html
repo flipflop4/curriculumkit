@@ -303,6 +303,26 @@
     
     
       <li class="md-tabs__item">
+        <a href="../../components/learner-components/" class="md-tabs__link">
+          
+  
+  
+  Learner Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../../nodes/" class="md-tabs__link">
           
   
@@ -589,6 +609,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../stage-binding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage Binding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../execution-types/" class="md-nav__link">
         
   
@@ -692,6 +740,17 @@
     <span class="md-ellipsis">
       
         Stage Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metric-specific-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metric-specific hooks
       
     </span>
   </a>
@@ -929,6 +988,34 @@
     
   
     module.mix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transfer-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transfer Accounting
   
 
     
@@ -1207,6 +1294,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#metric-specific-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metric-specific hooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1405,7 +1503,7 @@
   <span class="md-ellipsis">
     
   
-    Node Registry
+    Learner Components
   
 
     
@@ -1418,6 +1516,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learner Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/learner-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1652,10 +1839,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
             
   
   
@@ -1673,8 +1860,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1934,6 +2121,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#metric-specific-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metric-specific hooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2047,6 +2245,13 @@ satisfies:</p>
 <code>MissingCapabilityError</code> and records the present and missing sets in the trace.
 The engine does not silently substitute a default implementation because that
 would make developmental traces untrustworthy.</p>
+<h2 id="metric-specific-hooks">Metric-specific hooks</h2>
+<p>Some advanced metrics use narrower hooks without adding them to
+<code>introspection_required</code>. Examples are <code>stream_prefix(prefix_observation)</code> for
+early-exit scoring, <code>self_correction_trace()</code> for correction-marker scoring,
+and <code>pre_register(commit_observation)</code> for pre-registration scoring. These are
+metric contracts: the evaluator raises <code>CurriculumConfigError</code> if a selected
+metric needs a hook the model does not provide.</p>
 <h2 id="boundaries">Boundaries</h2>
 <p>These contracts do not implement memory, routing, expert spawning, or world
 models. They only define the method surface advanced nodes can depend on.

@@ -704,8 +704,8 @@ def _check_execution_type(
         raise NodeExecutionTypeNotImplementedError(
             f"Stage {node_id} uses node_execution_type '{execution_type}', but "
             "no concrete execution adapter is registered yet. This is a Wave 0 "
-            "stub; see TASKS/36-environment-cohort-execution-types.md for the "
-            "environment/cohort roadmap."
+            "stub; see docs/concepts/execution-types.md for the public "
+            "execution-type contract."
         )
 
 

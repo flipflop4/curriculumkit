@@ -10,10 +10,10 @@ Wave 0 shipped the curriculum/model boundary as a set of optional Python
 `Protocol`s. Wave A needs a concrete model that satisfies those protocols so
 the developmental probes (Tasks 41–44) have something real to measure.
 
-The architecture decisions were made in `PLANNING/wave_a_architecture.md`.
-This ADR records the implementation-level decisions that diverge from a
-vanilla transformer baseline, so future contributors understand *why* each
-component is present and what would break if it were removed.
+The architecture decisions were made during Wave A design review. This ADR
+records the implementation-level decisions that diverge from a vanilla
+transformer baseline, so future contributors understand *why* each component
+is present and what would break if it were removed.
 
 ## Decision
 
@@ -66,10 +66,9 @@ The Wave A base model is a five-component synthesis:
 - **Use the `mamba_ssm` CUDA package as a dependency** — deferred to Phase 2.
   The from-scratch SSM is slower per-step but correct, and removes a fragile
   CUDA dependency from the Phase 1 development loop.
-- **Entropy-driven BLT patcher** — deferred per `wave_a_architecture.md` §Q2.
-  The fixed 4-byte patcher isolates whether early loss problems come from
-  the patcher or the core; the entropy patcher is the next step once the
-  base curve is clean.
+- **Entropy-driven BLT patcher** — deferred. The fixed 4-byte patcher isolates
+  whether early loss problems come from the patcher or the core; the entropy
+  patcher is the next step once the base curve is clean.
 
 ## Notes
 

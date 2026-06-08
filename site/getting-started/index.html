@@ -303,6 +303,26 @@
     
     
       <li class="md-tabs__item">
+        <a href="../components/learner-components/" class="md-tabs__link">
+          
+  
+  
+  Learner Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../nodes/" class="md-tabs__link">
           
   
@@ -578,6 +598,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chain-different-shapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chain Different Shapes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -704,6 +735,34 @@
     
   
     Curriculum Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stage-binding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage Binding
   
 
     
@@ -984,6 +1043,34 @@
     
   
     module.mix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/transfer-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transfer Accounting
   
 
     
@@ -1377,7 +1464,7 @@
   <span class="md-ellipsis">
     
   
-    Node Registry
+    Learner Components
   
 
     
@@ -1390,6 +1477,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learner Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/learner-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1624,10 +1800,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
             
   
   
@@ -1645,8 +1821,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1950,6 +2126,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chain-different-shapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chain Different Shapes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1992,14 +2179,20 @@
 
 
 <h1 id="getting-started">Getting Started</h1>
-<p>This page is a complete first run. It installs curriculumkit, defines a small
-CNN, trains it on MNIST, carries the same weights into Fashion-MNIST, then adds
-an interleaved practice stage.</p>
+<p>This page is a complete first run from a local clone. It installs
+curriculumkit in editable mode, defines a small CNN, trains it on MNIST,
+carries the same weights into Fashion-MNIST, then adds an interleaved practice
+stage.</p>
 <h2 id="install">Install</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>curriculumkit<span class="w"> </span>torch<span class="w"> </span>torchvision
+<p>Use this if you want to run/import curriculumkit</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/flipflop4/curriculumkit.git
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>curriculumkit
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
-<p>For local development from a checkout:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span>torch<span class="w"> </span>torchvision
+<p>For local development - including tests, linting and docs tooling - install the development extras:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[dev]&quot;</span>
 </code></pre></div>
 <p>The examples below download MNIST and Fashion-MNIST through <code>torchvision</code> on
 first use.</p>
@@ -2121,6 +2314,26 @@ target schema.</p>
 </code></pre></div>
 <p>The mixed stage appears as a third stage in the output. Its ID is deterministic
 from the source node IDs, and its threshold is derived from the source nodes.</p>
+<h2 id="chain-different-shapes">Chain Different Shapes</h2>
+<p>Sequential curricula are not limited to nodes with matching schemas. If your
+model implements <code>bind_stage(node_spec)</code>, the built-in trainer can use a
+different adapter/head for each node while keeping the same model object across
+the run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">MultiStageModel</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">bind_stage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node_spec</span><span class="p">):</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>        <span class="n">input_dim</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">node_spec</span><span class="p">[</span><span class="s2">&quot;input_schema&quot;</span><span class="p">][</span><span class="s2">&quot;shape&quot;</span><span class="p">])</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>        <span class="n">classes</span> <span class="o">=</span> <span class="n">node_spec</span><span class="p">[</span><span class="s2">&quot;target_schema&quot;</span><span class="p">][</span><span class="s2">&quot;classes&quot;</span><span class="p">]</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>        <span class="o">...</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="k">return</span> <span class="n">curriculum</span><span class="o">.</span><span class="n">StageBinding</span><span class="p">(</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>            <span class="n">prepare_batch</span><span class="o">=</span><span class="n">prepare_batch</span><span class="p">,</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>            <span class="n">forward</span><span class="o">=</span><span class="n">forward_for_this_node</span><span class="p">,</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>            <span class="n">optimizer_parameters</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>        <span class="p">)</span>
+</code></pre></div>
+<p>This is the path for curricula that move from vision tasks into symbolic,
+memory, resource, recovery, or other node families. See
+<code>examples/heterogeneous_stage_binding.py</code> for a runnable synthetic example that
+uses no dataset downloads.</p>
 <h2 id="next-steps">Next Steps</h2>
 <p>Read the core concepts when you need to change how a run behaves. Use the node
 registry to see the shipped nodes. Use the contributing guide when you want to
@@ -2128,6 +2341,7 @@ publish a new node.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="../concepts/nodes/">Capability nodes</a></li>
+<li><a href="../concepts/stage-binding/">Stage binding</a></li>
 <li><a href="../concepts/callback/">Callbacks</a></li>
 <li><a href="../nodes/">Node registry</a></li>
 </ul>

@@ -56,7 +56,7 @@ The Wave 0 substrate is split into narrow contracts:
 Wave 0 is now complete. Wave A is intentionally blocked on human architecture
 input.
 
-Copied from `PLANNING/developmental_curriculum_synthesis.md` section 7:
+The following wave outline is retained as design context:
 
 > Folding both docs together, here is the order I would commit to. The waves match the review's lettering so the cross-reference stays clean.
 >

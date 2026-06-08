@@ -17,7 +17,7 @@ class WaveAConfig:
     """Topology configuration for the Wave A base model.
 
     The structural arrangement is fixed across scales; only dimensions change.
-    See PLANNING/wave_a_architecture.md §Q1-Q4 for the source of truth.
+    See docs/adr/007-wave-a-model-architecture.md for the architecture record.
     """
 
     scale: ModelScale = ModelScale.TINY

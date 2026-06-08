@@ -13,8 +13,8 @@ class EnvironmentAdapter(BaseAdapter):
 
     _MESSAGE = (
         "Environment-execution nodes are not yet implemented. This is a Wave 0 "
-        "stub. See TASKS/36-environment-cohort-execution-types.md and "
-        "PLANNING/developmental_curriculum_synthesis.md for the roadmap."
+        "stub. See docs/concepts/execution-types.md for the public "
+        "execution-type contract."
     )
 
     def get_dataset(self, split: str):

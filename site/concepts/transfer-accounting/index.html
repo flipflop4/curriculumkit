@@ -1,0 +1,2927 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Curriculum engine for machine intelligence">
+      
+      
+      
+      
+        <link rel="prev" href="../mix/">
+      
+      
+        <link rel="next" href="../transforms/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Transfer Accounting - curriculumkit</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#transfer-accounting" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="curriculumkit" class="md-header__button md-logo" aria-label="curriculumkit" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            curriculumkit
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Transfer Accounting
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/flipflop4/curriculumkit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    flipflop4/curriculumkit
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../nodes/" class="md-tabs__link">
+          
+  
+  
+  Core Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../developmental-harness/" class="md-tabs__link">
+          
+  
+  
+  Developmental Harness
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../components/learner-components/" class="md-tabs__link">
+          
+  
+  
+  Learner Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../nodes/" class="md-tabs__link">
+          
+  
+  
+  Node Registry
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/nodes/" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../vision/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Vision
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="curriculumkit" class="md-nav__button md-logo" aria-label="curriculumkit" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    curriculumkit
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/flipflop4/curriculumkit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    flipflop4/curriculumkit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Core Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability Nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curriculum Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stage-binding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage Binding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../execution-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introspection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introspection Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progression & Thresholds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../curriculum-phases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curriculum Phases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../callback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Callback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../consolidation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consolidation Callbacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../memory-and-cleanup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory and Cleanup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../training-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training State
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trace-logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    module.mix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transfer Accounting
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transfer Accounting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#two-confounds-you-must-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two confounds you must control
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two confounds you must control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-target-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Target compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-learner-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Learner capacity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-quantity-scaffolds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example: quantity scaffolds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-target-check-is-the-cost-task-specific" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-target check: is the cost task-specific?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detecting-positive-transfer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detecting positive transfer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#third-confound-scaffold-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Third confound: scaffold content
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Third confound: scaffold content">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replication-attempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replication attempt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-full-regime-ladder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The full regime ladder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practical-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Practical protocol
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproduce-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce locally
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developmental Harness
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developmental Harness
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developmental-harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introspection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introspection Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../training-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training State
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../execution-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trace-logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave-a-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wave A Base Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learner Components
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learner Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/learner-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Node Registry
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All Nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/vision/classification.cifar10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vision/classification.cifar10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/vision/handwriting.mnist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vision/handwriting.mnist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/vision/handwriting.fashion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vision/handwriting.fashion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/quantity/compare_counts.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    quantity/compare_counts.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/temporal/periodicity_detection.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    temporal/periodicity_detection.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/analogy/copycat.v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analogy/copycat.v1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing a Node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/sdk-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SDK CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/dataset-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset-Backed Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing an Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/cla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLA & Licensing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#two-confounds-you-must-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two confounds you must control
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two confounds you must control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-target-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Target compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-learner-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Learner capacity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-quantity-scaffolds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example: quantity scaffolds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-target-check-is-the-cost-task-specific" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-target check: is the cost task-specific?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detecting-positive-transfer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detecting positive transfer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#third-confound-scaffold-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Third confound: scaffold content
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Third confound: scaffold content">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replication-attempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replication attempt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-full-regime-ladder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The full regime ladder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practical-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Practical protocol
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproduce-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce locally
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="transfer-accounting">Transfer accounting</h1>
+<p>Curriculum experiments routinely compare a <em>scaffolded</em> run (one or more
+upstream stages followed by a target) against a <em>cold</em> run (target only).
+The natural metric is the score on the target after each run.</p>
+<p>This page describes two confounds the curriculum layer cannot remove for you
+and the controls that make a transfer claim honest. The empirical anchor is a
+quantity-modality probe run; the reproducible public example is linked below.</p>
+<h2 id="two-confounds-you-must-control">Two confounds you must control</h2>
+<h3 id="1-target-compute">1. Target compute</h3>
+<p>Scaffolded runs spend training cycles on upstream stages before they ever see
+the target. With <code>max_epochs</code> held constant per stage, a <code>[A, B, C, target]</code>
+ladder gives the target one allotment of gradient steps; a <code>[target]</code> run
+gives it the same allotment. They are not compute-matched on <em>the target</em>,
+only on the target <em>budget</em>.</p>
+<p>If the target benefits from additional training — which is almost always true
+when the cold run sits below threshold — then any apparent transfer effect
+mixes "scaffolds helped" with "the target stage finished sooner because the
+scaffold did not consume target compute".</p>
+<p><strong>Control:</strong> report the score for each scaffold condition alongside a
+<strong>compute-matched cold</strong> run. The simplest construction is to repeat the
+target stage so its total epochs equal the scaffolded run's target epochs.
+With <code>curriculumkit.spiral</code> or by listing the target twice you can match the
+target-side compute directly:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">curriculum</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">target</span><span class="p">,</span> <span class="n">target</span><span class="p">],</span> <span class="n">model</span><span class="o">=</span><span class="n">cold_model</span><span class="p">,</span> <span class="n">max_epochs</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># ...vs...</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">curriculum</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="o">*</span><span class="n">scaffolds</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">target</span><span class="p">],</span> <span class="n">model</span><span class="o">=</span><span class="n">scaffolded_model</span><span class="p">,</span> <span class="n">max_epochs</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+<p>If the matched-cold run beats the scaffold, the curriculum has cost you
+target compute. If they tie, the scaffolds were neutral. Only when the
+scaffolded run beats the matched cold does the curriculum carry positive
+transfer signal.</p>
+<h3 id="2-learner-capacity">2. Learner capacity</h3>
+<p>Shared-trunk architectures with too few parameters cannot hold both the
+scaffold's representation and the target's representation. Negative-transfer
+results from a starved trunk are not curriculum signal — they are a model
+specification.</p>
+<p><strong>Control:</strong> sweep the trunk width on the same conditions. If the gap between
+cold and scaffolded shrinks toward zero as the trunk grows, the prior
+"negative transfer" was capacity-bound. The curriculum did not break the
+representation; the representation never had room for both objectives.</p>
+<h2 id="worked-example-quantity-scaffolds">Worked example: quantity scaffolds</h2>
+<p>The runs below use <code>quantity.ordinal_vs_cardinal.v1</code> with a shared-trunk
+quantity learner. Three seeds, four epochs per stage, CUDA.</p>
+<p><strong>Compute control</strong> (<code>hidden_dim=96</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Stages</th>
+<th>Target epochs</th>
+<th>Mean accuracy</th>
+<th>Threshold met (≥ 0.5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cold</code></td>
+<td>target</td>
+<td>4</td>
+<td>0.468</td>
+<td>0/3</td>
+</tr>
+<tr>
+<td><code>cold_double</code></td>
+<td>target × 2</td>
+<td>8</td>
+<td><strong>0.522</strong></td>
+<td><strong>3/3</strong></td>
+</tr>
+<tr>
+<td><code>mode_broad</code></td>
+<td>6 scaffolds + target</td>
+<td>4</td>
+<td>0.313</td>
+<td>0/3</td>
+</tr>
+<tr>
+<td><code>mode_broad_double_target</code></td>
+<td>6 scaffolds + target × 2</td>
+<td>8</td>
+<td>0.492</td>
+<td>2/3</td>
+</tr>
+<tr>
+<td><code>mode_broad_revisit</code></td>
+<td>5 scaffolds + spiral(mode, target, revisits=1)</td>
+<td>8</td>
+<td>0.475</td>
+<td>1/3</td>
+</tr>
+</tbody>
+</table>
+<p>A naive read of <code>cold</code> vs <code>mode_broad</code> says the scaffolds destroy transfer
+(-0.155 absolute, -0.33 relative). The compute-matched read — <code>cold_double</code>
+vs <code>mode_broad_double_target</code> — says the scaffolds cost about 0.03 absolute
+at matched target compute. The curriculum-layer revisit pattern
+(<code>mode_broad_revisit</code>) does not improve over <code>mode_broad_double_target</code>.</p>
+<p><strong>Capacity control</strong> (<code>mode_broad</code>, 4 target epochs):</p>
+<table>
+<thead>
+<tr>
+<th><code>hidden_dim</code></th>
+<th><code>cold</code></th>
+<th><code>mode_broad</code></th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>0.468</td>
+<td>0.313</td>
+<td>0.155</td>
+</tr>
+<tr>
+<td>192</td>
+<td>0.565</td>
+<td>0.426</td>
+<td>0.139</td>
+</tr>
+<tr>
+<td>384</td>
+<td>0.593</td>
+<td>0.561</td>
+<td><strong>0.032</strong></td>
+</tr>
+</tbody>
+</table>
+<p>At <code>hidden_dim=384</code> the <em>unmatched</em> negative-transfer gap is within 1σ of
+zero. The shared trunk had been too small to hold both representations at
+the original width.</p>
+<p><strong>Combined compute + capacity control</strong> (<code>hidden_dim=384</code>, three seeds,
+four epochs per stage):</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Target epochs</th>
+<th>Mean accuracy</th>
+<th>Threshold met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cold</code></td>
+<td>4</td>
+<td>0.593</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td><code>cold_double</code></td>
+<td>8</td>
+<td><strong>0.666</strong></td>
+<td>3/3</td>
+</tr>
+<tr>
+<td><code>mode_broad</code></td>
+<td>4</td>
+<td>0.561</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td><code>mode_broad_double_target</code></td>
+<td>8</td>
+<td>0.599</td>
+<td>3/3</td>
+</tr>
+</tbody>
+</table>
+<p>With both controls active, the scaffolds carry a clean residual cost of
+about 0.067 (≈ 3 σ separation). The cost did not shrink with capacity —
+it became easier to measure once the trunk had room and the comparison was
+fair. The intuition: at the smaller width both runs were trunk-bottlenecked
+and the gap was compressed; at width 384 the cold run can fit the target
+nearly optimally and the scaffolded run carries its scaffold-induced
+initial-condition perturbation through the matched compute budget without
+fully catching up.</p>
+<p>The headline finding for this task pair is therefore not "the scaffolds
+collapse the target" (compute artefact) and not "the scaffolds are
+neutral with capacity" (true only at matched-trunk <em>unmatched</em> compute),
+but: <em>at every honest control point, the scaffold-trained model finishes
+behind a compute-matched cold run.</em></p>
+<h2 id="cross-target-check-is-the-cost-task-specific">Cross-target check: is the cost task-specific?</h2>
+<p>The same controlled comparison on two other synthetic pairs, using three seeds,
+four epochs per stage, and the same shared-trunk learner:</p>
+<p><strong>Memory pair.</strong> <code>scaffold = memory.delayed_recall.v1</code>, target =
+<code>memory.nback.v1</code>. The target trains to ceiling under every condition at
+both widths (0.974 → 1.000), so the test bottoms out. No measurable cost
+<em>or</em> benefit at controlled comparison points.</p>
+<p><strong>Temporal pair.</strong> <code>scaffolds = temporal.periodicity_detection.v1 +
+temporal.tempo_invariance.v1</code>, target = <code>temporal.next_event_prediction.v1</code>.
+The target sits around 0.62 and never saturates, so the test has headroom.</p>
+<table>
+<thead>
+<tr>
+<th><code>hidden_dim</code></th>
+<th><code>cold</code></th>
+<th><code>cold_double</code></th>
+<th><code>scaffold</code></th>
+<th><code>scaffold_double_target</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>0.617</td>
+<td>0.629</td>
+<td>0.617</td>
+<td>0.624</td>
+</tr>
+<tr>
+<td>384</td>
+<td>0.622</td>
+<td>0.615</td>
+<td>0.609</td>
+<td>0.620</td>
+</tr>
+</tbody>
+</table>
+<p>At matched compute and matched capacity the gaps are within 1σ in every
+direction. Under controls, the temporal scaffolds neither help nor hurt
+the target.</p>
+<p>Two takeaways tighten the protocol:</p>
+<ol>
+<li>The quantity result is real but task-specific, not a universal rule.
+   Always run the controls on the new pair before assuming any direction
+   of transfer.</li>
+<li>Pick targets that have <em>headroom</em> under the cold control. A
+   target that trains to ceiling (memory.nback in this setup) makes the
+   transfer test uninformative — neither positive nor negative effects
+   can be measured against a saturated baseline.</li>
+</ol>
+<h2 id="detecting-positive-transfer">Detecting positive transfer</h2>
+<p>The same protocol detects positive transfer where it exists. Tested on the
+analogy family with <code>scaffold = analogy.induction_rule_from_examples.v1</code>:</p>
+<p><strong>Target = <code>analogy.copycat.v1</code></strong> (threshold 0.6):</p>
+<table>
+<thead>
+<tr>
+<th><code>hidden_dim</code></th>
+<th><code>cold</code></th>
+<th><code>cold_double</code></th>
+<th><code>scaffold</code></th>
+<th><code>scaffold_double_target</code></th>
+<th>Matched-cold gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>0.315</td>
+<td>0.547</td>
+<td>0.377</td>
+<td><strong>0.679</strong></td>
+<td><strong>+0.132</strong></td>
+</tr>
+<tr>
+<td>384</td>
+<td>0.595</td>
+<td>0.750</td>
+<td>0.717</td>
+<td><strong>0.845</strong></td>
+<td><strong>+0.095</strong></td>
+</tr>
+</tbody>
+</table>
+<p>At hd=96 the cold-only run never crosses the 0.6 threshold under either
+compute budget (0/3 seeds), while <code>scaffold_double_target</code> crosses it on
+3/3 seeds. The matched-cold gap is roughly 4 σ over three seeds.</p>
+<p><strong>Target = <code>analogy.scan.v1</code></strong> (threshold 0.6):</p>
+<table>
+<thead>
+<tr>
+<th><code>hidden_dim</code></th>
+<th><code>cold</code></th>
+<th><code>cold_double</code></th>
+<th><code>scaffold</code></th>
+<th><code>scaffold_double_target</code></th>
+<th>Matched-cold gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>0.846</td>
+<td>0.884</td>
+<td>0.875</td>
+<td>0.965</td>
+<td>+0.081</td>
+</tr>
+<tr>
+<td>384</td>
+<td>0.870</td>
+<td>0.973</td>
+<td>0.901</td>
+<td>0.987</td>
+<td>+0.014</td>
+</tr>
+</tbody>
+</table>
+<p>Same direction, smaller gap. At hd=384 the cold control approaches
+ceiling, which compresses the measurable improvement (see the headroom
+takeaway above).</p>
+<p><strong>Target = <code>causal.intervention.v1</code></strong> (threshold 0.55, included for
+contrast): neutral at every controlled cell (matched gap within ±0.012),
+even though the cold run only narrowly meets threshold. Conceptually
+plausible curriculum prerequisites are not automatically operational
+ones — they still have to clear the controlled comparison.</p>
+<p>Three transfer regimes show up cleanly under the same protocol:</p>
+<table>
+<thead>
+<tr>
+<th>Regime</th>
+<th>Example</th>
+<th>Compute-matched, capacity-matched gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Residual cost</td>
+<td>quantity scaffolds → ordinal_vs_cardinal</td>
+<td>−0.067</td>
+</tr>
+<tr>
+<td>Neutral</td>
+<td>temporal, causal</td>
+<td>within ±0.02</td>
+</tr>
+<tr>
+<td>Positive transfer</td>
+<td>analogy.induction_rule → analogy.copycat</td>
+<td>+0.095</td>
+</tr>
+</tbody>
+</table>
+<p>The headline is: it is the <em>controlled</em> gap, not the naive one, that
+distinguishes the three regimes — and the same one-line protocol gets you
+to the right column for each pair.</p>
+<h2 id="third-confound-scaffold-content">Third confound: scaffold <em>content</em></h2>
+<p>Compute and capacity controls are necessary but still not sufficient. The
+analogy positive-transfer cell above was framed as "the related scaffold
+helps", but does the <em>content</em> of the scaffold actually matter, or would
+any single pre-training stage of equal compute do the same thing?</p>
+<p>Same target (<code>analogy.copycat.v1</code>), same target compute (<code>× 2</code>), same
+seeds. The only thing that varies is which one upstream stage the model
+sees first:</p>
+<table>
+<thead>
+<tr>
+<th><code>hidden_dim</code></th>
+<th><code>cold_double</code></th>
+<th>analogy scaffold</th>
+<th>quantity scaffold</th>
+<th>memory scaffold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>0.547</td>
+<td>0.679 (+0.132)</td>
+<td>0.640 (+0.093)</td>
+<td>0.631 (+0.084)</td>
+</tr>
+<tr>
+<td>384</td>
+<td>0.750</td>
+<td>0.845 (+0.095)</td>
+<td>0.806 (+0.057)</td>
+<td><strong>0.862 (+0.112)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>(<code>analogy = analogy.induction_rule_from_examples.v1</code>, <code>quantity =
+quantity.subitizing.v1</code>, <code>memory = memory.delayed_recall.v1</code>.)</p>
+<p>All three scaffolds beat the compute-matched cold control by roughly
++0.1, regardless of conceptual relatedness to the target. At hd=384 the
+<em>memory</em> scaffold actually edges out the analogy one. The earlier
+"+0.095 positive transfer for the analogy ladder" reading is not about
+content — it is a generic warmup gain: the shared trunk arrives at the
+hard target with non-random weights, and any single moderately-difficult
+synthetic pre-training stage of equal compute delivers similar lift.</p>
+<p><strong>Control to add to the protocol:</strong> pair each scaffold against a
+matched-budget unrelated-content scaffold (a single stage from a
+different modality, picked for similar input dimensionality and target
+class count). If the related scaffold does not beat the unrelated one,
+the curriculum-content claim has not cleared its third confound — what
+you measured was warmup, not transfer.</p>
+<p>The three-regime table above should therefore be read with this caveat:
+the analogy <code>copycat</code> "positive transfer" cell, once the
+unrelated-scaffold control is added, is best described as <em>warmup-class
+positive</em>, not <em>content-driven positive</em>.</p>
+<p>The same content ablation applied to two other analogy targets exposes
+the rest of the picture (target <code>analogy.scan.v1</code>, threshold 0.6). Tightened
+to seven seeds at hd=96:</p>
+<table>
+<thead>
+<tr>
+<th>condition</th>
+<th>mean</th>
+<th>std</th>
+<th>gap to <code>cold_double</code></th>
+<th>gap to best unrelated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cold_double</code></td>
+<td>0.873</td>
+<td>0.012</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>quantity scaffold</td>
+<td>0.909</td>
+<td>0.025</td>
+<td>+0.036</td>
+<td>—</td>
+</tr>
+<tr>
+<td>memory scaffold</td>
+<td>0.926</td>
+<td>0.006</td>
+<td>+0.053</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>analogy scaffold</strong></td>
+<td><strong>0.949</strong></td>
+<td>0.020</td>
+<td><strong>+0.076</strong></td>
+<td><strong>+0.023</strong> (~3 σ)</td>
+</tr>
+</tbody>
+</table>
+<p>At hd=384 every condition approaches ceiling (<code>cold_double</code> 0.973,
+scaffolds 0.987 – 0.993) and the distinction disappears — the headroom
+takeaway again. The hd=96 row is what content-driven positive transfer
+looks like once it has cleared all three confounds: the related
+analogy scaffold delivers about +0.08 over compute-matched cold, of
+which +0.05 is the generic warmup gain available from any of the three
+scaffolds, and the residual +0.023 is the content gain. The three-seed
+spot estimate of the content gap was twice as large (+0.041) and
+shrank toward the unrelated baseline as the sample grew — typical
+regression. Always plan seed counts knowing the content gap is usually
+the smallest signal in the experiment.</p>
+<p>The third target, <code>analogy.raven.v1</code> (threshold 0.55), is uninformative
+in the opposite direction: every condition sits at 0.28 – 0.42, none
+crosses threshold at the budget, and the scaffolded conditions do not
+beat <code>cold_double</code> at hd=384 — they may even cost slightly. A target the
+learner cannot fit at all under any condition cannot demonstrate
+transfer; raise capacity or compute (or pick an easier target) before
+running the protocol.</p>
+<h3 id="replication-attempt">Replication attempt</h3>
+<p>Re-running the same ablation on
+<code>temporal.polyrhythm.v1</code> with
+<code>temporal.periodicity_detection.v1</code> as the related scaffold (the obvious
+sub-skill candidate) does <em>not</em> reproduce the content effect at either
+width (5 seeds):</p>
+<table>
+<thead>
+<tr>
+<th><code>hidden_dim</code></th>
+<th><code>cold_double</code></th>
+<th>related (periodicity)</th>
+<th>quantity (unrelated)</th>
+<th>memory (unrelated)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>0.914</td>
+<td>0.906</td>
+<td>0.891</td>
+<td>0.913</td>
+</tr>
+<tr>
+<td>384</td>
+<td>0.916</td>
+<td>0.900</td>
+<td>0.912</td>
+<td>0.906</td>
+</tr>
+</tbody>
+</table>
+<p>Every scaffolded condition sits 0 – 0.03 <em>below</em> <code>cold_double</code> at both
+widths, and the related scaffold does not beat the unrelated ones. On
+this battery the scan@hd=96 content effect is currently a sample size
+of one. A protocol that has cleared every confound on one cell still
+needs replication on a second comparable pair before "the curriculum
+content carries the transfer signal" generalises. Treat any content-
+driven positive transfer claim as a <em>task-specific</em> finding until a
+second pair lands.</p>
+<h2 id="the-full-regime-ladder">The full regime ladder</h2>
+<p>The same protocol, applied across the synthetic battery, distinguishes
+five outcomes:</p>
+<table>
+<thead>
+<tr>
+<th>Regime</th>
+<th>Example pair</th>
+<th>Compute-matched gap</th>
+<th>Unrelated-scaffold control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cold-saturated</td>
+<td>memory.delayed_recall → memory.nback</td>
+<td>0.000 (ceiling)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Cold-bottomed</td>
+<td>analogy.raven (any scaffold)</td>
+<td>≤ 0</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Neutral</td>
+<td>temporal.<em> → next_event_prediction; causal.</em> → intervention</td>
+<td>within ±0.02</td>
+<td>tied with related</td>
+</tr>
+<tr>
+<td>Residual cost</td>
+<td>quantity ladder → ordinal_vs_cardinal</td>
+<td>−0.067</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Warmup-class positive</td>
+<td>analogy.induction_rule → analogy.copycat</td>
+<td>+0.095</td>
+<td>tied with unrelated</td>
+</tr>
+<tr>
+<td>Content-driven positive</td>
+<td>analogy.induction_rule → analogy.scan @ hd=96</td>
+<td>+0.076</td>
+<td><strong>+0.023 over best unrelated</strong> (~3 σ, 7 seeds)</td>
+</tr>
+</tbody>
+</table>
+<p>Only the last row clears every confound on this battery. Any transfer
+claim that has not been tested against compute, capacity, <em>and</em>
+unrelated-scaffold content controls cannot place itself in the right row.</p>
+<h2 id="practical-protocol">Practical protocol</h2>
+<p>When you want to claim positive (or negative) transfer for a curriculum
+condition, report at minimum:</p>
+<ol>
+<li>The cold condition at the same target-epoch count as the scaffolded run.</li>
+<li>The scaffolded condition with a matched-cold compute control listed
+   next to it.</li>
+<li>At least one capacity sweep point above the smallest trunk that
+   exhibits the effect.</li>
+<li>Mean and spread across at least three seeds for every reported cell.</li>
+</ol>
+<p>A transfer claim that does not beat its compute-matched cold control and
+does not survive a capacity sweep is a claim about the budget, not the
+curriculum. Conversely, a negative-transfer claim that vanishes under
+those controls was a budget claim too, and the curriculum may have been
+mildly costly all along — visible only once both confounds are removed.</p>
+<h2 id="reproduce-locally">Reproduce locally</h2>
+<p>A small runnable backing for the protocol lives at
+<code>examples/transfer_accounting_demo.py</code>. It uses a tiny shared-trunk MLP
+and prints both the naive and compute-matched gaps so the size of the
+budget confound is visible at a glance. Three pairs ship by default,
+one per regime in the docs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># neutral transfer (temporal pair)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>.venv/bin/python<span class="w"> </span>examples/transfer_accounting_demo.py<span class="w"> </span>--pair<span class="w"> </span>temporal<span class="w"> </span>--device<span class="w"> </span>cpu<span class="w"> </span>--seeds<span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># warmup-class positive (analogy.induction_rule -&gt; analogy.copycat)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>.venv/bin/python<span class="w"> </span>examples/transfer_accounting_demo.py<span class="w"> </span>--pair<span class="w"> </span>analogy_copycat<span class="w"> </span>--device<span class="w"> </span>cpu<span class="w"> </span>--seeds<span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># content-driven positive (analogy.induction_rule -&gt; analogy.scan @ hd=96)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>.venv/bin/python<span class="w"> </span>examples/transfer_accounting_demo.py<span class="w"> </span>--pair<span class="w"> </span>analogy_scan<span class="w"> </span>--device<span class="w"> </span>cpu<span class="w"> </span>--seeds<span class="w"> </span><span class="m">2</span>
+</code></pre></div>
+<p>Add <code>--ablate-content</code> to any of these to also run two unrelated-modality
+scaffolds (<code>memory.delayed_recall</code>, <code>quantity.subitizing</code>) at the same
+compute budget. The output then includes a "Content check" block
+comparing the related scaffold against each unrelated one, which is the
+direct check for the third confound on the page.</p>
+<p>Each invocation finishes in under a minute on CPU at the default budget
+and prints a verdict line (<code>positive transfer</code> / <code>neutral</code> /
+<code>negative (scaffold cost)</code>) for each gap. Pass <code>--seeds 5 --epochs 4</code> for
+tighter spreads at the cost of a few extra minutes.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="../engine/">Curriculum Engine</a> — how <code>curriculum.run</code> orchestrates stages.</li>
+<li><a href="../consolidation/">Consolidation Callbacks</a> — runtime mechanisms (replay,
+  sleep, freeze) that may yet move the needle when the controls hold.</li>
+<li><a href="../mix/">module.mix</a>, <a href="../engine/"><code>spiral</code></a> — curriculum-layer primitives
+  for compute-matched comparisons.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

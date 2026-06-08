@@ -5,8 +5,9 @@ harness. It is a byte-level, recurrent-depth transformer with a fine-grained
 sparse Mixture-of-Experts in the recurrent block, a Mamba-2 SSM stripe, BLT-style
 byte-patch I/O, and a Titans MAG persistent-memory branch.
 
-The architectural decisions and their rationale live in
-`PLANNING/wave_a_architecture.md`. This page documents the implementation.
+The architectural decisions and their rationale are captured in
+[ADR 007](../adr/007-wave-a-model-architecture.md). This page documents the
+implementation.
 
 ## Topology
 
@@ -72,7 +73,7 @@ Wave A handles this by running probes with `memory_writes_enabled=False` for
 reproducible scoring, then optionally running a second pass with writes
 enabled and logging the difference as its own developmental signal.
 
-This is the Q4 resolution from `PLANNING/wave_a_architecture.md`.
+This follows the Wave A design decision to keep probe scoring reproducible.
 
 ## Phase 1 vs Phase 2
 

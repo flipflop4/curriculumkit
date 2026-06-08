@@ -303,6 +303,26 @@
     
     
       <li class="md-tabs__item">
+        <a href="../../components/learner-components/" class="md-tabs__link">
+          
+  
+  
+  Learner Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../../nodes/" class="md-tabs__link">
           
   
@@ -569,6 +589,34 @@
     
   
     Curriculum Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stage-binding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage Binding
   
 
     
@@ -907,6 +955,34 @@
     
   
     module.mix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transfer-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transfer Accounting
   
 
     
@@ -1361,7 +1437,7 @@
   <span class="md-ellipsis">
     
   
-    Node Registry
+    Learner Components
   
 
     
@@ -1374,6 +1450,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learner Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/learner-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1608,10 +1773,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
             
   
   
@@ -1629,8 +1794,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1950,6 +2115,10 @@
 <td><code>stage</code>, <code>required</code>, <code>present</code>, <code>missing</code></td>
 </tr>
 <tr>
+<td><code>self_correction</code></td>
+<td><code>stage</code>, <code>step</code>, <code>sample_id</code>, <code>from_prediction</code>, <code>to_prediction</code>, <code>reason</code></td>
+</tr>
+<tr>
 <td><code>developmental_curve_point</code></td>
 <td><code>stage</code>, <code>checkpoint</code>, <code>metric</code>, <code>value</code>, <code>expected_shape</code></td>
 </tr>
@@ -1958,6 +2127,10 @@
 <p>Use <code>core.trace_events</code> helpers to write developmental rows. Use
 <code>core.trace_analysis.developmental_curve(trace_path, stage, metric)</code> to read
 sorted <code>(checkpoint, value)</code> pairs from <code>developmental_curve_point</code> rows.</p>
+<p>During evaluation the engine attaches <code>_curriculum_trace_writer</code>,
+<code>_curriculum_trace_stage</code>, and <code>_curriculum_trace_step</code> to the model when
+tracing is enabled. Models that implement correction-marker behaviour can use
+those attributes with <code>core.trace_events.emit_self_correction()</code>.</p>
 <p>Disable tracing with <code>trace_dir=False</code>, or write traces elsewhere with
 <code>trace_dir="/path/to/traces"</code>.</p>
 <h2 id="resume">Resume</h2>

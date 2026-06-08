@@ -14,8 +14,8 @@ class CohortAdapter(BaseAdapter):
     _MESSAGE = (
         "Cohort-execution nodes are not yet implemented. This is a Wave 0 "
         "stub. Cohort nodes must declare requires_model_factory: true and "
-        "receive a model factory. See TASKS/36-environment-cohort-execution-types.md "
-        "and PLANNING/developmental_curriculum_synthesis.md for the roadmap."
+        "receive a model factory. See docs/concepts/execution-types.md for "
+        "the public execution-type contract."
     )
 
     def get_dataset(self, split: str):

@@ -1,7 +1,7 @@
 """LeWM (LeWorldModel) — small JEPA-style latent world model.
 
 Wave A uses LeWM as the *frozen* latent encoder against which the development
-model's surprise is normalized. See PLANNING/wave_a_architecture.md §Q3.
+model's surprise is normalized.
 
 This implements the LeWM architecture from arxiv:2603.19312. Phase 1 runs at
 tiny scale (seconds on CPU); Phase 2 runs the same code at wave_a scale on

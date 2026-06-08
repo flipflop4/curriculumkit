@@ -297,6 +297,26 @@
     
     
       <li class="md-tabs__item">
+        <a href="../../components/learner-components/" class="md-tabs__link">
+          
+  
+  
+  Learner Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../../nodes/" class="md-tabs__link">
           
   
@@ -583,6 +603,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../concepts/stage-binding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage Binding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../concepts/execution-types/" class="md-nav__link">
         
   
@@ -843,6 +891,34 @@
     
   
     module.mix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/transfer-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transfer Accounting
   
 
     
@@ -1236,7 +1312,7 @@
   <span class="md-ellipsis">
     
   
-    Node Registry
+    Learner Components
   
 
     
@@ -1249,6 +1325,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learner Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/learner-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1483,10 +1648,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
             
   
   
@@ -1504,8 +1669,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1835,10 +2000,10 @@
 <p>Wave 0 shipped the curriculum/model boundary as a set of optional Python
 <code>Protocol</code>s. Wave A needs a concrete model that satisfies those protocols so
 the developmental probes (Tasks 41–44) have something real to measure.</p>
-<p>The architecture decisions were made in <code>PLANNING/wave_a_architecture.md</code>.
-This ADR records the implementation-level decisions that diverge from a
-vanilla transformer baseline, so future contributors understand <em>why</em> each
-component is present and what would break if it were removed.</p>
+<p>The architecture decisions were made during Wave A design review. This ADR
+records the implementation-level decisions that diverge from a vanilla
+transformer baseline, so future contributors understand <em>why</em> each component
+is present and what would break if it were removed.</p>
 <h2 id="decision">Decision</h2>
 <p>The Wave A base model is a five-component synthesis:</p>
 <ol>
@@ -1889,10 +2054,9 @@ component is present and what would break if it were removed.</p>
 <li><strong>Use the <code>mamba_ssm</code> CUDA package as a dependency</strong> — deferred to Phase 2.
   The from-scratch SSM is slower per-step but correct, and removes a fragile
   CUDA dependency from the Phase 1 development loop.</li>
-<li><strong>Entropy-driven BLT patcher</strong> — deferred per <code>wave_a_architecture.md</code> §Q2.
-  The fixed 4-byte patcher isolates whether early loss problems come from
-  the patcher or the core; the entropy patcher is the next step once the
-  base curve is clean.</li>
+<li><strong>Entropy-driven BLT patcher</strong> — deferred. The fixed 4-byte patcher isolates
+  whether early loss problems come from the patcher or the core; the entropy
+  patcher is the next step once the base curve is clean.</li>
 </ul>
 <h2 id="notes">Notes</h2>
 <p>The Phase 1 implementation does no kernel fusion. Forward-pass walltime at

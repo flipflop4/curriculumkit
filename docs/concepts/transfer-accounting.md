@@ -6,7 +6,7 @@ The natural metric is the score on the target after each run.
 
 This page describes two confounds the curriculum layer cannot remove for you
 and the controls that make a transfer claim honest. The empirical anchor is a
-quantity-modality probe run from `my_experiments/` — the details are below.
+quantity-modality probe run; the reproducible public example is linked below.
 
 ## Two confounds you must control
 
@@ -54,11 +54,8 @@ representation; the representation never had room for both objectives.
 
 ## Worked example: quantity scaffolds
 
-The runs below come from `my_experiments/quantity_consolidation_bridge.py`
-and `my_experiments/quantity_capacity_scan.py`, both on
-`quantity.ordinal_vs_cardinal.v1`. The model is the shared-trunk
-`DenseQuantityModel` from `my_experiments/quantity_architecture_probe.py`.
-Three seeds, four epochs per stage, CUDA.
+The runs below use `quantity.ordinal_vs_cardinal.v1` with a shared-trunk
+quantity learner. Three seeds, four epochs per stage, CUDA.
 
 **Compute control** (`hidden_dim=96`):
 
@@ -115,9 +112,8 @@ behind a compute-matched cold run.*
 
 ## Cross-target check: is the cost task-specific?
 
-The same controlled comparison on two other synthetic pairs
-(`my_experiments/cross_target_transfer_probe.py`, three seeds, four epochs
-per stage, `DenseQuantityModel`):
+The same controlled comparison on two other synthetic pairs, using three seeds,
+four epochs per stage, and the same shared-trunk learner:
 
 **Memory pair.** `scaffold = memory.delayed_recall.v1`, target =
 `memory.nback.v1`. The target trains to ceiling under every condition at

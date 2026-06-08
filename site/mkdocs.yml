@@ -42,6 +42,7 @@ nav:
   - Core Concepts:
     - Capability Nodes: concepts/nodes.md
     - Curriculum Engine: concepts/engine.md
+    - Stage Binding: concepts/stage-binding.md
     - Execution Types: concepts/execution-types.md
     - Introspection Contracts: concepts/introspection.md
     - Progression & Thresholds: concepts/progression.md
@@ -52,6 +53,7 @@ nav:
     - Training State: concepts/training-state.md
     - Trace Logging: concepts/trace-logging.md
     - module.mix: concepts/mix.md
+    - Transfer Accounting: concepts/transfer-accounting.md
     - Transforms: concepts/transforms.md
     - Metrics: concepts/metrics.md
     - Versioning: concepts/versioning.md
@@ -63,6 +65,8 @@ nav:
     - Trace Events: concepts/trace-logging.md
     - Wave A Base Model: concepts/wave-a-model.md
     - ADRs: adr/README.md
+  - Learner Components:
+    - Overview: components/learner-components.md
   - Node Registry:
     - All Nodes: nodes/index.md
     - vision/classification.cifar10: nodes/vision/classification.cifar10.md

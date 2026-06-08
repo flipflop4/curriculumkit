@@ -1,11 +1,9 @@
 # Curriculum Phases
 
 The `phase` field on a capability node places it on a coarse
-developmental ladder borrowed from the planning doc
-(`PLANNING/curriculum_kit_enhancements.md`). The engine treats `phase`
-as advisory metadata today; the value exists so contributors can
-compose phase-coherent progressions and so future scheduling features
-can act on it.
+developmental ladder. The engine treats `phase` as advisory metadata today;
+the value exists so contributors can compose phase-coherent progressions and so
+future scheduling features can act on it.
 
 ## The six phases
 

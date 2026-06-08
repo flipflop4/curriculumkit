@@ -19,11 +19,11 @@ checkpoint/state handling, SDK tooling, and stage-binding interfaces.
 
 Before starting a research pass, read:
 
-1. `AGENTS.md` - branch-specific repo rules.
+1. The active branch's repo rules.
 2. `README.md` - project thesis and install flow.
 3. `docs/concepts/stage-binding.md` - how models adapt to nodes.
 4. `docs/components/learner-components.md` - optional learner baselines.
-5. `my_experiments/README.md` if it exists - local research log.
+5. Any local research log you maintain outside tracked source.
 
 If a task mentions a specific node, adapter, example, or task file, read that
 file before editing.
@@ -32,8 +32,8 @@ file before editing.
 
 Use these layers deliberately:
 
-- `my_experiments/` - ignored sandbox for exploratory scripts, result JSON,
-  notebooks, temporary probes, and research notes.
+- ignored local workspace - exploratory scripts, result JSON, notebooks,
+  temporary probes, and research notes that should not be committed.
 - `components/` - tracked optional learner components that are reusable across
   experiments. These are not core engine behavior.
 - `examples/` - tracked runnable examples that demonstrate a polished workflow.
@@ -44,8 +44,8 @@ Use these layers deliberately:
 
 ## Promotion Rules
 
-Start in `my_experiments/`. Promote only when the idea is useful outside one
-script.
+Start in an ignored local workspace. Promote only when the idea is useful
+outside one script.
 
 Promote to `components/` when:
 
@@ -141,8 +141,7 @@ site files into the worktree, clean those generated files before handing back.
 
 ## Research Log Hygiene
 
-For exploratory work, keep a short local note in `my_experiments/README*.md` or
-another ignored research log:
+For exploratory work, keep a short note in an ignored research log:
 
 - question;
 - command;

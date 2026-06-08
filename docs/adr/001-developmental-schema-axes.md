@@ -3,12 +3,11 @@
 ## Context
 
 The developmental harness branch extends curriculumkit beyond static
-dataset-ordering. The synthesis in
-`PLANNING/developmental_curriculum_synthesis.md` defines seven developmental
-loops and a parallel knowledge-substrate axis. Without schema support,
-developmental node proposals would become informal tags and contributors would
-not have to state what capability a node is meant to induce, how it should
-transfer, or how regressions should be probed.
+dataset-ordering. Its design synthesis defines seven developmental loops and a
+parallel knowledge-substrate axis. Without schema support, developmental node
+proposals would become informal tags and contributors would not have to state
+what capability a node is meant to induce, how it should transfer, or how
+regressions should be probed.
 
 ## Decision
 
