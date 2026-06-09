@@ -26,10 +26,57 @@ pip install -e ".[agent]"
 pip install -e ".[multimodal]"   # adds datasets, transformers, pillow, av
 ```
 
+## Hugging Face authentication
+
+The following shipped nodes use Hugging Face-backed datasets or tokenizers:
+
+- `text.classification.agnews` (`hf.ag_news`)
+- `text.classification.imdb` (`hf.imdb`)
+- `multimodal.caption.flickr30k.v1` (`hf.flickr30k`, plus a tokenizer from
+  `transformers`)
+
+Public Hugging Face assets may download anonymously. If a dataset/tokenizer is
+gated, private, mirrored behind an organisation, or rate-limited, authenticate
+before running the node:
+
+```bash
+huggingface-cli login
+```
+
+For non-interactive shells, set one of the token environment variables the
+Hugging Face libraries understand:
+
+```bash
+export HF_TOKEN=hf_...
+# or:
+export HUGGINGFACE_HUB_TOKEN=hf_...
+```
+
+The `datasets` and `transformers` libraries automatically read the cached
+login/token. Keep tokens local: do not commit token files, `.env` files,
+downloaded dataset contents, or Hugging Face caches.
+
 Nodes that ship with synthetic adapters (`cognitive.*`, `memory.*`,
 `meta.*` apart from Omniglot-backed few-shot, `structural.*` apart from
 the holdout demo, and all `tooluse.*`) need no extras and no downloads.
 They are safe to run as part of CI smoke checks.
+
+## Hugging Face text nodes
+
+These nodes need the `[text]` extra and may download through Hugging Face:
+
+```bash
+pip install -e ".[text]"
+
+curriculumkit-sdk run text.classification.agnews \
+  --epochs 1 --batch-size 32 --device cpu --no-checkpoints
+
+curriculumkit-sdk run text.classification.imdb \
+  --epochs 1 --batch-size 32 --device cpu --no-checkpoints
+```
+
+Use `curriculumkit-sdk config set data_root ...` or `--cache-data-root ...` to
+keep downloaded datasets on a persistent volume.
 
 ## SDK Smoke Run
 

@@ -89,6 +89,13 @@ Do not use the curriculumkit repository URL as a placeholder for generated data.
 The node's `dataset_license` should describe the upstream dataset terms for
 external sources, or the generator/probe terms for internal procedural sources.
 
+Nodes with `dataset_adapter` values beginning with `hf.` use Hugging
+Face-backed datasets. Public Hugging Face datasets usually work anonymously,
+but gated/private datasets, rate-limited environments, or tokenizer downloads
+may require users to run `huggingface-cli login` or set `HF_TOKEN` before
+running the node. Document that requirement in the dataset runbook whenever a
+new Hugging Face-backed node is added.
+
 ## Taxonomy
 
 Capability nodes can carry three optional taxonomy fields. They are advisory

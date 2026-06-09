@@ -26,6 +26,34 @@ python -m pip install -e ".[dev]"
 The examples below download MNIST and Fashion-MNIST through `torchvision` on
 first use.
 
+## Optional Hugging Face Setup
+
+The first run below does not use Hugging Face. Some shipped optional nodes do:
+
+- `text.classification.agnews`
+- `text.classification.imdb`
+- `multimodal.caption.flickr30k.v1`
+
+Install the relevant extra before running those nodes:
+
+```bash
+python -m pip install -e ".[text]"        # AG News, IMDB
+python -m pip install -e ".[multimodal]"  # Flickr30k caption node
+```
+
+Public Hugging Face datasets often download without authentication. If a
+dataset or tokenizer is gated, private, or rate-limited, authenticate before
+running it:
+
+```bash
+huggingface-cli login
+# or, for the current shell:
+export HF_TOKEN=hf_...
+```
+
+Never commit Hugging Face tokens, `.env` files, dataset caches, or downloaded
+dataset contents.
+
 ## Define A Model
 
 Use this model exactly for the MNIST and Fashion-MNIST stages. Both nodes use

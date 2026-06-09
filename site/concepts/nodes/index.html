@@ -2435,6 +2435,12 @@ data. Use one of these forms:</p>
 <p>Do not use the curriculumkit repository URL as a placeholder for generated data.
 The node's <code>dataset_license</code> should describe the upstream dataset terms for
 external sources, or the generator/probe terms for internal procedural sources.</p>
+<p>Nodes with <code>dataset_adapter</code> values beginning with <code>hf.</code> use Hugging
+Face-backed datasets. Public Hugging Face datasets usually work anonymously,
+but gated/private datasets, rate-limited environments, or tokenizer downloads
+may require users to run <code>huggingface-cli login</code> or set <code>HF_TOKEN</code> before
+running the node. Document that requirement in the dataset runbook whenever a
+new Hugging Face-backed node is added.</p>
 <h2 id="taxonomy">Taxonomy</h2>
 <p>Capability nodes can carry three optional taxonomy fields. They are advisory
 metadata for grouping and for future scheduling features; the engine treats

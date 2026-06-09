@@ -63,6 +63,32 @@ python -m pip install -e ".[agent]"
 python -m pip install -e ".[multimodal]"
 ```
 
+### Hugging Face-backed nodes
+
+Some optional nodes fetch datasets or tokenizers from Hugging Face:
+
+- `text.classification.agnews`
+- `text.classification.imdb`
+- `multimodal.caption.flickr30k.v1`
+
+Public datasets usually work without authentication, but gated datasets,
+private mirrors, rate-limited environments, and some tokenizer downloads may
+require a Hugging Face token. Log in once with the Hugging Face CLI:
+
+```bash
+huggingface-cli login
+```
+
+Or provide a token for the current shell:
+
+```bash
+export HF_TOKEN=hf_...
+```
+
+The `datasets` and `transformers` libraries read the cached login/token
+automatically. Do not commit tokens, `.env` files, dataset caches, or downloaded
+dataset contents.
+
 ### Storage location
 
 Datasets and checkpoints default to `~/.curriculum/data` and
