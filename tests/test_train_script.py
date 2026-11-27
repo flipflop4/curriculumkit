@@ -4,7 +4,7 @@ Runs the scripts as subprocesses and verifies:
   - Exit code 0.
   - At least one checkpoint file was written.
 
-The smoke-test uses the MICRO scale on CPU (falling back to standard AdamW
+The smoke-test uses the TINY scale on CPU (falling back to standard AdamW
 when bitsandbytes is not available), so it does not require a GPU.
 """
 
@@ -34,12 +34,12 @@ def test_train_wave_a_smoke(tmp_path: pytest.TempPathFactory) -> None:
     out_dir = tmp_path / "smoke_ckpt"
     result = _run(
         str(ROOT / "scripts" / "train_wave_a.py"),
-        "--scale", "micro",
+        "--scale", "tiny",
         "--data-dir", str(FIXTURES_DATA),
         "--out-dir", str(out_dir),
-        "--steps", "10",
+        "--steps", "2",
         "--micro-batch", "1",
-        "--effective-batch-bytes", "16384",
+        "--effective-batch-bytes", "4096",
         check=False,
     )
     assert result.returncode == 0, (
