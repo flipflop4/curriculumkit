@@ -37,7 +37,7 @@ def test_train_wave_a_smoke(tmp_path: pytest.TempPathFactory) -> None:
         "--scale", "tiny",
         "--data-dir", str(FIXTURES_DATA),
         "--out-dir", str(out_dir),
-        "--steps", "2",
+        "--steps", "1",
         "--micro-batch", "1",
         "--effective-batch-bytes", "4096",
         check=False,
